@@ -556,7 +556,36 @@ async function waitForProjectReady(page, seconds = 45) {
     }
     return false;
 }
-async function insertPrompt(page, text) {
+async function insertPrompt(page, text, agentCommand = false) {
+    if (agentCommand) {
+        const editor = await page.evaluateHandle(() => {
+            const visibleEditors = selector => [...document.querySelectorAll(selector)].filter(node => {
+                const rect = node.getBoundingClientRect();
+                return node.isContentEditable && rect.width > 0 && rect.height > 0
+                    && getComputedStyle(node).visibility === 'visible';
+            });
+            const scoped = visibleEditors('flow-base-prompt-box .ProseMirror');
+            const candidates = scoped.length ? scoped : visibleEditors('.ProseMirror');
+            return candidates.length === 1 ? candidates[0] : null;
+        });
+        try {
+            const focused = await editor.evaluate(node => {
+                node?.focus();
+                return !!node && document.activeElement === node;
+            });
+            if (!focused) { log('  could not focus a unique reference prompt box'); return false; }
+            await replacePromptText(page, text);
+            await wait(700);
+            const landed = await editor.evaluate((node, expected) => {
+                const normalize = value => value.replace(/\s+/g, ' ').trim();
+                return node.isConnected && normalize(node.innerText) === normalize(expected);
+            }, text);
+            if (!landed) log('  prompt did not land in the box');
+            return landed;
+        } finally {
+            await editor.dispose();
+        }
+    }
     const ok = await page.evaluate(() => {
         const b = document.querySelector('flow-base-prompt-box .ProseMirror, .ProseMirror, [contenteditable="true"]');
         if (!b) return false;
@@ -564,6 +593,18 @@ async function insertPrompt(page, text) {
         return true;
     });
     if (!ok) { log('  no prompt box found'); return false; }
+    await replacePromptText(page, text);
+    await wait(700);
+    // Verify it actually landed: after the Settings panel closes, focus can be
+    // elsewhere, the insert goes nowhere, and Start generation stays disabled.
+    const landed = await page.evaluate(() => {
+        const b = document.querySelector('flow-base-prompt-box .ProseMirror, .ProseMirror, [contenteditable="true"]');
+        return b ? (b.innerText || b.textContent || '').trim().length : 0;
+    });
+    if (!landed) { log('  prompt did not land in the box'); return false; }
+    return true;
+}
+async function replacePromptText(page, text) {
     await page.keyboard.down('Control'); await page.keyboard.press('KeyA'); await page.keyboard.up('Control');
     await page.keyboard.press('Backspace');
     try {
@@ -574,15 +615,6 @@ async function insertPrompt(page, text) {
     } catch (e) {
         await page.keyboard.type(text, { delay: 2 });
     }
-    await wait(700);
-    // Verify it actually landed: after the Settings panel closes, focus can be
-    // elsewhere, the insert goes nowhere, and Start generation stays disabled.
-    const landed = await page.evaluate(() => {
-        const b = document.querySelector('flow-base-prompt-box .ProseMirror, .ProseMirror, [contenteditable="true"]');
-        return b ? (b.innerText || b.textContent || '').trim().length : 0;
-    });
-    if (!landed) { log('  prompt did not land in the box'); return false; }
-    return true;
 }
 // Submit with a REAL mouse click at the button's centre - never el.click().
 //
@@ -864,7 +896,7 @@ async function generateRefs(page, refs, opts = {}) {
             // Recheck before every sheet and retry, so a stale Video selection
             // never silently turns a character sheet into a video.
             await prepare(r.aspect || '16:9');
-            if (!await insertPrompt(page, String(r.prompt).trim())) {
+            if (!await insertPrompt(page, String(r.prompt).trim(), opts.agentCommand)) {
                 return { ok: false, why: 'Reference prompt did not land.' };
             }
             const imageSettings = await page.evaluate(RI.compactControls, { action: 'state', ratio: r.aspect || '16:9' });
@@ -1040,6 +1072,7 @@ if (require.main === module) (async () => {
 
     const r = await generateRefs(page, refs, {
         waitS: WAIT_S, keepAgentOn: KEEP_AGENT, savedCouple: couple, story: STORY || REFS_FILE,
+        agentCommand: true,
     });
     log('Next: run agent_mode (or the MCP run_agent) with --no-upload-refs so it');
     log('@-mentions the tiles just made instead of uploading local files.');
@@ -1052,7 +1085,7 @@ module.exports = {
     // already opened - see the note above it. It was missing from this list, so
     // that route died on its first line with "generateRefs is not a function"
     // after the story, the project and the browser attach had all been paid for.
-    generateRefs,
+    generateRefs, insertPrompt,
     refsPath, loadRefs, renameNewest, tileName, renameVerdict, agentOn, setAgent, clickSubmit,
     readSectionModel, readImageModel, readVideoModel, setSectionModel,
     setConfirmNever, modelKey, SECTION_OF, PICKER_OF,

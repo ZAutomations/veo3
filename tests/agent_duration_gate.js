@@ -1,7 +1,33 @@
 'use strict';
 const assert=require('assert'),fs=require('fs'),path=require('path'),os=require('os');
-const {assess,verifyDurationBeforeNaming}=require('../agent_duration_check'),{runAgentBatches}=require('../agent_batches');
+const {assess,readMarkedDuration,verifyDurationBeforeNaming}=require('../agent_duration_check'),{runAgentBatches}=require('../agent_batches');
 (async()=>{
+ const video={
+  readyState:0,duration:NaN,preload:'none',
+  getAttribute:()=>null,
+  querySelector:selector=>selector==='source[src]'?{}:null,
+  load(){assert.equal(this.preload,'metadata');this.duration=10;},
+ };
+ const evaluate=async fn=>require('node:vm').runInNewContext(`(${fn})()`,{document:{querySelector:()=>video}});
+ const preview={
+  $:async()=>({hover:async()=>{},dispose:async()=>{}}),
+  mouse:{move:async()=>{}},evaluate,
+  waitForFunction:async fn=>{
+   if(!await evaluate(fn))throw Error('Metadata wait expired');
+   return {dispose:async()=>{}};
+  },
+ };
+ assert.equal(await readMarkedDuration(preview),10,'Metadata must load for a video using a child source');
+ let sourceAttached=false;
+ video.duration=NaN;
+ video.preload='none';
+ video.querySelector=selector=>sourceAttached&&selector==='source[src]'?{}:null;
+ preview.waitForFunction=async fn=>{
+  if(!await evaluate(fn))sourceAttached=true;
+  if(!await evaluate(fn))throw Error('Metadata wait expired');
+  return {dispose:async()=>{}};
+ };
+ assert.equal(await readMarkedDuration(preview),10,'Metadata must load when a child source appears after hover');
  const {markTile}=require('../agent_duration_check');
  const image={currentSrc:'https://example.invalid/thumbnail/resized',getAttribute:name=>name==='src'?'/image/verified-source':null};
  let marked=false;
@@ -12,6 +38,11 @@ const {assess,verifyDurationBeforeNaming}=require('../agent_duration_check'),{ru
  assert.equal(marked,true);
  assert.equal(mark({key:'tile-1',assetId:'verified'}),false,'a prefix is not a verified asset ID');
  assert.equal(mark({key:'different-tile',assetId:'verified-source'}),false,'tile key must still match');
+ let clicks=0;
+ tile.querySelector=selector=>selector==='.container'?{click:()=>{clicks++;}}:null;
+ assert.equal(mark({key:'tile-1',assetId:'verified',openEditor:true}),false);
+ assert.equal(mark({key:'tile-1',assetId:'verified-source',openEditor:true}),true);
+ assert.equal(clicks,1,'Only the exact verified tile may open its editor');
  assert.equal(assess([{scene:1,duration:9.963},{scene:2,duration:10.027}],10).length,2);
  assert.throws(()=>assess([{scene:1,duration:4.02}],10),/CLIP_DURATION_MISMATCH/);
  assert.throws(()=>assess([{scene:1,duration:9.5}],10),/CLIP_DURATION_MISMATCH/);
@@ -41,6 +72,49 @@ const {assess,verifyDurationBeforeNaming}=require('../agent_duration_check'),{ru
   fail=false;assert((await runAgentBatches(options,story,run,()=>{})).ok);assert.equal(generated,0);
   const rows=Array.from({length:4},(_,i)=>({scene:i+1,assetId:`asset-${i+1}`,duration:10}));
   require('../agent_source_receipts').save(story,options.project_url,rows);
+  const {confirmShortPreviews}=require('../agent_duration_check');
+  const auditRows=[
+   {scene:1,assetId:'asset-1',duration:null},
+   {scene:2,assetId:'asset-2-replacement',duration:null},
+   {scene:3,assetId:'asset-2',duration:null},
+   {scene:4,assetId:'asset-4',duration:4},
+  ];
+  const noEditor={goto:async()=>{throw Error('Editor unavailable');}};
+  const project=options.project_url, storyData=JSON.parse(fs.readFileSync(story));
+  const unreadable=[{scene:2,assetId:'verified-unnamed',duration:null}];
+  let opened=0;
+  const editor={
+   goto:async url=>assert.equal(url,project),
+   waitForSelector:async()=>{},
+   waitForFunction:async fn=>assert.equal(fn.name,'editorDuration'),
+   evaluate:async(fn,...args)=>{
+    if(fn.name==='tileSnapshot')return [
+     {key:'other',assetId:'verified-unnamed-other',ready:true},
+     {key:'verified',assetId:'verified-unnamed',ready:true},
+    ];
+    if(fn.name==='markTile'){
+     assert.equal(args[0].key,'verified');assert.equal(args[0].openEditor,true);
+     opened++;return true;
+    }
+    if(fn.name==='editorDuration')return 10;
+   },
+  };
+  await confirmShortPreviews(editor,unreadable,storyData,project,10,()=>{},story);
+  assert.equal(opened,1,'Missing preview metadata must try the verified source editor');
+  assert.equal(assess(unreadable,10)[0].durationSource,'full_asset_editor_timecode');
+  await confirmShortPreviews(noEditor,auditRows,storyData,project,10,()=>{},story);
+  assert.deepEqual(auditRows.map(r=>r.duration),[10,null,null,null]);
+  assert.equal(auditRows[0].durationSource,'verified_source_receipt');
+  assert.equal(auditRows[3].previewDuration,4,'Current mismatch must still require confirmation');
+  assert.throws(()=>assess(auditRows,10),/CLIP_DURATION_UNVERIFIED/);
+  const sameAssets=rows.map(row=>({...row,duration:null}));
+  await confirmShortPreviews(noEditor,sameAssets,storyData,project,10,()=>{},story);
+  assert.equal(assess(sameAssets,10).length,4);
+  fs.appendFileSync(story,'\n');
+  const changed=[{scene:1,assetId:'asset-1',duration:null}];
+  await confirmShortPreviews(noEditor,changed,storyData,project,10,()=>{},story);
+  assert.throws(()=>assess(changed,10),/CLIP_DURATION_UNVERIFIED/);
+  fs.truncateSync(story,fs.statSync(story).size-1);
   const report={ok:true,sourceVerified:true,project:options.project_url,storyFile:story,from:1,to:4,expectedSeconds:10,rows};
   const savedState=JSON.parse(fs.readFileSync(checkpoint));
   savedState.durationReviewRequired=true; // A later attempt could not mount the grid.

@@ -30,6 +30,22 @@ const r=require('../agent_missing_scenes');
 }
 assert.throws(()=>r.missingPrompt('Scene 1\nA\nScene 1\nB',[1]),/Duplicate/);
 const recovery=require('../single_clip_omni_recovery');
+const inventoryStory={scenes:Array.from({length:6},()=>({}))};
+const inventoryJobs=r.sourceJobs(inventoryStory,6);
+const inventoryTiles=inventoryJobs.map(({number,sceneId})=>({
+ key:`tile-${number}`,assetId:number===6?'':`asset-${number}`,
+ text:sceneId,ready:number!==6,failed:number===6,
+}));
+const inventoryPage={bringToFront:async()=>{},waitForSelector:async()=>{},evaluate:async fn=>{
+ if(fn.name==='metrics')return {top:0,client:600,scroll:600,visible:true};
+ if(fn.name==='tileSnapshot')return inventoryTiles.map(tile=>({...tile}));
+}};
+const inventory=await recovery.inspectProject({page:inventoryPage},inventoryJobs,{},{
+ page:inventoryPage,sleep:async()=>{},requireReadyTargets:true,
+});
+assert(inventory.exhaustive,'five ready clips and an identified failure still require a complete inventory');
+assert.deepEqual(r.planMissing(inventoryStory,{from:1,to:6},inventory),{completed:[1,2,3,4,5],missing:[6]});
+assert.throws(()=>r.planMissing(inventoryStory,{from:1,to:5},inventory),/failed clip belongs to a later batch/);
 assert(recovery.atMediaEnd({top:0,client:730,scroll:832,mediaCovered:true,mediaEnd:600}));
 assert(!recovery.atMediaEnd({top:0,client:730,scroll:2000,mediaCovered:false,mediaEnd:600}));
 const driver=fs.readFileSync(require.resolve('../agent_mode'),'utf8');assert(driver.includes('MANDATORY RETRY PREFLIGHT'));assert(driver.includes('Generate only the exact missing or failed scene numbers'));
@@ -56,6 +72,18 @@ const driver=fs.readFileSync(require.resolve('../agent_mode'),'utf8');assert(dri
   assert(r.pendingSubmission(submissionFile,baseline),'legacy receipt must not mistake existing clips for new activity');
   const changed={...result,tiles:[...tiles,{text:story.scenes[1].script_line,ready:true,assetId:'new'}]};let n=0;
   await assert.rejects(r.prepare({...opts,inspect:async()=>++n===1?result:changed}),/changed/);
+  const firstScene={from:1,to:1};
+  fs.writeFileSync(submissionFile,JSON.stringify({...firstScene,fingerprint:crypto.createHash('sha256').update(source).digest('hex')}));
+  const ahead={...result,exhaustive:false,targetsVerified:true,tiles:[...idTiles].reverse()};
+  assert.deepEqual(r.planMissing(story,firstScene,ahead),{completed:[1],missing:[]});
+  assert.equal(await r.prepare({...opts,inspect:async(_,jobs)=>{
+   assert.deepEqual(jobs.map(job=>job.number),[1,2,3,4,5]);
+   return ahead;
+  }}),null,'verified later scenes must not trigger resubmission or advance the pending batch');
+  assert.throws(()=>r.planMissing(story,firstScene,{...ahead,tiles:[...ahead.tiles,{ready:true,assetId:'foreign'}]}),/does not map uniquely/);
+  assert.throws(()=>r.planMissing(story,firstScene,{...ahead,tiles:[...ahead.tiles,{...idTiles[1],ready:false,failed:true}]}),/failed clip belongs to a later batch/);
+  assert.throws(()=>r.planMissing(story,firstScene,{...ahead,exhaustive:true,tiles:idTiles.slice(1)}),/Nothing resubmitted/);
+  assert.throws(()=>r.planMissing(story,firstScene,{...ahead,tiles:[]}),/Nothing resubmitted/);
   const silent={narrated:false,audio_first:true,scenes:[{shots:[
    {visual:'Follow the blue marker as it crosses the river and stops beside the northern bridge.'},
    {visual:'Pan to the foothills while the amber marker traces the road to the mountain pass.'},

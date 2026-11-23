@@ -19,6 +19,16 @@ Shot 2: 4–8 seconds — Pan to the adjacent evidence shelf and settle on the u
 Sound: Room ambience only.
 `;
 const source=I.parse(text)[0];assert.equal(source.story_brief.startsWith('A sourced'),true);assert(source.sources.includes('Supplied'));
+for(const label of ['"1930s recruitment"','“1930s recruitment”']){
+ const effect=`0.6–2.4s badge enters; 5–7s type ${label}, then clear by 7.6s.`;
+ const withEffect=text.replace('Sound: Room ambience only.',`Effect: ${effect}\nSound: Room ambience only.`);
+ assert.equal(I.parse(withEffect)[0].clips[1].effect,effect);
+ for(const invalid of [withEffect.replace('5–7s','5–9s'),withEffect.replace('7.6s','8.6s')]){
+  assert.throws(()=>I.parse(invalid),e=>e.clipNumber===2&&e.field==='effect'&&/timing is outside/.test(e.message));
+ }
+ assert.throws(()=>I.parse(withEffect.replace('Room ambience only.','Room ambience at 9s.')),
+  e=>e.clipNumber===2&&e.field==='sound'&&/timing is outside/.test(e.message));
+}
 assert.deepStrictEqual(I.semanticKey(I.parse(R.exportScript(source))[0]),I.semanticKey(source));
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'fern-ready-'));let log=console.log;console.log=()=>{};
 try{

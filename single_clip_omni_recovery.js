@@ -2,6 +2,7 @@ const media=require('./single_clip_omni_media');
 const {installGridScroller,wheelGrid}=require('./flow_grid_scroll');
 const bg=require('./single_clip_omni_background');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const failedSourcesByPage = new WeakMap();
 function reuseForInspection({key,assetId}){
  const store=window.__singleOmniTileKeys;
  const tile=[...document.querySelectorAll('flow-video-tile')].find(t=>store?.keys.get(t)===key||assetId&&[...t.querySelectorAll('img,video,source')].some(e=>(e.currentSrc||e.getAttribute('src')||'').includes('/'+assetId)));
@@ -22,6 +23,11 @@ async function inspectProjectOnce(engine,jobs,receipts={},options={}){
  const ownsPage=!options.page;
  const page=options.page||await engine.browser.newPage();let retained=false;
  const sourceCache=options.sourceCache||new Map();
+ let failedSources = failedSourcesByPage.get(page);
+ if (!failedSources || failedSources.project !== engine.projectUrl) {
+  failedSources = {project: engine.projectUrl, prompts: new Map()};
+  failedSourcesByPage.set(page, failedSources);
+ }
  try{
   if(ownsPage)await page.goto(engine.projectUrl,{waitUntil:'domcontentloaded',timeout:120000});
   await page.bringToFront();
@@ -29,35 +35,54 @@ async function inspectProjectOnce(engine,jobs,receipts={},options={}){
   await page.waitForSelector(gridSelector,{timeout:30000});
   await page.evaluate(installGridScroller);
   const start=await page.evaluate(bg.metrics);if(start.top>10)await page.evaluate(bg.scrollToPosition,0);
-  const records=new Map();let exhaustive=false,quiet=0,targetsVerified=false;
-  const findSources=()=>Object.fromEntries(jobs.map(job=>{
-   const receipt=receipts[job.number];
-   return [job.number,media.locateJob([...records.values()],job,receipt?{assetId:receipt.assetId,key:'',excluded:(receipt.excluded||[]).filter(v=>!String(v).startsWith('omni-'))}:null)];
-  }));
+  const records=new Map(), unreadableSources=new Set();let exhaustive=false,quiet=0,targetsVerified=false;
+  const findSources=()=>{
+   const tiles=[...records.values()];
+   // Failed attempts remain in the inventory for the Agent audit. Only
+   // completed clips are candidates when verifying a ready source.
+   const candidates=options.requireReadyTargets?tiles.filter(tile=>tile.ready&&!tile.failed&&!tile.busy):tiles;
+   return Object.fromEntries(jobs.map(job=>{
+    const receipt=receipts[job.number];
+    // DOM keys belong to the originating tab and cannot identify inventory rows.
+    return [job.number,media.locateJob(candidates,job,receipt?{assetId:receipt.assetId,key:'',excluded:(receipt.excluded||[]).filter(v=>!String(v).startsWith('omni-'))}:null)];
+   }));
+  };
   for(let round=0;round<100;round++){
    for(const tile of await media.snapshot(page)){
-    const id=tile.assetId||tile.key,old=records.get(id)||sourceCache.get(id);
+    const id=tile.assetId||tile.key,old=records.get(id)||sourceCache.get(id)
+     || (tile.failed && !tile.assetId && tile.key ? failedSources.prompts.get(tile.key) : null);
     if(old?.sourcePrompt)tile.text+='\n'+old.sourcePrompt;
-    else if(!jobs.some(job=>media.promptMatches(tile,job))){
+    else if(!unreadableSources.has(id)&&!jobs.some(job=>media.promptMatches(tile,job))){
      // Completed cards may expose only a generated caption. Reuse copies the
      // original prompt into THIS inspection tab; never press Generate here.
      const copied=await page.evaluate(reuseForInspection,tile);
      if(copied){
-      await page.waitForFunction(previous=>{const text=document.querySelector('.ProseMirror')?.innerText||'';return text.trim()&&text!==previous;},{timeout:10000},copied.previous);
-      tile.sourcePrompt=await page.evaluate(()=>document.querySelector('.ProseMirror')?.innerText||'');
-      tile.text+='\n'+tile.sourcePrompt;
+      try {
+       await page.waitForFunction(previous=>{const text=document.querySelector('.ProseMirror')?.innerText||'';return text.trim()&&text!==previous;},{timeout:10000},copied.previous);
+       tile.sourcePrompt=await page.evaluate(()=>document.querySelector('.ProseMirror')?.innerText||'');
+       tile.text+='\n'+tile.sourcePrompt;
+      } catch(error) {
+       if(error.name!=='TimeoutError')throw error;
+       unreadableSources.add(id);
+       log('Resume inspection: Flow did not expose this tile’s original prompt. Continuing inventory; unresolved sources cannot authorize a retry.');
+      }
      }
     }
     if(old?.sourcePrompt)tile.sourcePrompt=old.sourcePrompt;
     records.set(id,tile);
     if(tile.assetId&&tile.sourcePrompt)sourceCache.set(id,{sourcePrompt:tile.sourcePrompt});
+    if(tile.failed&&!tile.assetId&&tile.key&&tile.sourcePrompt)
+     failedSources.prompts.set(tile.key,{sourcePrompt:tile.sourcePrompt});
    }
    // Finding every requested source proves its existence without requiring a
    // full-project scan. This never authorizes clearing a missing checkpoint.
+   // Agent recovery needs the full inventory if any target may require a retry.
    if(jobs.length&&Object.values(findSources()).every(Boolean)){targetsVerified=true;break;}
    const frame=await page.evaluate(bg.metrics);
    if(round%5===0)log(`Resume inspection: ${records.size} rows, position ${Math.round(frame.top)}/${Math.max(0,frame.scroll-frame.client)}.`);
    if(atMediaEnd(frame)){
+    // Mounted rows can cover the current extent before Flow loads older media.
+    if(options.wheelAtMediaEnd)await wheelGrid(page,Math.max(120,Math.floor(frame.client*0.75)));
     await wait(1000);
     const before=records.size;
     for(const tile of await media.snapshot(page)){
@@ -67,7 +92,10 @@ async function inspectProjectOnce(engine,jobs,receipts={},options={}){
      records.set(id,tile);
     }
     const next=await page.evaluate(bg.metrics);
-    if(atMediaEnd(next)&&next.visible&&records.size===before){if(++quiet>=2){exhaustive=true;break;}}
+    if(atMediaEnd(next)&&next.visible&&records.size===before
+     &&(!options.wheelAtMediaEnd||(next.top===frame.top&&next.scroll===frame.scroll&&next.mediaEnd===frame.mediaEnd))){
+     if(++quiet>=2){exhaustive=true;break;}
+    }
     else quiet=0;
    }else{
     quiet=0;await page.evaluate(bg.scrollToPosition,frame.top+Math.floor(frame.client*0.75));await wait(1000);
@@ -79,13 +107,7 @@ async function inspectProjectOnce(engine,jobs,receipts={},options={}){
     }
    }
   }
-  const tiles=[...records.values()],found={};
-  for(const job of jobs){
-   const receipt=receipts[job.number];
-   // DOM node keys belong to the generation tab. Only stable asset IDs and
-   // exact source prompts can match rows in this background tab.
-   found[job.number]=media.locateJob(tiles,job,receipt?{assetId:receipt.assetId,key:'',excluded:(receipt.excluded||[]).filter(v=>!String(v).startsWith('omni-'))}:null);
-  }
+  const tiles=[...records.values()],found=findSources();
   log(`Resume source check: ${tiles.length} video rows inspected; full project=${exhaustive}; active generations=${tiles.filter(t=>t.busy).length}.`);
   const result={found,exhaustive,targetsVerified,unidentifiedSources:tiles.some(t=>!t.sourcePrompt&&!jobs.some(j=>media.promptMatches(t,j))),generatingSeen:tiles.some(t=>t.busy),tiles};
   if(options.keepOpen){retained=true;result.page=page;}

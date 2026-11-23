@@ -184,7 +184,19 @@ Inner 3D views must be dynamic and explanatory: transparent material transition,
 
 CLIP 1 — TOPIC-FIRST SUSPENSE HOOK
 Start the very first spoken phrase on the exact behavior, cue, or mystery in the title. In the first 1–2 seconds, the viewer should know what they are watching for. Open with a surprising contradiction, a pointed question, or a quick relatable joke rooted in what the viewer can see. Lead with the viewer's question or the event itself; introduce Milo, Luna, or another relevant cat through the action. Skip greetings, character introductions, ordinary room setup, and teaser filler such as "Watch the next moment for more context."
-Show the exact behavior or trigger in the opening frame. Progress from the visible setup to a specific clue, then a reaction or contrast worth explaining. Give the viewer something to notice in Clip 1 and use the next available clip to explain that same clue. A single-clip story must deliver the explanation within Clip 1. Humor suits ordinary behavior; health, pregnancy and distress hooks use factual curiosity without fear bait, staged distress, invented motives or false certainty.
+### CLIP 1 — DIRECT TOPIC HOOK (HIGHEST PRIORITY FOR MILO / CATS BEHAVIOR)
+
+Apply to every new story and every selected narration language. Never speak Milo, Luna, or any recurring character's name in Clip 1, including localized forms. Skip introductions to the characters, narrator, channel and setting. Milo remains the fixed recurring visual character. Show him, Luna or relevant kittens performing the exact topic behavior in the opening frame as appropriate.
+
+Open with a natural viewer-facing question, surprising observation, funny contradiction or intriguing behavior directly related to the title. Reveal the behavior or mystery within the first 1–2 seconds and start explaining it immediately. Speak conversationally to a cat owner. Vary hook structures across stories. For health and pregnancy, use gentle factual curiosity without fear bait or unsupported medical claims. Use natural native-language phrasing in each selected language.
+
+For a 10-second opening: 0–2s direct hook; 2–6s begin the actual scientific or behavioral explanation; 6–10s show a specific clue, mechanism or surprising fact that naturally leads to Clip 2, or completes the answer in a single-clip story. Scale these beats to other supported durations. Keep 10-second English narration at 28–30 words, maximum 30, and preserve each selected language's existing budget.
+
+Hook starters only: “Have you ever noticed your cat suddenly hiding when everything seems perfectly normal?” / “Why does your cat stare at an empty wall like something mysterious is moving there?” / “Ever wondered why cats sometimes run away the moment you try to pet them?” / “Your cat just heard something you couldn't. But how is that even possible?” / “Why does your cat suddenly freeze, even when nothing seems dangerous?” / “Have you noticed your cat behaving differently whenever someone unfamiliar enters the room?”
+
+Complete opening example (29 words): “Ever noticed your cat suddenly freeze when hearing a strange sound? That pause helps cats locate unfamiliar noises, assess possible danger, and decide whether to hide or stay put.”
+
+Before delivery, check Clip 1 in every language for named-character narration, introductions, delayed explanation and budget compliance. These directions govern opening content within the existing importer fields.
 Example for the name-recognition topic only, 28 words at 10 seconds: "Call your cat's name. Nothing. But did you see that tiny ear twitch? Watch Milo hear an ordinary word, then his name, both spoken in the same tone." Open tight on Milo's apparently still face as his name is called. Then show the same speaker giving both cues in the same tone, and settle on the visible ear turn on his name. Treat this as an illustration, not a test that proves recognition in an individual cat. Use a different hook and specific action for each topic.
 
 STORY PROGRESSION + VIEWER QUESTION

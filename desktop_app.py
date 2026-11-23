@@ -274,6 +274,16 @@ def plan_action(action, p):
             for step in ('download','join'):
                 _,planned=plan_action(step,inputs)
                 operations.extend(planned)
+        saved_markers = {}
+        for marker in sorted((ROOT/'stories').rglob('manual_job_queue.*'), key=lambda path: path.suffix):
+            if marker.suffix not in ('.json', '.txt'):
+                continue
+            saved = read_json(marker)
+            saved_markers[tuple(saved.get(key) for key in ('story', 'project', 'gmail'))] = marker
+        for row in rows:
+            marker = saved_markers.get(tuple(row[key] for key in ('story', 'project', 'gmail')))
+            if marker:
+                row['queueMarker'] = str(marker)
         p['_manualEntries']=rows
         p['cdp']=port
         return 'flow',operations
@@ -678,12 +688,17 @@ AUTO_RETRY_LIMIT = 5
 
 
 def blocking_review_log(recent):
-    """A later verified scene-ID map supersedes only an earlier silent-order diagnostic."""
+    """Ignore mapping diagnostics superseded by a verified download path."""
     lines=recent.splitlines()
     verified=max((i for i,line in enumerate(lines) if 'Verified scene IDs map each completed video asset to its story scene.' in line),default=-1)
+    asset_inventory=max((i for i,line in enumerate(lines)
+        if 'Completed Agent batch checkpoint and full asset inventory verified. Downloading each unique video asset once;' in line),default=-1)
+    partial_mapping=re.compile(r'Partial scene-ID recovery could not safely resolve all scenes: '
+        r'RECOVERY_REVIEW_REQUIRED: Scene \d+ source prompt did not resolve to one unique completed asset; no scene filenames assigned\.$')
     return '\n'.join(line for i,line in enumerate(lines)
         if not ('Actual duration/source verified.' in line and 'Display title naming is deferred' in line)
-        and not (i<verified and 'RECOVERY_REVIEW_REQUIRED: This is a silent story.' in line))
+        and not (i<verified and 'RECOVERY_REVIEW_REQUIRED: This is a silent story.' in line)
+        and not (i<asset_inventory and partial_mapping.search(line)))
 
 
 def automatic_retry_allowed(action, lane):
@@ -826,6 +841,13 @@ class Job:
                 if isinstance(args, dict):
                     return args.get('story') or next(iter(args.get('stories', [])), '')
             if kind == 'cli' and isinstance(spec, (list, tuple)):
+                if self.action == 'manual_jobs' and len(spec) == 3 and Path(spec[1]).name == 'join_clips.js':
+                    # A join-only retry has no download command with a story argument.
+                    from story_output import full_voiceover_media_folder
+                    clips = Path(spec[2]).resolve()
+                    matches = [row['story'] for row in self.payload.get('_manualEntries', [])
+                               if full_voiceover_media_folder(row['story']) / 'clips' == clips]
+                    return matches[0] if len(matches) == 1 else ''
                 for value in spec:
                     text = str(value)
                     if text.lower().endswith('_story.json'):
@@ -919,7 +941,7 @@ class Job:
                       dict(id=self.id, action=self.action, payload=self.payload, lane=self.lane,
                            operations=self.operations, operation_index=self.operation_index,
                            operation_projects=self.operation_projects, operation_phases=self.operation_phases,
-                           current_story=self.current_story, phase=self.phase, status=self.status, auto_retry_count=self.auto_retry_count))
+                           current_story=self.current_story, current_project_url=self.current_project_url, account_email=self.project_account_email, phase=self.phase, status=self.status, auto_retry_count=self.auto_retry_count))
 
     def log(self, line):
         # Driver output may contain keys. Never display complete tokens in the UI.
@@ -1042,14 +1064,16 @@ class Job:
             self.phase = 'running operation ' + str(index + 1)
             self.save_progress()
             if self.action in ('generate_queue','resume_generations','manual_jobs'):
-                story = self._story_for_operation(index) or (self.current_story if index == 0 else '')
+                story = self._story_for_operation(index)
+                if not story and index == 0 and self.action != 'manual_jobs':
+                    story = self.current_story
                 if story and story != self.current_story:
                     self.current_story = story
                     self.current_project_url = ''
                     self.project_account_email = ''
                 self.log('STORY QUEUE: starting ' + str(story))
                 if self.action=='manual_jobs':
-                    row=next((r for r in self.payload.get('_manualEntries',[]) if r['story']==self.current_story),None)
+                    row=next((r for r in self.payload.get('_manualEntries',[]) if r['story']==story),None)
                     if not row:raise RuntimeError('RECOVERY_REVIEW_REQUIRED: Manual project/story binding is missing.')
                     self.current_project_url=row['project']
                     self.project_account_email=row['gmail']
@@ -1126,6 +1150,12 @@ class Job:
                             self.log('INCOMPLETE PROJECT: finishing succeeded; removed from the incomplete list. Account/checkpoint history retained.')
                     except (ValueError, OSError) as exc:
                         self.log('Could not archive the incomplete marker: ' + str(exc))
+                if self.action == 'manual_jobs':
+                    row = next((r for r in self.payload.get('_manualEntries', []) if r['story'] == self.current_story), None)
+                    if row and row.get('queueMarker'):
+                        marker = Path(row['queueMarker'])
+                        if read_json(marker).get('project') == row['project']:
+                            marker.unlink(missing_ok=True)
                 self.refresh_flow_credits(after_merge=True)
 
     def run(self):
@@ -1816,6 +1846,13 @@ def library():
                           preset=story.get('niche', ''), presetId=story.get('preset_id') if story.get('preset_id') in ids else aliases.get(str(story.get('niche','')).strip().casefold(),story.get('preset_id','')), modified=path.stat().st_mtime,
                           internalRender=False,
                           **story_completion(path, story, manifest)))
+    from incomplete_resume import list_incomplete
+    incomplete_paths = {Path(item['story']).resolve() for item in list_incomplete(stories_root) if item['story']}
+    for row in result:
+        status = read_json(Path(row['path']).parent / 'story_library_status.json')
+        row['manualJob'] = read_json(Path(row['path']).parent / 'manual_job_queue.txt') or read_json(Path(row['path']).parent / 'manual_job_queue.json') or None
+        row['manuallyIncomplete'] = status.get('incomplete') is True
+        row['incomplete'] = (row['manuallyIncomplete'] or Path(row['path']).resolve() in incomplete_paths) and not row['manuallyDone']
     by_path={str(Path(row['path']).resolve()):row for row in result}
     redundant=set()
     for child in result:
@@ -1826,6 +1863,9 @@ def library():
             # absolute path still recorded inside the prepared package.
             local=child_path.parent.parent.parent/Path(meta['original']).name
             parent=by_path.get(str(local.resolve()))
+        if parent and child['incomplete']:
+            parent['incomplete'] = not parent['manuallyDone']
+            redundant.add(child['path'])
         if parent and parent['done'] and not child['generationOnlyPending'] and child_path.name=='full_voiceover_story.json':
             parent_folder=Path(parent['path']).parent
             binding=read_json(parent_folder/'clips'/'manifest.json').get('preparedStory')
@@ -1843,7 +1883,7 @@ def library():
         if len(paths)<2:continue
         # Keep separate copies that have usable output or a resumable job.
         rows=[by_path[str(Path(path).resolve())] for path in paths]
-        active=[row for row in rows if row['done'] or row['generationOnlyPending']]
+        active=[row for row in rows if row['done'] or row['generationOnlyPending'] or row['incomplete'] or row['manualJob']]
         if active:
             redundant.update(row['path'] for row in rows if row not in active)
             continue
@@ -1856,17 +1896,47 @@ def library():
     return sorted((row for row in result if row['path'] not in redundant),key=lambda row:row['modified'],reverse=True)
 
 
+@app.post('/api/library/manual-job')
+def move_story_to_manual_job(body: dict):
+    try:
+        source, _ = story_path(body.get('story', ''))
+        if not source.is_relative_to((ROOT / 'stories').resolve()):
+            raise ValueError('Select a story in the stories folder.')
+        marker = source.parent / 'manual_job_queue.txt'
+        legacy = source.parent / 'manual_job_queue.json'
+        if body.get('remove') is True:
+            marker.unlink(missing_ok=True)
+            legacy.unlink(missing_ok=True)
+            return {}
+        import manual_jobs
+        project = project_url(body.get('project', ''), required=True)
+        row = manual_jobs.entries([dict(story=str(source), project=project, gmail=body.get('gmail'))],
+                                  read_json(ROOT/'accounts.json').get('accounts', []), story_path)[0]
+        validate_download_project(Path(row['story']), row['project'])
+        save_json(marker, dict(row, libraryStory=str(source)))
+        legacy.unlink(missing_ok=True)
+        return row
+    except (ValueError, OSError, TypeError) as exc:
+        raise HTTPException(400, str(exc))
+
+
 @app.post('/api/library/status')
 def set_story_library_status(body: dict):
     try:
         source, _ = story_path(body.get('story', ''))
         if not source.is_relative_to((ROOT / 'stories').resolve()):
             raise ValueError('Select a story in the stories folder.')
-        value = body.get('alreadyDone')
+        manual_incomplete = 'incomplete' in body
+        value = body.get('incomplete' if manual_incomplete else 'alreadyDone')
         if not isinstance(value, bool):
-            raise ValueError('Already done must be true or false.')
-        save_json(source.parent / 'story_library_status.json', dict(already_done=value, updated_at=time.time()))
-        return {'alreadyDone': value}
+            raise ValueError('Story status must be true or false.')
+        file = source.parent / 'story_library_status.json'
+        status = read_json(file)
+        status['incomplete' if manual_incomplete else 'already_done'] = value
+        if value:
+            status['already_done' if manual_incomplete else 'incomplete'] = False
+        save_json(file, dict(status, updated_at=time.time()))
+        return {'incomplete' if manual_incomplete else 'alreadyDone': value}
     except (ValueError, TypeError, OSError) as exc:
         raise HTTPException(400, str(exc))
 

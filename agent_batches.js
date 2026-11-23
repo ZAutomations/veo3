@@ -167,7 +167,21 @@ async function runAgentBatches(a, storyJson, run, log) {
         return audit.code===0?null:`RECOVERY_REVIEW_REQUIRED: ${phase} ${detail}`;
     };
     if (!total) return { ok: false, text: 'Story has no scenes.' };
-    if(state.completed>0){
+    // A completed Agent worker and a verified duration are separate checkpoints.
+    // Resume the read-only audit if the previous run stopped between them.
+    if (state.pending?.auditThrough !== undefined) {
+        const {from, to, auditThrough} = state.pending;
+        if (!Number.isInteger(auditThrough) || from !== state.completed + 1
+                || auditThrough < to || auditThrough > total) {
+            return {ok:false, storyJson, text:'RECOVERY_REVIEW_REQUIRED: Invalid pending duration checkpoint.'};
+        }
+        log(`Resuming duration audit for scenes ${from}-${auditThrough} without restarting the Agent worker.`);
+        const error = await verifyDuration(from, auditThrough);
+        if (error) return {ok:false, storyJson, text:error};
+        state.completed = auditThrough;
+        state.pending = null;
+        save();
+    } else if(state.completed>0){
         const error=await verifyDuration(1,Math.min(state.completed,total));
         if(error)return {ok:false,storyJson,text:error};
     }
@@ -234,6 +248,11 @@ async function runAgentBatches(a, storyJson, run, log) {
         }
         const reconciled = Number(result.reconciledTo);
         const completedThrough=Number.isInteger(reconciled) && reconciled >= to && reconciled <= total ? reconciled : to;
+        // Scene 1 keeps its existing deleted-preflight recovery path.
+        if (!(from === 1 && to === 1)) {
+            state.pending.auditThrough = completedThrough;
+            save();
+        }
         const durationError=await verifyDuration(from,completedThrough);
         if(durationError)return {ok:false,storyJson,text:durationError};
         state.completed = completedThrough;

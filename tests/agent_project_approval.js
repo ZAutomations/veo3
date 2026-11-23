@@ -12,3 +12,7 @@ assert.equal(clickProjectApproval(),'Always approve in project');
 rows[1].getAttribute=name=>name==='aria-label'?'Always approve in project':name==='aria-disabled'?'true':null;
 rows=[rows[1]];assert.equal(clickProjectApproval(),false);
 console.log('PASS: Flow role-radio approval supported; expired read-only approvals ignored');
+
+rows=[button('check Approve'),button('check Always approve in project')];
+assert.equal(clickProjectApproval(),'Always approve in project');
+console.log('PASS: icon ligature check cannot hide visible approval text');

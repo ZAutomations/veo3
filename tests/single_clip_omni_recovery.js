@@ -24,6 +24,26 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../single_clip_omni_reco
  const inspection=await actual.inspectProject({browser:{newPage:async()=>page},projectUrl:'https://flow.google.com/project/test',page},jobs,{}, {sleep:async()=>{}});
  assert(inspection.targetsVerified);assert(!inspection.exhaustive);assert.equal(scrolled,0,'all five matched sources require no scrolling even with a nonmoving scroll host');
  assert.deepEqual(actual.reconcilePending({},jobs.map(j=>j.number),inspection).completed,[1,2,3,4,5]);
+ const failed={key:'failed-4',text:jobs[3].prompt,failed:true};
+ tiles.push(failed);
+ const inspectReady=()=>actual.inspectProject({page},jobs,{}, {page,sleep:async()=>{},requireReadyTargets:true});
+ const ready=await inspectReady();
+ assert(ready.targetsVerified);
+ assert.equal(ready.found[4],tiles[3]);
+ assert(ready.tiles.includes(failed),'the failed source remains available for the recovery audit');
+ tiles.push({...tiles[3],assetId:'other-ready-4',key:'other-ready-4'});
+ await assert.rejects(inspectReady(),/SCENE_ASSET_AMBIGUITY: Scene 4/);
+ tiles.splice(-2);
+ const older={assetId:'older',key:'older',text:'Older source',ready:true};
+ let wheeled=false;
+ const lazyPage={...page,mouse:{move:async()=>{},wheel:async()=>{wheeled=true;}},evaluate:async(fn)=>{
+  if(fn.name==='metrics')return {top:wheeled?301:0,client:600,scroll:901,visible:true,mediaCovered:true,mediaEnd:wheeled?901:600};
+  if(fn.name==='tileSnapshot')return wheeled?[...tiles,older]:tiles;
+  if(!fn.name)return {x:200,y:300};
+ }};
+ const lazy=await actual.inspectProject({page:lazyPage},[{number:6,prompt:older.text}],{},
+  {page:lazyPage,sleep:async()=>{},wheelAtMediaEnd:true});
+ assert.equal(lazy.found[6],older,'a wheel probe at the apparent end must load older sources');
  let cleaned=0;const originalClose=page.close;page.close=async()=>{cleaned++;};
  const closedOrigin={bringToFront:async()=>{throw Error('Session closed');}};
  const recovered=await actual.inspectProject({browser:{newPage:async()=>page},projectUrl:'https://flow.google.com/project/test',page:closedOrigin},jobs,{}, {sleep:async()=>{}});

@@ -8,7 +8,11 @@ function submitTarget(){
  const buttons=[...document.querySelectorAll('button')].filter(b=>/start generation/i.test(b.getAttribute('aria-label')||'')&&visible(b));
  if(buttons.length!==1)return {ok:false,why:`Expected one visible Start generation button, found ${buttons.length}`};
  const b=buttons[0];
- if(b.disabled||b.getAttribute('aria-disabled')==='true'||/\bdisabled\b/.test(String(b.className)))return {ok:false,why:'Start generation is disabled'};
+ // A conditional style such as "disabled:opacity-50" is not a disabled state.
+ if(b.matches(':disabled')||b.getAttribute('aria-disabled')==='true'
+  ||b.classList.contains('disabled')||b.classList.contains('mat-mdc-button-disabled')){
+  return {ok:false,why:'Start generation is disabled'};
+ }
  b.scrollIntoView({block:'nearest',inline:'nearest'});
  const r=b.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,hit=document.elementFromPoint(cx,cy);
  if(!hit||!(hit===b||b.contains(hit)))return {ok:false,why:'Start generation is covered; no click sent'};

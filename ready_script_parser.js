@@ -221,7 +221,9 @@ function parse(text,defaults={}) {
     for(const key of ['effect','sound']){
      if(strict&&!String(c[key]||'').trim())fail(`Strict 8×8 clips require ${key==='effect'?'Effect: (use None if unnecessary)':'Sound: instructions'}.`,c._source.line,key);
      if(!c[key])continue;
-     for(const m of c[key].matchAll(/(-?\d+(?:\.\d+)?)(?:\s*[-–—\uFFFD]\s*(-?\d+(?:\.\d+)?))?\s*(?:seconds?|s)\b/gi)){
+     // Quoted text after a typing cue is screen copy, so a decade such as "1930s" is literal.
+     const timingText=c[key].replace(/\btype\s+(?:"[^"]*"|“[^”]*”)/gi,' ');
+     for(const m of timingText.matchAll(/(-?\d+(?:\.\d+)?)(?:\s*[-–—\uFFFD]\s*(-?\d+(?:\.\d+)?))?\s*(?:seconds?|s)\b/gi)){
       const start=Number(m[1]),finish=Number(m[2]||m[1]);
       if(start<0||finish<0||start>s.seconds||finish>s.seconds||finish<start)fail(`${key} timing is outside the clip duration.`,c._source.fields[key],key);
      }

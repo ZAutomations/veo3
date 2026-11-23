@@ -52,8 +52,8 @@ delete global.window;delete global.document;
 const start=mode.indexOf('async function retryFailedMediaOnly');
 const end=mode.indexOf('// ---- deep read',start);
 const retry=mode.slice(start,end);
-assert(retry.indexOf('if (st.refusedText || require(\'./agent_recovery_control\').latestRefusal(cur))')
-  < retry.indexOf('if (!st.retryButtons && !st.reuseInError)'),
+assert(retry.indexOf('if (policyRefusal)') >= 0
+  && retry.indexOf('if (policyRefusal)') < retry.indexOf('if (!st.retryButtons && !st.reuseInError)'),
   'policy refusals must be handled before the no-media-retry-control exit');
 assert(retry.includes('while other clips are active'),
   'policy recovery waits for other submitted clips to settle');
@@ -62,4 +62,64 @@ assert(retry.indexOf('pendingSubmission')<retry.indexOf('clickFailures(page)'),
 assert(mode.includes("[class*=message-row]"),
   'snapshot must read current Flow message rows beyond the old narrow selector');
 
-console.log('PASS: standalone/prominent-person policy refusals are detected, accepted follow-ups clear stale refusals, and the retry path audits before checking tile retry buttons.');
+let receiptOwner = null;
+let freshRefusal = '';
+const review = require('vm').runInNewContext(
+  '(' + mode.slice(mode.indexOf('async function reviewFailedBatch'), start).trim() + ')',
+  {
+    flag: name => name, log: () => {}, SEND_TEXT: 'Scene 1', wait: async () => {},
+    require: name => ({
+      './agent_recovery_control': {...recovery, assertRecoverable: () => {
+        if (freshRefusal) throw Error('FLOW_REVIEW_REQUIRED: ' + freshRefusal);
+      }},
+      './agent_missing_scenes': {
+        pendingSubmission: () => false,
+        recoveryOwnsRetries: () => receiptOwner,
+        prepare: async () => { throw Error('Waiting failed: 10000ms exceeded'); },
+      },
+    }[name]),
+  },
+);
+const failedTile = 'Failed\n' + explicit + '\nYou will be refunded for this generation.\nrefresh';
+(async () => {
+  await assert.rejects(
+    review({browser: () => ({}), url: () => 'offline'}, {mediaTiles:{failed_policy_texts:[failedTile]}}),
+    /Waiting failed: 10000ms exceeded/,
+  );
+  receiptOwner = {status:'confirmed', numbers:[4]};
+  const settled = {mediaTiles:{ready_video_tile:6,failed_video_tile:1,failed_policy_texts:[failedTile]}};
+  const page = {browser: () => ({}), url: () => 'offline'};
+  assert.equal(await review(page,settled),false,'the original refusal card must not block verification of an already-submitted recovery');
+  freshRefusal = explicit;
+  await assert.rejects(review(page,settled),/FLOW_REVIEW_REQUIRED/);
+
+  const completion = mode.slice(mode.indexOf('        const duplicate = EXPECTED_CLIPS', mode.indexOf("snap('safe-retry-final')")),
+    mode.lastIndexOf('    }', mode.indexOf('    // Batch orchestrator supplies')));
+  let auditResult = null;
+  let audits = 0;
+  const finish = require('vm').runInNewContext(`(async mt => {
+    let preflightComplete = false, missingRecovery = null, SEND_TEXT = 'Scene 4';
+    const final = {mediaTiles:mt};
+    ${completion}
+  })`, {
+    EXPECTED_CLIPS:6, submissionCheckpoint:'offline', flag: name => name,
+    browser:{disconnect:async()=>{}}, page, wait:async()=>{}, log:()=>{},
+    process:{exit:code=>{throw Error('exit '+code);}},
+    require:name=>({
+      './agent_missing_scenes':{recoveryOwnsRetries:()=>receiptOwner, prepare:async()=>{audits++;return auditResult;}},
+      './agent_recovery_control':{...recovery,assertRecoverable:()=>{
+        if(freshRefusal)throw Error('FLOW_REVIEW_REQUIRED: '+freshRefusal);
+      }},
+    }[name]),
+  });
+  const inventory = {...settled.mediaTiles, generating_video_tile:0, project_scan_complete:true};
+  await assert.rejects(finish(inventory),/FLOW_REVIEW_REQUIRED/);
+  assert.equal(audits,0,'a fresh refusal must stop before completion verification');
+  freshRefusal = '';
+  await finish(inventory);
+  assert.equal(audits,1,'ready counts must be checked against scene sources');
+  auditResult = {missing:[4]};
+  await assert.rejects(finish(inventory),/FLOW_REVIEW_REQUIRED.*missing scenes/);
+  await assert.rejects(finish({...inventory, project_scan_complete:false}),/exit 2/);
+  console.log('PASS: stale refusal allows verified recovery completion, fresh refusals stop, and missing scenes cannot be resubmitted.');
+})().catch(error => { console.error(error); process.exitCode = 1; });

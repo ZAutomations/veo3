@@ -97,7 +97,7 @@ function renderGeneration(){
  `${[['model',video.videoModel],['aspect',video.videoAspect],['resolution',video.videoResolution],['downloadVersion',video.videoDownloadVersion],['seconds',video.videoSeconds],['cdp',video.automationCdp],['manualBatchSize',video.agentPromptsPerBatch]].map(([id,value])=>`<input type="hidden" id="${id}" value="${esc(value)}">`).join('')}`+
  panel('References & finishing','Choose how this run should use your project','03',`<div class="options-grid">${current==='agent'?toggle('fullVoiceoverFirstEnabled','Full Voiceover First — new',false,'Record natural narration for English and selected languages before generating shared visuals. Select narrated saved stories, then Generate story batch.')+toggle('audioFirstEnabled','Audio First batch',false,'Prepare external narration before generating the selected story batch. Native remains the default; single-scene preparation is at the end of Settings.')+toggle('deferDubbing','English now, dub later',false,'Audio First batches export the English video first. Supplied translations stay pending in Audio Settings.'):''}${toggle('usePresetRefs','Use selected preset’s saved reference images',bootstrap.referenceLibrary?.modes[current]!==false,'Upload matching names from its folder; generate missing characters and locations.')}${toggle('reuseRefs','Use references already in this project',true,'Skip reference preparation when resuming.')}${toggle('genRefs','Make reference images first',false,'Generate and rename the cast and location.')}${toggle('newProject','Create a new project',false,'Use for a fresh run, not for resuming.')}${toggle('download',omni?'Download clips between groups':'Download clips when finished',true,'Verified existing files are skipped.')}${toggle('join','Join after verified downloads',false,'Uses the resolved story order in the manifest.')}${omni?toggle('simple','Use simple prompts when available',true):toggle('refsOnClip1','Attach references to opening clip',true)}</div><div class="hint">${omni?'<b>Five at a time.</b> Submit individually, wait for the group, and download older completed scenes while the next group generates. References attach to every clip.':ing?'<b>Continuity.</b> Scene 1 uses references. Later clips use Extend; resuming after scene 1 keeps the existing project.':'<b>Safe resume.</b> Completed batches are preserved. Failed-clip recovery does not repeat the whole conversation.'}</div>`)+
  `<div class="action-bar"><div class="buttons"><button type="button" class="button primary" data-action="generate_queue">Generate story batch</button><button type="button" class="button" data-action="retry">Retry / Continue batch</button><button type="button" class="button primary" data-action="generate">▷ Generate clips</button><button type="button" class="button" data-action="retry">Retry / Continue</button><button type="button" class="button" data-action="refs">Prepare references only</button><button type="button" class="button danger" data-stop-lane="flow">Stop generation</button>${current==='agent'?'<button type="button" class="button" data-action="build">Build prompts</button>':''}</div><span class="caption">${video.generationOnly?'Generation only ON — finishing deferred':'Generation spends Flow credits'}</span></div>`+
- `<details open><summary>Generate multiple saved stories</summary><div class="panel">${current==='agent'?'<p class="footer-note">Audio First uses the voiceover options saved in Audio Settings. For batch generation with local recordings, choose the manifest under Audio Settings → Voiceover.</p>':''}<p>Tick the stories you want to generate. They run one at a time, in the order listed. Each gets its own new project and output folder. Model, aspect, resolution and finishing options apply to every story; each saved story keeps its own clip duration.</p><input id="queueFilter" type="hidden" value="available"><div class="form-grid">${field('Search stories','queueSearch','',{type:'search',placeholder:'Enter words from the title'})}${field('Filter by preset','queuePreset','',{items:[{id:'',name:'All presets'},...queuePresets]})}<div class="field"><label>Deferred finishing</label><button type="button" class="button primary" data-action="resume_generations">Resume only generations</button><small>Choose Generation only below, filter by preset, then tick stories. Uses each saved Gmail/project; no new generation.</small></div></div><div class="segmented" aria-label="Saved story filter">${[['available','Available',library.filter(s=>!s.done&&!s.generationOnlyPending).length],['done','Already done',library.filter(s=>s.done&&!s.generationOnlyPending).length],['generation_only','Generation only',library.filter(s=>s.generationOnlyPending).length],['all','All',library.length]].map(([value,label,count])=>`<button type="button" data-queue-filter="${value}">${label} (${count})</button>`).join('')}</div><small class="footer-note">Already done: all clips downloaded, or a final video saved. Changing status or preset clears selections hidden by the filter.</small><div class="story-queue">${library.map((s,i)=>`<label class="toggle-row" data-queue-row data-title="${esc(s.title)}" data-preset="${esc(queueStoryPreset(s))}" data-done="${s.done?'true':'false'}" data-generation-only="${s.generationOnlyPending?'true':'false'}"><input type="checkbox" id="queue-story-${i}" data-queue-story value="${esc(s.path)}" ${(forms[current]?.queue||[]).includes(s.path)?'checked':''}><span>${esc(s.title)}<small>${s.scenes} clips × ${s.clipSeconds||8}s = ${s.duration}s · ${esc(s.preset||'Saved story')} · ${esc(s.completion||'Available')} · Languages: ${esc((s.languages?.length?s.languages:['English']).join(', '))}${s.generationOnlyPending?' · '+esc(s.generationAccount):''}</small></span><button type="button" class="button small" data-story-done="${esc(s.path)}" data-done-value="${s.manuallyDone?'false':'true'}">${s.manuallyDone?'Undo manual done':'Move to already done'}</button></label>`).join('')||'<p>No saved stories yet. Write stories first.</p>'}</div><p id="queue-empty" class="hidden">No stories in this tab.</p>${toggle('batchGenRefs','Prepare reference images for each story',true,'Generate the character and location references in each new project. Also runs when Make reference images first above is enabled.')}<p id="queue-count" class="caption"></p></div></details>`+
+ `<details open><summary>Generate multiple saved stories</summary><div class="panel">${current==='agent'?'<p class="footer-note">Audio First uses the voiceover options saved in Audio Settings. For batch generation with local recordings, choose the manifest under Audio Settings → Voiceover.</p>':''}<p>Tick the stories you want to generate. They run one at a time, in the order listed. Each gets its own new project and output folder. Model, aspect, resolution and finishing options apply to every story; each saved story keeps its own clip duration.</p><input id="queueFilter" type="hidden" value="available"><div class="form-grid">${field('Search stories','queueSearch','',{type:'search',placeholder:'Enter words from the title'})}${field('Filter by preset','queuePreset','',{items:[{id:'',name:'All presets'},...queuePresets]})}<div class="field"><label>Deferred finishing</label><button type="button" class="button primary" data-action="resume_generations">Resume only generations</button><small>Choose Generation only below, filter by preset, then tick stories. Uses each saved Gmail/project; no new generation.</small></div></div><div class="segmented" aria-label="Saved story filter">${[['available','Available',library.filter(s=>!s.manualJob&&!s.incomplete&&!s.done&&!s.generationOnlyPending).length],['done','Already done',library.filter(s=>!s.manualJob&&!s.incomplete&&s.done&&!s.generationOnlyPending).length],['generation_only','Generation only',library.filter(s=>!s.manualJob&&!s.incomplete&&s.generationOnlyPending).length],['incomplete','Incomplete',library.filter(s=>!s.manualJob&&s.incomplete).length],['manual_job','Manual job',library.filter(s=>s.manualJob).length],['all','All',library.length]].map(([value,label,count])=>`<button type="button" data-queue-filter="${value}">${label} (${count})</button>`).join('')}</div><small class="footer-note">Already done: all clips downloaded, or a final video saved. Changing status or preset clears selections hidden by the filter.</small><div class="story-queue">${library.map((s,i)=>`<label class="toggle-row" data-queue-row data-manual-job="${Boolean(s.manualJob)}" data-incomplete="${Boolean(s.incomplete)}" data-title="${esc(s.title)}" data-preset="${esc(queueStoryPreset(s))}" data-done="${s.done?'true':'false'}" data-generation-only="${s.generationOnlyPending?'true':'false'}"><input type="checkbox" id="queue-story-${i}" data-queue-story value="${esc(s.path)}" ${s.incomplete||s.manualJob?'disabled':''} ${!s.manualJob&&!s.incomplete&&(forms[current]?.queue||[]).includes(s.path)?'checked':''}><span>${esc(s.title)}<small>${s.scenes} clips × ${s.clipSeconds||8}s = ${s.duration}s · ${esc(s.preset||'Saved story')} · ${esc(s.manualJob?'Manual job':s.incomplete?'Incomplete':s.completion||'Available')} · Languages: ${esc((s.languages?.length?s.languages:['English']).join(', '))}${s.generationOnlyPending?' · '+esc(s.generationAccount):''}</small></span><button type="button" class="button small" data-story-done="${esc(s.path)}" data-done-value="${s.manuallyDone?'false':'true'}">${s.manuallyDone?'Undo manual done':'Move to already done'}</button>${!s.manualJob?`<button type="button" class="button small" data-move-manual="${esc(s.path)}">Move to manual job</button>`:''}${!s.incomplete||s.manuallyIncomplete?`<button type="button" class="button small" data-story-incomplete="${esc(s.path)}" data-incomplete-value="${!s.manuallyIncomplete}">${s.manuallyIncomplete?'Undo manual incomplete':'Move to incomplete'}</button>`:''}</label>`).join('')||'<p>No saved stories yet. Write stories first.</p>'}</div><p id="queue-empty" class="hidden">No stories in this tab.</p>${toggle('batchGenRefs','Prepare reference images for each story',true,'Generate the character and location references in each new project. Also runs when Make reference images first above is enabled.')}<p id="queue-count" class="caption"></p></div></details>`+
  `<details open><summary>Downloads & final video</summary><div class="buttons action-bar"><button type="button" class="button" data-action="download">↓ Download clips</button><button type="button" class="button" data-action="order">Resolve clip order</button><button type="button" class="button dark" data-action="join">Join clips</button><button type="button" class="button primary" data-action="fix_join" title="Resolve narration order, then join only when every story scene is verified">Fix order &amp; Join</button><button type="button" class="button" data-action="export_excel">Export Excel</button></div></details>`+
  `${current==='agent'?`<details><summary>Generate a specific batch or selected clips</summary><div class="panel"><div class="form-grid">${field('Selection type','selectionType','batch',{items:[{id:'batch',name:'Batch number'},{id:'clips',name:'Clip numbers / ranges'}]})}<small>Prompts per batch are configured in Settings.</small>${field('Your selection','selection','1',{placeholder:'Batch 4, or clips 2,8,6 / 3-5'})}</div><div class="hint">Batch numbers use your chosen prompts per batch (size 3: batch 2 = clips 4–6). Starts from that batch and continues to the end. Clip-number selection generates the listed clips individually. Manual selection creates new versions even if those clips already exist.</div><div class="action-bar"><button type="button" class="button" data-action="manual">Generate selection</button><button type="button" class="button" data-action="retry_failed">Retry failed tiles only</button></div></div></details>`:''}`+
  `<details><summary>Project cleanup</summary><div class="panel"><p class="settings-note">Move video clips in the selected project to Flow Trash. Images, characters and local files are retained.</p><div class="action-bar"><button type="button" class="button danger" data-action="delete">Delete all video clips</button></div></div></details></form>`;
@@ -117,9 +117,23 @@ function renderManualJobs(){
 function bindManualJobs(){
  const rows=()=>{try{return JSON.parse($('manualJobs').value||'[]');}catch{return [];}};
  const paint=()=>{
-  const queue=rows();
-  $('manual-list').innerHTML=queue.length?queue.map((r,i)=>`<div class="toggle-row"><span><b>${i+1}. ${esc(library.find(s=>s.path===r.story)?.title||r.story)}</b><small>${esc(r.gmail)} · ${esc(r.project)}</small></span><button type="button" class="button small" data-manual-remove="${i}">Remove</button></div>`).join(''):'<p>No projects added yet.</p>';
-  $('manual-list').querySelectorAll('[data-manual-remove]').forEach(b=>b.onclick=()=>{const list=rows();list.splice(Number(b.dataset.manualRemove),1);$('manualJobs').value=JSON.stringify(list);paint();remember();});
+  const queue=rows().filter(r=>!r.libraryStory);
+  for(const story of library.filter(s=>s.manualJob)){
+   const saved=story.manualJob;
+   if(!queue.some(r=>r.project===saved.project||r.story===saved.story))queue.push({...saved,enabled:rows().find(r=>r.libraryStory===saved.libraryStory)?.enabled});
+  }
+  $('manualJobs').value=JSON.stringify(queue);
+  $('manual-list').innerHTML=queue.length?queue.map((r,i)=>`<div class="toggle-row"><input type="checkbox" aria-label="Enable manual job" data-manual-enable="${i}" ${r.enabled===false?'':'checked'}><span><b>${i+1}. ${esc(library.find(s=>s.path===r.story)?.title||r.story)}</b><small>${esc(r.gmail)} · ${esc(r.project)}</small></span><button type="button" class="button small" data-manual-remove="${i}">Remove</button></div>`).join(''):'<p>No projects added yet.</p>';
+  $('manual-list').querySelectorAll('[data-manual-enable]').forEach(box=>box.onchange=()=>{
+   const list=rows();list[Number(box.dataset.manualEnable)].enabled=box.checked;$('manualJobs').value=JSON.stringify(list);remember();
+  });
+  $('manual-list').querySelectorAll('[data-manual-remove]').forEach(b=>b.onclick=async()=>{
+   try{
+    const list=rows(),index=Number(b.dataset.manualRemove),row=list[index];
+    if(row.libraryStory){await api('library/manual-job',{story:row.libraryStory,remove:true});await refreshData();}
+    list.splice(index,1);$('manualJobs').value=JSON.stringify(list);paint();remember();
+   }catch(e){toast(e.message,true);}
+  });
  };
  $('manual-add').onclick=()=>{
   const row={project:$('manualProject').value.trim().replace(/\/$/,''),gmail:$('manualGmail').value,story:$('manualStory').value},list=rows();
@@ -193,8 +207,16 @@ function updateStoryQueueCount(){
  count.textContent=`${picked.length} stories selected${hidden?` · ${hidden} hidden by search`:''}`;
 }
 function filterStoryQueue(value){
- const filter=['available','done','all','generation_only'].includes(value)?value:'available';
- const matches=(row,mode)=>mode==='generation_only'?row.dataset.generationOnly==='true':mode==='all'||row.dataset.generationOnly!=='true'&&(mode==='done')===(row.dataset.done==='true');
+ const filter=['available','done','all','generation_only','incomplete','manual_job'].includes(value)?value:'available';
+ const matches=(row,mode)=>{
+  if(mode==='all')return true;
+  if(row.dataset.manualJob==='true')return mode==='manual_job';
+  if(mode==='manual_job')return false;
+  if(row.dataset.incomplete==='true')return mode==='incomplete';
+  if(mode==='incomplete')return false;
+  if(row.dataset.generationOnly==='true')return mode==='generation_only';
+  return mode==='done'?row.dataset.done==='true':mode==='available'&&row.dataset.done!=='true';
+ };
  if(!$('queueFilter'))return;
  $('queueFilter').value=filter;
  const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -216,7 +238,7 @@ function filterStoryQueue(value){
   const mode=button.dataset.queueFilter;
   button.classList.toggle('selected',mode===filter);
   const count=matching.filter(row=>matches(row,mode)).length;
-  button.textContent=({available:'Available',done:'Already done',all:'All',generation_only:'Generation only'}[mode])+` (${count})`;
+  button.textContent=({available:'Available',done:'Already done',all:'All',generation_only:'Generation only',incomplete:'Incomplete',manual_job:'Manual job'}[mode])+` (${count})`;
  });
  const empty=$('queue-empty');
  if(empty){
@@ -230,6 +252,7 @@ function filterStoryQueue(value){
 function payload(){const form=$('view-form'),p={view:current};form?.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type!=='password'&&el.type!=='file'&&el.id!=='heygen-key'&&!el.hasAttribute('data-queue-story'))p[el.id]=el.type==='checkbox'?el.checked:el.value;});p.queue=[...(form?.querySelectorAll('[data-queue-story]:checked')||[])].map(el=>el.value);if(typeof p.audioFirstEnabled==='boolean')p.queueAudioMode=p.fullVoiceoverFirstEnabled?'full_voiceover':p.audioFirstEnabled?'audio_first':'native';if(p.to==='')delete p.to;return p;}
 async function runAction(action,p=payload()){
  remember();
+ if(action==='manual_jobs')p.manualJobs=JSON.parse(p.manualJobs||'[]').filter(r=>r.enabled!==false);
  if(action==='render_multilingual'&&['settings','audio'].includes(current))p={...p,story:p.multilingualStory,view:'dubbing'};
  if(action==='prepare_audio_first'&&['settings','audio'].includes(current))p={...p,story:p.audioFirstStory,from:p.audioFirstFrom,to:p.audioFirstTo,view:'agent'};
  if(action==='preflight_script'){
@@ -366,6 +389,39 @@ document.addEventListener('click',async e=>{
   if(b.hasAttribute('data-open-writer'))await nativeBridge('open_story_writer');
   if(b.dataset.view)navigate(b.dataset.view==='agent'&&b.classList.contains('nav-item')?(preferences.generationMode||'agent'):b.dataset.view);
   if(b.dataset.source)setSource(b.dataset.source);
+  if(b.hasAttribute('data-move-manual')){
+   e.preventDefault();
+   const dialog=document.createElement('dialog');
+   dialog.innerHTML='<form><h2>Move to manual job</h2><div class="field"><label for="move-manual-gmail">Google account Gmail</label><input id="move-manual-gmail" type="email" required></div><div class="field"><label for="move-manual-url">Flow project URL</label><input id="move-manual-url" type="url" required></div><p role="alert"></p><div class="dialog-actions"><button type="button" class="button">Cancel</button><button type="submit" class="button primary">Save to Manual Jobs</button></div></form>';
+   dialog.querySelector('button[type=button]').onclick=()=>dialog.close();
+   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   dialog.querySelector('form').onsubmit=async event=>{
+    event.preventDefault();
+    const submit=dialog.querySelector('button[type=submit]');
+    submit.disabled=true;
+    try{
+     await api('library/manual-job',{story:b.dataset.moveManual,gmail:dialog.querySelector('#move-manual-gmail').value,project:dialog.querySelector('#move-manual-url').value});
+     dialog.close();remember();await refreshData();render();filterStoryQueue('manual_job');
+     toast('Moved to Manual Jobs.');
+    }catch(error){dialog.querySelector('[role=alert]').textContent=error.message;submit.disabled=false;}
+   };
+   document.body.append(dialog);dialog.showModal();
+   return;
+  }
+  if(b.hasAttribute('data-story-incomplete')){
+   e.preventDefault();
+   b.disabled=true;
+   try {
+    const incomplete=b.dataset.incompleteValue==='true';
+    await api('library/status',{story:b.dataset.storyIncomplete,incomplete});
+    remember();
+    forms[current].queue=(forms[current].queue||[]).filter(path=>path!==b.dataset.storyIncomplete);
+    await refreshData();render();
+    if(incomplete)filterStoryQueue('incomplete');
+    toast(incomplete?'Moved to Incomplete.':'Manual incomplete status removed.');
+   } finally {b.disabled=false;}
+   return;
+  }
   if(b.hasAttribute('data-story-done')){
    e.preventDefault();
    await api('library/status',{story:b.dataset.storyDone,alreadyDone:b.dataset.doneValue==='true'});
@@ -397,7 +453,7 @@ $('job-picker').onchange=()=>{selectedJob=$('job-picker').value;cursor=0;logLine
 $('pause-log').onclick=()=>{logPaused=logView.pause(!logPaused);$('pause-log').textContent=logPaused?'Resume log':'Pause log';};
 $('copy-log').onclick=async()=>{let full=logLines.join('\n');try{if(selectedJob)full=(await api(`jobs/${selectedJob}/log`)).text||full;await navigator.clipboard.writeText(full);toast('Full job log copied.');}catch(_){$('prompt-title').textContent='Full job log';$('prompt-text').value=full;$('prompt-dialog').showModal();$('prompt-text').focus();$('prompt-text').select();toast('Press Ctrl+C to copy the selected log.');}};
 $('stop-job').onclick=async()=>{if(selectedJob){await api(`jobs/${selectedJob}/stop`,{});pollJobs();}};
-$('mark-incomplete').onclick=async()=>{if(!selectedJob)return;const button=$('mark-incomplete');button.disabled=true;try{const result=await api(`jobs/${selectedJob}/mark-incomplete`,{});toast(`Saved resume checkpoint, account and Flow URL to ${result.file}; job stopped.`);await pollJobs();}catch(e){toast(e.message,true);await pollJobs();}};
+$('mark-incomplete').onclick=async()=>{if(!selectedJob)return;const button=$('mark-incomplete');button.disabled=true;try{const result=await api(`jobs/${selectedJob}/mark-incomplete`,{});toast(`Saved resume checkpoint, account and Flow URL to ${result.file}; job stopped.`);remember();await refreshData();render();await pollJobs();}catch(e){toast(e.message,true);await pollJobs();}};
 $('resume-incomplete').onclick=async()=>{
  try {
  const {projects}=await api('incomplete-projects');

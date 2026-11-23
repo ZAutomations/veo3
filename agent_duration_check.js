@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('fs'),path=require('path');
+const {createHash}=require('crypto');
 const media=require('./single_clip_omni_media'),bg=require('./single_clip_omni_background');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function assess(rows,expected,tolerance=0.35){
@@ -23,6 +24,11 @@ function markTile(tile){
     src?.match(/\/(?:video|image|asb)\/([^=?/#\s]+)/)?.[1]===tile.assetId));
  });
  if(!match)return false;
+ if(tile.openEditor){
+  const container=match.querySelector('.container');
+  if(!container)return false;
+  container.click();return true;
+ }
  document.querySelectorAll('[data-veo-duration-target]').forEach(e=>e.removeAttribute('data-veo-duration-target'));
  match.setAttribute('data-veo-duration-target','active');return true;
 }
@@ -32,11 +38,19 @@ async function readMarkedDuration(page){
  try{
   await page.mouse.move(0,0);
   await element.hover();
+  const deadline=Date.now()+8000;
+  // Hover can mount the preview or attach its source asynchronously.
+  const sourceReady=await page.waitForFunction(()=>{
+   const v=document.querySelector('[data-veo-duration-target="active"] video');
+   return !!v&&(v.readyState>0||!!(v.currentSrc||v.getAttribute('src')||v.querySelector('source[src]')));
+  },{timeout:8000});
+  await sourceReady.dispose();
   await page.evaluate(()=>{
    const v=document.querySelector('[data-veo-duration-target="active"] video');
-   if(v&&v.readyState===0&&v.getAttribute('src')){v.preload='metadata';v.load();}
+   if(v&&v.readyState===0&&(v.currentSrc||v.getAttribute('src')||v.querySelector('source[src]'))){v.preload='metadata';v.load();}
   });
-  await page.waitForFunction(()=>{const v=document.querySelector('[data-veo-duration-target="active"] video');return v&&Number.isFinite(v.duration)&&v.duration>0;},{timeout:8000});
+  const metadataReady=await page.waitForFunction(()=>{const v=document.querySelector('[data-veo-duration-target="active"] video');return v&&Number.isFinite(v.duration)&&v.duration>0;},{timeout:Math.max(1,deadline-Date.now())});
+  await metadataReady.dispose();
   return await page.evaluate(()=>{const v=document.querySelector('[data-veo-duration-target="active"] video');return v&&Number.isFinite(v.duration)?v.duration:null;});
  }catch{return null;}finally{await element.dispose();}
 }
@@ -55,13 +69,17 @@ async function readDurations(page,targets,{sleep=wait,snapshot=media.snapshot,re
  }
  await page.evaluate(require('./flow_grid_scroll').installGridScroller);
  for(let pass=0;pass<3&&found.size<wanted.size;pass++){
+ const attempted=new Set();
  await page.evaluate(bg.scrollToPosition,0);await sleep(pass?500:300);
  let stuck=0;
  for(let round=0;round<100&&found.size<wanted.size;round++){
   const mounted=await snapshot(page);
   for(const tile of mounted){
-   if(!wanted.has(tile.assetId)||found.has(tile.assetId))continue;
+   if(!wanted.has(tile.assetId)||found.has(tile.assetId)||attempted.has(tile.assetId))continue;
    if(await page.evaluate(markTile,tile)){
+    // Overlapping scroll positions can mount the same asset repeatedly.
+    // Wait for its metadata once per pass, then retry on the next pass.
+    attempted.add(tile.assetId);
     const duration=await read(page);
     // Missing metadata is transient, not a resolved result. Retry this asset
     // on the grid instead of counting null as found and opening its editor.
@@ -84,32 +102,53 @@ function editorDuration(){
  // Flow displays minutes:seconds:frames, not hours:minutes:seconds.
  return m?Number(m[1])*60+Number(m[2])+Number(m[3])/30:null;
 }
-async function confirmShortPreviews(page,rows,story,project,seconds,log){
+function verifiedReceiptRows(storyFile,project){
+ if(!storyFile)return [];
+ try{
+  const file=require('./agent_source_receipts').fileFor(storyFile,project);
+  const receipt=JSON.parse(fs.readFileSync(file,'utf8'));
+  const storyHash=createHash('sha256').update(fs.readFileSync(storyFile)).digest('hex');
+  if(receipt.storyHash===storyHash&&receipt.project===project.match(/\/project\/([^/?#]+)/)?.[1]
+   &&Array.isArray(receipt.rows))return receipt.rows;
+ }catch{}
+ return [];
+}
+async function confirmShortPreviews(page,rows,story,project,seconds,log,storyFile){
+ const saved=rows.some(row=>!Number.isFinite(row.duration)||row.duration<=0)?verifiedReceiptRows(storyFile,project):[];
  for(const row of rows){
   row.durationSource='grid_video_metadata';
   if(Number.isFinite(row.duration)&&Math.abs(row.duration-seconds)<=0.35)continue;
   if(!Number.isFinite(row.duration)||row.duration<=0){
-   row.duration=null;row.durationSource='unverified';
-   log(`Scene ${row.scene}: grid duration is still unavailable after metadata retries; no clip/editor click and no short-duration inference.`);
-   continue;
+   // The caller has already verified the current scene-to-asset mapping.
+   // A missing preview can reuse an actual measurement of that exact asset.
+   const matches=saved.filter(r=>r&&(r.scene===row.scene||r.assetId===row.assetId));
+   const prior=matches[0];
+   if(matches.length===1&&prior.scene===row.scene&&prior.assetId===row.assetId
+    &&prior.sceneId===require('./agent_scene_ids').sceneId(story,row.scene)
+    &&Number.isFinite(prior.duration)&&Math.abs(prior.duration-seconds)<=0.35){
+    row.duration=prior.duration;row.durationSource='verified_source_receipt';
+    log(`Scene ${row.scene}: preview metadata unavailable. Reusing measured duration for the same verified asset (${row.duration.toFixed(2)}s).`);
+    continue;
+   }
   }
   row.previewDuration=row.duration;row.duration=null;row.durationSource='unverified';
-  const title=require('./agent_scene_ids').sceneId(story,row.scene);
   try{
    await page.goto(project,{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForSelector('flow-video-tile',{timeout:15000});
    await page.evaluate(require('./flow_grid_scroll').installGridScroller);
    let opened=false;
    for(let n=0;n<40&&!opened;n++){
-    opened=await page.evaluate(title=>{
-     const matches=[...document.querySelectorAll('flow-video-tile')].filter(t=>t.querySelector('.footer-title')?.textContent?.trim()===title);
-     if(matches.length!==1)return false;matches[0].querySelector('.container').click();return true;
-    },title);
+    const matches=(await media.snapshot(page)).filter(t=>t.assetId===row.assetId||t.assetIds?.includes(row.assetId));
+    if(matches.length>1)throw Error('Verified video source is ambiguous in the grid.');
+    const tile=matches[0];
+    if(tile?.ready&&!tile.failed&&!tile.busy){
+     opened=await page.evaluate(markTile,{key:tile.key,assetId:row.assetId,openEditor:true});
+    }
     if(opened)break;
     const m=await page.evaluate(bg.metrics);if(m.top>=m.scroll-m.client-2)break;
     await page.evaluate(bg.scrollToPosition,m.top+Math.floor(m.client*0.7));await wait(150);
    }
-   if(!opened)throw Error('Unique scene title not mounted.');
+   if(!opened)throw Error('Unique verified video source not mounted.');
    await page.waitForFunction(editorDuration,{timeout:15000});
    row.duration=await page.evaluate(editorDuration);row.durationSource='full_asset_editor_timecode';
    log(`Scene ${row.scene}: full asset editor confirms ${row.duration.toFixed(2)}s (grid preview ${row.previewDuration?.toFixed(2)||'unknown'}s).`);
@@ -137,7 +176,7 @@ async function check(browser,{storyFile,project,from=1,to,seconds,report,log=con
   await page.goto(project,{waitUntil:'domcontentloaded',timeout:120000});
   const silentVisual=require('./silent_scene_identity').isSilent(story);
   const jobs=story.scenes.slice(from-1,to).map((_,i)=>require('./agent_scene_ids').sourceJob(story,from+i,silentVisual));
-  const inspected=await require('./single_clip_omni_recovery').inspectProject({browser,page,projectUrl:project},jobs,{}, {page,log});
+  const inspected=await require('./single_clip_omni_recovery').inspectProject({browser,page,projectUrl:project},jobs,{}, {page,log,wheelAtMediaEnd:true});
   const targets=jobs.map(job=>{
    const hit=inspected.found[job.number];
    if(!hit?.ready||!hit.assetId)throw Error(`RECOVERY_REVIEW_REQUIRED: Scene ${job.number} has no unique ready source for duration verification. Nothing submitted.`);
@@ -146,7 +185,7 @@ async function check(browser,{storyFile,project,from=1,to,seconds,report,log=con
   // Validate uniqueness/source ownership first, without changing display names.
   require('./agent_video_names').plan(story,targets,inspected.tiles);
   const rows=await readDurations(page,targets);
-  await confirmShortPreviews(page,rows,story,project,seconds,log);
+  await confirmShortPreviews(page,rows,story,project,seconds,log,storyFile);
   assess(rows,seconds);
   require('./agent_source_receipts').save(storyFile,project,rows);
   const record={project,storyFile:path.resolve(storyFile),expectedSeconds:seconds,from,to,checkedAt:new Date().toISOString(),rows,sourceVerified:true};

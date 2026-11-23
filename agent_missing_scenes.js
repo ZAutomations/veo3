@@ -7,8 +7,11 @@ function sourceJobs(story,to){
  return story.scenes.slice(0,to).map((_,i)=>sourceJob(story,i+1,silentVisual));
 }
 function planMissing(story,intent,result){
- if((!result.exhaustive&&!result.targetsVerified)||result.generatingSeen||result.unidentifiedSources)throw Error('Missing-scene recovery needs a complete, idle project with identified source prompts. Nothing resubmitted.');
- const jobs=sourceJobs(story,intent.to);
+ if(result.unidentifiedSources)throw Error('FLOW_REVIEW_REQUIRED: Flow did not expose the original prompt for one or more video tiles. Verify the refused scene and its attached references in Flow before submitting a compliant replacement. Nothing resubmitted.');
+ if((!result.exhaustive&&!result.targetsVerified)||result.generatingSeen)throw Error('Missing-scene recovery needs a complete, idle project with identified source prompts. Nothing resubmitted.');
+ // The project can be ahead of the pending checkpoint. Identify every tile
+ // against the story, then keep completion and retry scoped to the batch.
+ const jobs=sourceJobs(story,story.scenes.length);
  const completed=[],missing=[],byScene=new Map();
  for(const tile of result.tiles){
   // A refused generation has no playable asset URL. Its exact scene/source
@@ -17,16 +20,19 @@ function planMissing(story,intent,result){
   const matches=jobs.filter(job=>media.promptMatches(tile,job));
   if(matches.length!==1)throw Error(`RECOVERY_REVIEW_REQUIRED: Existing clip ${tile.assetId} does not map uniquely to story scenes (matches: ${matches.map(j=>j.number).join(', ')||'none'}). Nothing resubmitted.`);
   const number=matches[0].number,record=byScene.get(number)||{ready:0,failed:0};
+  if(number>intent.to&&tile.failed)throw Error('RECOVERY_REVIEW_REQUIRED: A failed clip belongs to a later batch. Nothing resubmitted.');
   if(tile.failed)record.failed++;
   else if(tile.ready)record.ready++;
   else throw Error('A video state is unknown. No scene will be resubmitted.');
   byScene.set(number,record);
  }
- for(const [number,record] of byScene)if(record.ready)completed.push(number);
+ for(const [number,record] of byScene)if(number<=intent.to&&record.ready)completed.push(number);
  for(let n=1;n<=intent.to;n++){
   if(n<intent.from&&!byScene.get(n)?.ready)throw Error('An earlier completed scene is missing. Current batch not resubmitted.');
   if(n>=intent.from&&!byScene.get(n)?.ready)missing.push(n);
  }
+ if(missing.length&&(!result.exhaustive||[...byScene.keys()].some(number=>number>intent.to)))
+  throw Error('RECOVERY_REVIEW_REQUIRED: Cannot retry a missing scene with an incomplete inventory or clips beyond the pending batch. Nothing resubmitted.');
  return {completed:completed.sort((a,b)=>a-b),missing};
 }
 function missingPrompt(text,numbers){
@@ -54,7 +60,7 @@ async function prepare({engine,storyFile,submissionFile,text,inspect,wait,log=()
  const source=fs.readFileSync(storyFile,'utf8'),story=JSON.parse(source),intent=JSON.parse(fs.readFileSync(submissionFile,'utf8'));
  if(!Number.isInteger(intent.from)||!Number.isInteger(intent.to)||intent.from<1||intent.to<intent.from||intent.to>story.scenes.length)throw Error('RECOVERY_REVIEW_REQUIRED: Missing-scene checkpoint range is invalid. Nothing resubmitted.');
  if(crypto.createHash('sha256').update(source).digest('hex')!==intent.fingerprint)throw Error('Story fingerprint changed; missing-scene recovery stopped.');
- const jobs=sourceJobs(story,intent.to);
+ const jobs=sourceJobs(story,story.scenes.length);
  const first=planMissing(story,intent,await inspectIdle(inspect,engine,jobs,wait,log));
  if(!first.missing.length)return null;
  await wait(8000);
