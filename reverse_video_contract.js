@@ -22,10 +22,38 @@ function masterPrompt(p,{interactive=true}={}){
  const P=require('./master_prompt_package');
  const text=P.apply(basemasterPrompt(p),p.id);
  const workflow=require('fs').readFileSync(require('path').join(__dirname,'full_voiceover_prompt_contract.txt'),'utf8').trim();
- const packaged=text.replace(P.END,workflow+'\n\n'+P.END);
+ const funny=p.id==='reference-funny-dogs';
+ let packaged=text.replace(P.END,workflow+'\n\n'+P.END);
+ if(funny) {
+  packaged=packaged.replace('clip length (4 / 6 / 8 / 10 seconds); ', '')
+    .replace('show 3–4 topic pillars derived from this preset', 'show exactly the five Funny Dogs pillars defined in STYLE DNA')
+    .replace('The selected count and duration override all default examples and fixed counts below.', 'The selected clip count overrides the default count. Each clip is locked at 10 seconds.')
+    .replace('Ask the user for clip duration if missing; accepted durations are 4, 6, 8 or 10 seconds.', 'Do not ask for clip duration. Each clip is exactly 10 seconds.')
+    .replace('which must be 4, 6, 8 or 10', 'which must be exactly 10')
+    .replace('Dog: "<dialogue>"','Owner: "<dialogue>"')
+    .replace('Dog: "spoken words"; Owner: "spoken words"', 'Owner: "spoken words", or declared Vet/Guest');
+  packaged='FUNNY DOGS: the preset-specific 10-second, 2–3 human turn and five-pillar rules take precedence over shared instructions.\n\n'+packaged;
+ }
+ if(funny) packaged=packaged.trimEnd()+'\n\n'+`FUNNY DOGS — FINAL PRESET-SPECIFIC PRIORITY LOCK
+
+These rules override conflicting universal, multilingual, graphic, thumbnail, camera and audio instructions.
+
+- Exactly 10 seconds per clip.
+- Exactly 2 or 3 short human dialogue turns per clip. Do not apply narrated word-count minimums to dialogue. Dog never speaks.
+- Use native Veo audio only for original clip generation.
+- A responding line waits for the visible reaction to land. A responding action waits for the line to finish. Stage the order that serves the specific joke.
+- Highlight only Dog's strongest readable reaction with one thin yellow circle and one small external arrow. Circle the face for a facial expression or the full body for a physical reaction. The arrow points at that same region.
+- Start the graphic when the reaction is readable and remove it after 0.5–0.8 seconds. Keep the expression and movement unobstructed.
+- No extra icons, badges, subtitles, signs or decorative graphics.
+- Use natural dog-eye-level smartphone footage. Any camera move must be motivated by the action.
+- Keep every thumbnail photorealistic and text-free, including multilingual variants. Use the attached Dog identity reference when generating the thumbnail.
+- Use exactly the five original Funny Dogs content pillars defined above.
+- Preserve the existing ready-import grammar and Complete Story Package V3.`+'\n';
+ if(p.id==='reference-youbuildit-3d-animation') packaged=packaged.trimEnd()+'\n\nYOUBUILDIT PRODUCTION PRIORITY: Use exactly two contiguous timed shots per clip. For 10 seconds, use 28–30 spoken narration words inclusive; this supersedes any shared 10-second narration targets. Keep drawings and animations illustrative, with no exact construction specifications unless verified. Put all graphics in Effect:, aligned to the actual mechanism. No recurring character refs are required.\n';
  if(!interactive)return packaged;
  const intake=require('fs').readFileSync(require('path').join(__dirname,'story_intake_contract.txt'),'utf8').replace(/^\uFEFF/,'').trim();
- return intake+'\n\n'+packaged;
+ const presetIntake=funny?intake.replace('clip duration (4, 6, 8 or 10 seconds where supported), ', ''):intake;
+ return presetIntake+'\n\n'+packaged;
 }
 function basemasterPrompt(p){
  p=validatePreset(p);
@@ -35,7 +63,7 @@ function basemasterPrompt(p){
  const spoken=p.ready_script_mode==='dialogue'
   ? 'Label every turn with the exact character name ('+p.reference_cast.map(c=>c.name+': "spoken words"').join('; ')+'). No Narration: fields.'
   : p.ready_script_mode==='narrated_visual'
-   ? `Include Narration: "exact spoken voice-over" for every clip. Characters stay silent. ${require('./narration_pace').lock(seconds)} Never pad an empty clip or cut a sentence mid-thought.`
+   ? `Include Narration: "exact spoken voice-over" for every clip. Characters stay silent. ${p.id==='reference-youbuildit-3d-animation'&&seconds===10?'Exactly 28–30 spoken words for each 10-second clip.':require('./narration_pace').lock(seconds)} Never pad an empty clip or cut a sentence mid-thought.`
    : 'No Narration: or spoken dialogue fields. Use visible actions and reactions; Audio: specifies nonverbal sounds and any instrumental music.';
  const workflow=`UNIVERSAL CHATGPT INPUT WORKFLOW — keep this sequence identical to every other preset. Ask only for missing choices: story batch size (1 / 5 / 10 / Custom positive integer); clip length (4 / 6 / 8 / 10 seconds); clips per story (1 / 5 / 10 / Custom positive integer); topic/source transcript/video URL(s); and optional YouTube channel URL. Custom clip counts are valid. Ten-second generation requires the tool's compatible Agent Mode and Omni 1.2 Flash. If no topic is supplied, show 3–4 topic pillars derived from this preset and 7–10 original title ideas per pillar, each with a one-sentence summary, then ask which to use. For a channel URL, analyze 5–10 accessible high-performing public videos using visible views and upload age when available, list links/titles/metrics and access limits, then recommend original topics grouped into the pillars. Learn only broad audience and topic patterns; do not copy exact scripts, titles, branding or a creator's distinctive expression. If inaccessible, ask for direct video URLs, screenshots or transcripts; never invent analysis. Once selections are clear, proceed without another approval. The selected count and duration override all default examples and fixed counts below.`;
  const storyRule=wolfConversation

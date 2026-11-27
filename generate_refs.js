@@ -899,6 +899,19 @@ async function generateRefs(page, refs, opts = {}) {
             if (!await insertPrompt(page, String(r.prompt).trim(), opts.agentCommand)) {
                 return { ok: false, why: 'Reference prompt did not land.' };
             }
+            if (r.imageReferences?.length) {
+                const picker = require('./reference_picker_images');
+                for (const refName of r.imageReferences) {
+                    await page.keyboard.type(' @');
+                    await picker.selectImages(page, {log});
+                    await picker.focusReferenceSearch(page);
+                    await page.keyboard.type(refName);
+                    const selected = await page.waitForFunction(picker.clickNamedAsset, {timeout:10000}, refName);
+                    await selected.dispose();
+                }
+                const chips = await page.evaluate(() => document.querySelector('flow-base-prompt-box .ProseMirror, .ProseMirror')?.querySelectorAll('.mention-chip').length || 0);
+                if (chips !== r.imageReferences.length) throw Error('Thumbnail reference attachment could not be verified. No thumbnail submitted.');
+            }
             const imageSettings = await page.evaluate(RI.compactControls, { action: 'state', ratio: r.aspect || '16:9' });
             if (imageSettings.outputCount !== 'x1') {
                 return { ok: false, why: `Flow output count is "${imageSettings.outputCount || 'unknown'}" immediately before submitting ${name}; expected x1. Nothing submitted.` };
@@ -920,7 +933,7 @@ async function generateRefs(page, refs, opts = {}) {
                 click = await clickSubmit(page);
             }
             if (!click.ok) {receipt.clear();return { ok: false, why: `Could not submit: ${click.why}` };}
-            let submitted = await RI.waitForReferenceSubmission(page, before, String(r.prompt).trim(), 15);
+            let submitted = await RI.waitForReferenceSubmission(page, before, before.promptText, 15);
             if (!submitted.ok && submitted.safeToRetry) {
                 const replacement = await auditExisting();
                 if (replacement) return replacement;
@@ -930,7 +943,7 @@ async function generateRefs(page, refs, opts = {}) {
                 generationBaseline = retryBefore;
                 receipt.write({status:'pending',before:retryBefore});
                 click = await clickSubmit(page);
-                if (click.ok) submitted = await RI.waitForReferenceSubmission(page, retryBefore, String(r.prompt).trim(), 15);
+                if (click.ok) submitted = await RI.waitForReferenceSubmission(page, retryBefore, retryBefore.promptText, 15);
                 else submitted = {ok:false,safeToRetry:false,state:retryBefore,why:`Retry click failed: ${click.why}`};
             }
             if (!submitted.ok && submitted.safeToRetry) {

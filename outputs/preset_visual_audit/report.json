@@ -1,0 +1,342 @@
+[
+  {
+    "id": "world-politics-map-explain",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "ww2-history",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "fern-documentary",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "mafia",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "true-crime",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "health-wellness",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "personal-finance",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "relationship",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "fall-asleep",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "travel-adventure",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "cooking",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "gaming-esports",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "technology-ai",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "ghibli",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "pixar-3d",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "anime-cinematic",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "disney-classic",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "shinkai",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "lofi-anime",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "cartoon-network",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "realistic-cgi",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "vintage-anime-90s",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "chibi-cute",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "avatar-korra",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "science-what-if",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "animal-kindness",
+    "status": "not a full-narration workflow",
+    "mode": "intro"
+  },
+  {
+    "id": "geography-map",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "3d-zack-style",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "cats-behavior-3d",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "intimacy-health-3d",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "3d-moral-story",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "3d-explainer",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "3d-map",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "relationship-dialogue",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "relationship-dialogue-ghibli",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "relationship-dialogue-real",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "relationship-dialogue-3d",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "fantasy-princess-relationship-advice",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "relationship-narration-colorful-cartoon",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "relationship-dialogue-colorful-cartoon",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "3d-motivational-red-green",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "relationship-dialogue-dog-couple",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "heartwarming-cat-3d",
+    "status": "not a full-narration workflow",
+    "mode": "silent"
+  },
+  {
+    "id": "reference-wisdom-decoded",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "relationship-cinematic-quiet-power",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "genai-stone-age",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-anime-recap",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-crime-2d",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-horror-2d",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-history-graphic",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-history-cel",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-history-painterly",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-dark-conspiracy",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-stick-battle",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-stick-realface",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-stick-whiteface",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-stick-flat",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-3d-render",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-vox-collage-history",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-vox-collage-crime",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-vox-collage-business",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-vector-health",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-papercut-history",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-papercut-finance",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-oil-finance",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "genai-space-cel",
+    "status": "wired",
+    "mode": "narrated_visual"
+  },
+  {
+    "id": "reference-wolf-dark-secrets-fable-dialogue",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  },
+  {
+    "id": "reference-babyandghost-relationship",
+    "status": "not a full-narration workflow",
+    "mode": "dialogue"
+  }
+]

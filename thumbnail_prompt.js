@@ -5,6 +5,7 @@ const path = require('path');
 const FLOW_ENDCARD_PRESETS = new Set([
     'relationship-cinematic-quiet-power',
     'reference-wolf-dark-secrets-fable-dialogue',
+    'reference-funny-dogs',
     'geography-map',
     'world-politics-map-explain',
     'fern-documentary',
@@ -54,6 +55,10 @@ function thumbnailPrompt(story, ratio = '9:16') {
     if (story.preset_id === 'relationship-cinematic-quiet-power') return require('./quiet_power_thumbnail').prompt(story,ratio);
     const concept = story.thumbnail || {};
     const headline = headlineFor(story);
+    if (story.preset_id === 'reference-funny-dogs') {
+        const scenes = (story.scenes || []).map(s => ({action:s.narrative_context, shots:s.shots?.map(x=>x.visual), payoff:s.end_state}));
+        return `Generate one ${ratio} candid photorealistic comedy thumbnail for "${story.title}". Use the attached Dog reference for the same face, coat and markings. Pick the strongest actual physical reaction from the supplied scenes. Compose a single readable frame with Dog large, one unmistakable trigger prop and an authentic caught-in-the-moment expression. Match the relevant setting. No collage, headline, logos, medical procedure, distress or exaggerated anatomy. Name this image Thumbnail. Story beats: ${JSON.stringify(scenes).slice(0,4200)}`;
+    }
     if (story.preset_id === 'cats-behavior-3d') return require('./cats_thumbnail_prompt').prompt(story,ratio,headline);
     if (story.preset_id === 'reference-wolf-dark-secrets-fable-dialogue') {
         const cast = Object.values(story.character_descriptions || {}).join('\n');
@@ -123,7 +128,7 @@ function withFlowThumbnail(refs, storyPath) {
     if ((refs || []).some(ref => ref.kind === 'thumbnail' || String(ref.name).toLowerCase() === 'thumbnail')) return refs.map(ref=>ref.kind==='thumbnail'||String(ref.name).toLowerCase()==='thumbnail'?{...ref,localFile:require('./story_thumbnail').local(mediaFolder,story.title)||ref.localFile}:ref);
     const aspect = ['9:16', '16:9', '1:1'].includes(story.aspect_ratio) ? story.aspect_ratio : '9:16';
     return [...(refs || []), { name: 'Thumbnail', file: 'thumbnail_downloaded.png', kind: 'thumbnail',
-        aspect, localFile:require('./story_thumbnail').local(mediaFolder,story.title)||undefined, prompt: fs.readFileSync(path.join(resolved.folder, 'thumbnail_prompt.txt'), 'utf8').trim() }];
+        aspect, ...(story.preset_id === 'reference-funny-dogs' ? { imageReferences:['Dog'] } : {}), localFile:require('./story_thumbnail').local(mediaFolder,story.title)||undefined, prompt: fs.readFileSync(path.join(resolved.folder, 'thumbnail_prompt.txt'), 'utf8').trim() }];
 }
 
 module.exports = { FLOW_ENDCARD_PRESETS, isFlowEndcardPreset, headlineFor, thumbnailPrompt, writeThumbnailPrompts, withFlowThumbnail };

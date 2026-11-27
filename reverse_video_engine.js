@@ -37,7 +37,7 @@ async function run(request,deps={}){
   request={...request,videos:channelPlan.videos.map(v=>v.url),channelAnalysis:true};
   log(`Channel selection: ${channelPlan.videos.length} ${channelPlan.format} references from ${channelPlan.channelName}. Only successful audiovisual stages count as analyzed.`);
  }
- const sourceInputs=[...(request.videos||[])];
+ const sourceInputs=[], unavailable=[];
  if(!Array.isArray(request.videos)||request.videos.length<1||request.videos.length>(channelPlan?10:3))throw Error('Select 1–3 direct references or 1–10 selected channel videos.');
  const local=[];
  for(const source of request.videos||[]){
@@ -46,9 +46,24 @@ async function run(request,deps={}){
    fs.mkdirSync(cache,{recursive:true});
    const existing=fs.readdirSync(cache).find(n=>/^source\.(mp4|webm|mkv|mov)$/i.test(n));
    log('Preparing YouTube reference for measured audiovisual analysis.');
-   const downloaded=existing?{path:path.join(cache,existing)}:await (deps.downloadVideo||V.downloadVideo)(source,{dir:cache,log});
-   local.push(downloaded.path);
+   try {
+    const downloaded=existing?{path:path.join(cache,existing)}:await (deps.downloadVideo||V.downloadVideo)(source,{dir:cache,log});
+    local.push(downloaded.path);
+   } catch (error) {
+    if (!/HTTP Error 403/i.test(error.message)) throw error;
+    if (!channelPlan) throw Error(`RECOVERY_REVIEW_REQUIRED: YouTube refused the media download for ${source}. Choose another reference or attach a local copy you can use.`);
+    unavailable.push({url:source,error:error.message});
+    log(`Skipping unavailable reference ${source}: YouTube media download returned HTTP 403.`);
+    continue;
+   }
   }else local.push(source);
+  sourceInputs.push(source);
+ }
+ if (!local.length) throw Error('RECOVERY_REVIEW_REQUIRED: YouTube refused all selected media downloads. Select other references or attach local copies you can use.');
+ if (unavailable.length) {
+  const selectedVideos = channelPlan.videos;
+  channelPlan = {...channelPlan, selectedVideos, unavailable, videos:sourceInputs.map(url=>selectedVideos.find(v=>v.url===url))};
+  log(`Continuing with ${local.length} accessible references; ${unavailable.length} unavailable.`);
  }
  request={...request,videos:local};
  const {videos,opts}=validateRequest(request),W=deps.writer||require('./write_story'),keys=deps.keys||W.apiKeys();if(!keys.length)throw Error('RECOVERY_REVIEW_REQUIRED: Add Gemini API keys in Settings first.');
@@ -74,7 +89,12 @@ async function run(request,deps={}){
     parts.push({text:prompt});log(`${stage}: analyzing with ${model} (${opts.fps} sampled frames/s for media stages).`);calls++;
     const response=await (deps.callApi||W.callApi)(key,model,{contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:.2,maxOutputTokens:24000}});
     const raw=W.geminiText(response);save(path.join(dir,stage+'.response.txt'),redact(raw));const parsed=W.parseJson(raw);const result=validate?validate(parsed):parsed;save(file,result);return result;
-   }catch(e){last=e;if(e.blockReason)throw Error('RECOVERY_REVIEW_REQUIRED: Provider declined this analysis; review the source or request. '+redact(e.message));log(stage+': attempt failed: '+redact(e.message).slice(0,500));if(W.isQuotaError(e)||W.isKeyRejected(e)){if(!ring.retire())break;}else ring.next();}
+   }catch(e){last=e;
+    if (/user location is not supported for the API use/i.test(String(e.message))) {
+     throw Error('RECOVERY_REVIEW_REQUIRED: Gemini API rejected the request location during '+stage+
+      '. Restore supported Gemini API access, then use Retry / Continue in Video Reverse Engineering. Completed stages are preserved.');
+    }
+    if(e.blockReason)throw Error('RECOVERY_REVIEW_REQUIRED: Provider declined this analysis; review the source or request. '+redact(e.message));log(stage+': attempt failed: '+redact(e.message).slice(0,500));if(W.isQuotaError(e)||W.isKeyRejected(e)){if(!ring.retire())break;}else ring.next();}
   }
   throw Error('RECOVERY_REVIEW_REQUIRED: Analysis stage '+stage+' failed after bounded attempts. Completed stages are preserved. '+redact(last?.message||''));
  }

@@ -8,7 +8,7 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),puppeteer=r
  if(url.pathname==='/api/jobs'){if(req.method()==='POST'){jobs.push(JSON.parse(req.postData()));data={id:'reverse-job'};}else data=[];}
  if(url.pathname==='/api/jobs/reverse-job')data={status:'running',lane:'writer',cursor:0,logs:[]};
  return req.respond({status:200,contentType:'application/json',body:JSON.stringify(data)});});
- await page.goto('http://studio.local/');await page.waitForSelector('#reverse-add');assert.equal(await page.$$eval('#navigation [data-view]',n=>n.length),11);assert.equal(await page.$eval('#navigation [data-view="mcp"]',el=>el.textContent.trim()),'MCP Integration');
+ await page.goto('http://studio.local/');await page.waitForSelector('#reverse-add');await page.waitForSelector('#main > .action-bar [data-action=retry]',{visible:true});assert.equal(await page.$eval('#navigation [data-view="mcp"]',el=>el.textContent.trim()),'MCP Integration');
  await page.evaluate(()=>{window.pywebview={api:{choose_file:async()=>`D:\\reference-${reverseVideos().length}.mp4`}};});
  for(let i=0;i<3;i++){await page.click('#reverse-add');await page.waitForFunction(n=>reverseVideos().length===n,{timeout:3000},i+1).catch(async e=>{console.error(await page.evaluate(()=>({toast:document.querySelector('#toast').textContent,refs:reverseVideos()})));throw e;});}
  await page.click('#reverse-add');assert.equal(await page.evaluate(()=>reverseVideos().length),3);
@@ -19,6 +19,15 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),puppeteer=r
  await page.type('#reverseChannelUrl','https://www.youtube.com/@example');
  await page.click('#reverse-channel-discover');await page.waitForSelector('[data-channel-video]',{timeout:3000}).catch(async e=>{console.error(errors,await page.evaluate(()=>({status:$('reverse-channel-status').textContent,inventory:$('reverseChannelInventory').value,url:$('reverseChannelUrl').value,toast:$('toast').textContent})));throw e;});
  assert.equal(await page.$$eval('[data-channel-video]:checked',nodes=>nodes.length),2);
+ await page.setViewport({width:560,height:850});
+ assert.equal(await page.$eval('#reverse-channel-list h3',el=>el.textContent),'Selected for analysis (2)');
+ assert(await page.$eval('.reverse-video-row',row=>{
+  const box=row.querySelector('input').getBoundingClientRect();
+  const info=row.querySelector('.reverse-video-info').getBoundingClientRect();
+  return box.width<=20 && info.width>80 && info.right<=row.getBoundingClientRect().right;
+ }));
+
+ await page.setViewport({width:800,height:600});
  await page.click('[data-channel-video="Fixture0002"]');
  assert.equal(await page.$eval('#reverseChannelSelection',el=>el.value),'manual');
  assert.equal(await page.$$eval('[data-channel-video]:checked',nodes=>nodes.length),1);

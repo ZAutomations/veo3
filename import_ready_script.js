@@ -96,7 +96,17 @@ function run(request){
   warnings=[...new Set([...(s.warnings||[]),...(warnings||[])])];
   warnings.forEach(w=>console.log(`WARNING: ${s.title}: ${w}`));
   const marker=path.join(dir,'READY_IMPORT_COMPLETE.json');
-  const importImages=()=>{const origin=origins.get(s);const source=request.sourceFolder||(origin.file?path.dirname(origin.file):'');const copied=require('./story_thumbnail').copyImported(dir,s.title,source);if(copied.length)console.log('Local thumbnails ready: '+copied.join(', '));};
+  const importImages = () => {
+   const origin = origins.get(s);
+   const candidates = [request.sourceFolder, origin.file && path.dirname(origin.file)];
+   const source = candidates.find(folder => folder && fs.statSync(folder, {throwIfNoEntry:false})?.isDirectory());
+   if (!source) {
+    if (candidates.some(Boolean)) console.log('Optional thumbnail source folder unavailable; continuing script import.');
+    return;
+   }
+   const copied = require('./story_thumbnail').copyImported(dir, s.title, source);
+   if (copied.length) console.log('Local thumbnails ready: ' + copied.join(', '));
+  };
   if(fs.existsSync(file)&&fs.existsSync(marker)&&!request.overwrite){
    importImages();
    const manualExport=require('./manual_agent_batches');

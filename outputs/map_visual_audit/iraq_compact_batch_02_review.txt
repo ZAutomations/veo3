@@ -1,0 +1,189 @@
+Create exactly 6 separate background-only clips. No voice assets or spoken audio.
+
+Scene 2
+Generate ONE 10-second standalone geography animation, 9:16, scene 2. External narration is already recorded; generate no speech or voice asset.
+
+TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.
+
+LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.
+
+REFERENCES: @Iraq. Reference design applies only to matching subjects/settings; no image-sheet reproduction.
+
+MANDATORY FEATURE REVEAL: Shot 3, focus armoured miniatures. CAMERA PHASES — 5.437-5.737s: RAPID ZOOM/DOLLY IN directly onto armoured miniatures; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 5.737-6.837s: STOP camera travel and HOLD that close framing while the physical action continues. 6.837-7.137s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 1 (0-1.94s): Continue camera travel to Baghdad locator; pull up to city marker with actual Tigris River, and type on “MARCH 2003”. At 0.2s add readable “BAGHDAD” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 2 (1.94-5.287s): Begin on a readable natural 2.5D atlas view of Kuwait–Iraq frontier; type “MARCH 20, 2003”; coalition tanks visibly cross border along generalized supported approach. At 2.14s add readable “MARCH 20, 2003” anchored to this exact map target: Numeric type-on with soft typewriter ticks. 4–0.6s continuous camera move, then settle.
+
+SHOT 3 (5.287-8.739s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Southern Iraqi route overview; illustrative British and American armoured miniatures advance north; distinguish unit colors. At 5.487s add readable “COALITION GROUND FORCES” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle. CAMERA PHASES — 5.437-5.737s: RAPID ZOOM/DOLLY IN directly onto armoured miniatures; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 5.737-6.837s: STOP camera travel and HOLD that close framing while the physical action continues. 6.837-7.137s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 4 (8.739-10s): Continue camera travel to Iraqi military positions; recognizable aircraft models already in flight and restrained non-graphic aerial strike effects, without inventing launch sites. At 8.939s add readable “AIR OPERATIONS” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT CONNECTIONS: Travel continuously between the specified geographic targets using an in-camera pan/track or foreground occlusion. No hard internal cut, geographic teleportation or morph. Other shot boundaries do not cancel the scheduled close-up hold and return.
+
+SUBJECT/ACTION: A line or label cannot replace a named tank, aircraft, vessel, traveller, animal, bridge, river or building. Render and animate only the objects and actions supplied in these shots; no invented fighting, launches, people, casualties or targets. Show a readable local diorama for the explanation, then restore regional orientation.
+
+GRAPHICS + SFX: Use colourful ROUND pictogram medallions anchored beside their visible subjects, with animated cyan-violet-gold neon OUTER CIRCLE and orbiting arc. Spring-scale entry with audible POPUP; hold the still pictogram while rim light moves; contract rim and shrink out with audible SWOOSH. Track the actual explained object/feature with a neon circle/oval or silhouette outline. Exact short place labels sit beside circular locators; dates/numbers type on with audible typewriter ticks. At most two annotation groups visible; do not replace physical action with badges.
+
+MATCHING SUBJECT BADGES: flowing channel pictogram
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 0-1.94s maps to source beat 1, source time 8.375-10s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “KUWAIT”;  4s audible map-label pop on “IRAQ”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 1.94-10s maps to source beat 2, source time 0-7.706s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s soft typewriter ticks on “MARCH 20, 2003”;  4s audible map-label pop on “COALITION GROUND FORCES”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+AUDIO: Non-vocal scene-matched effects, popup/swoosh and typewriter ticks only. NO narration, dialogue, speech, whispering, singing or music; no spoken reading of labels. Keep the full runtime active, preserve supplied facts, exact text and real geography. No extra clip or frozen ending.
+
+Scene 3
+Generate ONE 10-second standalone geography animation, 9:16, scene 3. External narration is already recorded; generate no speech or voice asset.
+
+TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.
+
+LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.
+
+REFERENCES: @Iraq. Reference design applies only to matching subjects/settings; no image-sheet reproduction.
+
+MANDATORY FEATURE REVEAL: Shot 2, focus river. CAMERA PHASES — 2.55-2.85s: RAPID ZOOM/DOLLY IN directly onto river; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 2.85-3.95s: STOP camera travel and HOLD that close framing while the physical action continues. 3.95-4.25s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 1 (0-2.4s): Continue camera travel to Iraqi military positions; recognizable aircraft models already in flight and restrained non-graphic aerial strike effects, without inventing launch sites. At 0.2s add readable “AIR OPERATIONS” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 2 (2.4-6.4s): Begin on a readable natural 2.5D atlas view of Southern Iraq landscape; track north across river plain and lines of coalition logistics vehicles, no unsupported detailed tactical roads. At 2.6s add readable “SOUTHERN IRAQ” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle. CAMERA PHASES — 2.55-2.85s: RAPID ZOOM/DOLLY IN directly onto river; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 2.85-3.95s: STOP camera travel and HOLD that close framing while the physical action continues. 3.95-4.25s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 3 (6.4-10s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Nasiriyah city and surrounding river; show defensible bridge crossing miniature along actual Euphrates, with slow-moving armored models. At 6.6s add readable “NASIRIYAH” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT CONNECTIONS: Travel continuously between the specified geographic targets using an in-camera pan/track or foreground occlusion. No hard internal cut, geographic teleportation or morph. Other shot boundaries do not cancel the scheduled close-up hold and return.
+
+SUBJECT/ACTION: A line or label cannot replace a named tank, aircraft, vessel, traveller, animal, bridge, river or building. Render and animate only the objects and actions supplied in these shots; no invented fighting, launches, people, casualties or targets. Show a readable local diorama for the explanation, then restore regional orientation.
+
+GRAPHICS + SFX: Use colourful ROUND pictogram medallions anchored beside their visible subjects, with animated cyan-violet-gold neon OUTER CIRCLE and orbiting arc. Spring-scale entry with audible POPUP; hold the still pictogram while rim light moves; contract rim and shrink out with audible SWOOSH. Track the actual explained object/feature with a neon circle/oval or silhouette outline. Exact short place labels sit beside circular locators; dates/numbers type on with audible typewriter ticks. At most two annotation groups visible; do not replace physical action with badges.
+
+MATCHING SUBJECT BADGES: flowing channel pictogram
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 0-2.4s maps to source beat 2, source time 7.706-10s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s soft typewriter ticks on “MARCH 20, 2003”;  4s audible map-label pop on “COALITION GROUND FORCES”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 2.4-10s maps to source beat 3, source time 0-6.08s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “SOUTHERN IRAQ”;  4s audible map-label pop on “NASIRIYAH”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+AUDIO: Non-vocal scene-matched effects, popup/swoosh and typewriter ticks only. NO narration, dialogue, speech, whispering, singing or music; no spoken reading of labels. Keep the full runtime active, preserve supplied facts, exact text and real geography. No extra clip or frozen ending.
+
+Scene 4
+Generate ONE 10-second standalone geography animation, 9:16, scene 4. External narration is already recorded; generate no speech or voice asset.
+
+TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.
+
+LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.
+
+REFERENCES: @Iraq. Reference design applies only to matching subjects/settings; no image-sheet reproduction.
+
+MANDATORY FEATURE REVEAL: Shot 2, focus River. CAMERA PHASES — 0.675-0.975s: RAPID ZOOM/DOLLY IN directly onto River; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 0.975-2.075s: STOP camera travel and HOLD that close framing while the physical action continues. 2.075-2.375s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 1 (0-0.525s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Nasiriyah city and surrounding river; show defensible bridge crossing miniature along actual Euphrates, with slow-moving armored models. At 0.2s add readable “NASIRIYAH” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 2 (0.525-4.9s): Continue camera travel to Euphrates River; pan above river crossing and hold actual water route while a logistics truck column trails. At 0.725s add readable “EUPHRATES RIVER” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle. CAMERA PHASES — 0.675-0.975s: RAPID ZOOM/DOLLY IN directly onto River; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 0.975-2.075s: STOP camera travel and HOLD that close framing while the physical action continues. 2.075-2.375s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 3 (4.9-8.132s): Begin on a readable natural 2.5D atlas view of Central Iraq overview; track moving armoured columns north toward Baghdad without fictional exact battlefield positions. At 5.1s add readable “CENTRAL IRAQ” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 4 (8.132-10s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Tigris and Euphrates basin; pan northeast beside both natural river lines with correctly located city markers. At 8.332s add readable “TIGRIS / EUPHRATES” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT CONNECTIONS: Travel continuously between the specified geographic targets using an in-camera pan/track or foreground occlusion. No hard internal cut, geographic teleportation or morph. Other shot boundaries do not cancel the scheduled close-up hold and return.
+
+SUBJECT/ACTION: A line or label cannot replace a named tank, aircraft, vessel, traveller, animal, bridge, river or building. Render and animate only the objects and actions supplied in these shots; no invented fighting, launches, people, casualties or targets. Show a readable local diorama for the explanation, then restore regional orientation.
+
+GRAPHICS + SFX: Use colourful ROUND pictogram medallions anchored beside their visible subjects, with animated cyan-violet-gold neon OUTER CIRCLE and orbiting arc. Spring-scale entry with audible POPUP; hold the still pictogram while rim light moves; contract rim and shrink out with audible SWOOSH. Track the actual explained object/feature with a neon circle/oval or silhouette outline. Exact short place labels sit beside circular locators; dates/numbers type on with audible typewriter ticks. At most two annotation groups visible; do not replace physical action with badges.
+
+MATCHING SUBJECT BADGES: flowing channel pictogram
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 0-4.9s maps to source beat 3, source time 6.08-10s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “SOUTHERN IRAQ”;  4s audible map-label pop on “NASIRIYAH”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 4.9-10s maps to source beat 4, source time 0-5.05s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “CENTRAL IRAQ”;  4s audible map-label pop on “TIGRIS / EUPHRATES”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+AUDIO: Non-vocal scene-matched effects, popup/swoosh and typewriter ticks only. NO narration, dialogue, speech, whispering, singing or music; no spoken reading of labels. Keep the full runtime active, preserve supplied facts, exact text and real geography. No extra clip or frozen ending.
+
+Scene 5
+Generate ONE 10-second standalone geography animation, 9:16, scene 5. External narration is already recorded; generate no speech or voice asset.
+
+TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.
+
+LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.
+
+REFERENCES: @Iraq. Reference design applies only to matching subjects/settings; no image-sheet reproduction.
+
+MANDATORY FEATURE REVEAL: Shot 2, focus the main visible geographic feature in this shot. CAMERA PHASES — 1.615-1.915s: RAPID ZOOM/DOLLY IN directly onto the main visible geographic feature in this shot; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 1.915-3.015s: STOP camera travel and HOLD that close framing while the physical action continues. 3.015-3.315s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 1 (0-1.465s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Tigris and Euphrates basin; pan northeast beside both natural river lines with correctly located city markers. At 0.2s add readable “TIGRIS / EUPHRATES” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 2 (1.465-5s): Continue camera travel to Baghdad outskirts; close on generic urban defense miniature, coalition model approaching without invented specific clashes. At 1.665s add readable “BAGHDAD” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle. CAMERA PHASES — 1.615-1.915s: RAPID ZOOM/DOLLY IN directly onto the main visible geographic feature in this shot; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 1.915-3.015s: STOP camera travel and HOLD that close framing while the physical action continues. 3.015-3.315s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 3 (5-8.117s): Begin on a readable natural 2.5D atlas view of Baghdad; show clean “APRIL 9, 2003” type-on next to the Tigris-side capital. At 5.2s add readable “APRIL 9, 2003” anchored to this exact map target: Numeric type-on with soft typewriter ticks. 4–0.6s continuous camera move, then settle.
+
+SHOT 4 (8.117-10s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Baghdad street-block miniatures; move camera beside anonymous period-appropriate coalition units entering central districts, no real-person portraits. At 8.317s add readable “BAGHDAD” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT CONNECTIONS: Travel continuously between the specified geographic targets using an in-camera pan/track or foreground occlusion. No hard internal cut, geographic teleportation or morph. Other shot boundaries do not cancel the scheduled close-up hold and return.
+
+SUBJECT/ACTION: A line or label cannot replace a named tank, aircraft, vessel, traveller, animal, bridge, river or building. Render and animate only the objects and actions supplied in these shots; no invented fighting, launches, people, casualties or targets. Show a readable local diorama for the explanation, then restore regional orientation.
+
+GRAPHICS + SFX: Use colourful ROUND pictogram medallions anchored beside their visible subjects, with animated cyan-violet-gold neon OUTER CIRCLE and orbiting arc. Spring-scale entry with audible POPUP; hold the still pictogram while rim light moves; contract rim and shrink out with audible SWOOSH. Track the actual explained object/feature with a neon circle/oval or silhouette outline. Exact short place labels sit beside circular locators; dates/numbers type on with audible typewriter ticks. At most two annotation groups visible; do not replace physical action with badges.
+
+MATCHING SUBJECT BADGES: period-appropriate soldier helmet pictogram
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 0-5s maps to source beat 4, source time 5.05-10s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “CENTRAL IRAQ”;  4s audible map-label pop on “TIGRIS / EUPHRATES”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 5-10s maps to source beat 5, source time 0-5.133s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s soft typewriter ticks on “APRIL 9, 2003”;  4s audible map-label pop on “BAGHDAD”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+AUDIO: Non-vocal scene-matched effects, popup/swoosh and typewriter ticks only. NO narration, dialogue, speech, whispering, singing or music; no spoken reading of labels. Keep the full runtime active, preserve supplied facts, exact text and real geography. No extra clip or frozen ending.
+
+Scene 6
+Generate ONE 10-second standalone geography animation, 9:16, scene 6. External narration is already recorded; generate no speech or voice asset.
+
+TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.
+
+LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.
+
+REFERENCES: @Iraq. Reference design applies only to matching subjects/settings; no image-sheet reproduction.
+
+MANDATORY FEATURE REVEAL: Shot 3, focus river. CAMERA PHASES — 4.89-5.19s: RAPID ZOOM/DOLLY IN directly onto river; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 5.19-6.29s: STOP camera travel and HOLD that close framing while the physical action continues. 6.29-6.59s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 1 (0-1.331s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Baghdad street-block miniatures; move camera beside anonymous period-appropriate coalition units entering central districts, no real-person portraits. At 0.2s add readable “BAGHDAD” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 2 (1.331-4.74s): Continue camera travel to Iraq-wide political map; withdraw regime control overlay without showing a guaranteed peaceful aftermath. At 1.531s add readable “GOVERNMENT COLLAPSE” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 3 (4.74-7.934s): Begin on a readable natural 2.5D atlas view of Kuwait–Baghdad route overview; follow cumulative route north with city and river anchors, matching actual known campaign direction. At 4.94s add readable “COALITION ADVANCE” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle. CAMERA PHASES — 4.89-5.19s: RAPID ZOOM/DOLLY IN directly onto river; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 5.19-6.29s: STOP camera travel and HOLD that close framing while the physical action continues. 6.29-6.59s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 4 (7.934-10s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Baghdad and Iraqi territory; contrast control of capital with surrounding non-guaranteed security, no invented flags across Iraq. At 8.134s add readable “BAGHDAD” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT CONNECTIONS: Travel continuously between the specified geographic targets using an in-camera pan/track or foreground occlusion. No hard internal cut, geographic teleportation or morph. Other shot boundaries do not cancel the scheduled close-up hold and return.
+
+SUBJECT/ACTION: A line or label cannot replace a named tank, aircraft, vessel, traveller, animal, bridge, river or building. Render and animate only the objects and actions supplied in these shots; no invented fighting, launches, people, casualties or targets. Show a readable local diorama for the explanation, then restore regional orientation.
+
+GRAPHICS + SFX: Use colourful ROUND pictogram medallions anchored beside their visible subjects, with animated cyan-violet-gold neon OUTER CIRCLE and orbiting arc. Spring-scale entry with audible POPUP; hold the still pictogram while rim light moves; contract rim and shrink out with audible SWOOSH. Track the actual explained object/feature with a neon circle/oval or silhouette outline. Exact short place labels sit beside circular locators; dates/numbers type on with audible typewriter ticks. At most two annotation groups visible; do not replace physical action with badges.
+
+MATCHING SUBJECT BADGES: period-appropriate soldier helmet pictogram
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 0-4.74s maps to source beat 5, source time 5.133-10s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s soft typewriter ticks on “APRIL 9, 2003”;  4s audible map-label pop on “BAGHDAD”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 4.74-10s maps to source beat 6, source time 0-5.271s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “COALITION ADVANCE”;  4s audible map-label pop on “BAGHDAD”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+AUDIO: Non-vocal scene-matched effects, popup/swoosh and typewriter ticks only. NO narration, dialogue, speech, whispering, singing or music; no spoken reading of labels. Keep the full runtime active, preserve supplied facts, exact text and real geography. No extra clip or frozen ending.
+
+Scene 7
+Generate ONE 10-second standalone geography animation, 9:16, scene 7. External narration is already recorded; generate no speech or voice asset.
+
+TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.
+
+LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.
+
+REFERENCES: @Iraq. Reference design applies only to matching subjects/settings; no image-sheet reproduction.
+
+MANDATORY FEATURE REVEAL: Shot 2, focus aircraft. CAMERA PHASES — 1.377-1.677s: RAPID ZOOM/DOLLY IN directly onto aircraft; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 1.677-2.777s: STOP camera travel and HOLD that close framing while the physical action continues. 2.777-3.077s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT 1 (0-1.227s): In the same uninterrupted shot, pan/track visibly from the preceding subject to Baghdad and Iraqi territory; contrast control of capital with surrounding non-guaranteed security, no invented flags across Iraq. At 0.2s add readable “BAGHDAD” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle.
+
+SHOT 2 (1.227-10s): Continue camera travel to Baghdad marker and map question; hold with “WHAT MATTERED MORE?” and separate velocity, aircraft, terrain pictogram medallions sequentially. At 7.3s add readable “SPEED OR GEOGRAPHY?” anchored to this exact map target: Stable exact label pop/click. 4–0.6s continuous camera move, then settle. CAMERA PHASES — 1.377-1.677s: RAPID ZOOM/DOLLY IN directly onto aircraft; make the physical target about 3 TIMES larger, from regional overview to a readable local close-up. 1.677-2.777s: STOP camera travel and HOLD that close framing while the physical action continues. 2.777-3.077s: RAPID ZOOM/DOLLY OUT to the preceding wider geographic context. Then continue the supplied track to the next target. This complete IN / HOLD / OUT cycle is mandatory inside this shot, not a slow pan, label enlargement, moving arrow, subject scale animation or editing transition.
+
+SHOT CONNECTIONS: Travel continuously between the specified geographic targets using an in-camera pan/track or foreground occlusion. No hard internal cut, geographic teleportation or morph. Other shot boundaries do not cancel the scheduled close-up hold and return.
+
+SUBJECT/ACTION: A line or label cannot replace a named tank, aircraft, vessel, traveller, animal, bridge, river or building. Render and animate only the objects and actions supplied in these shots; no invented fighting, launches, people, casualties or targets. Show a readable local diorama for the explanation, then restore regional orientation.
+
+GRAPHICS + SFX: Use colourful ROUND pictogram medallions anchored beside their visible subjects, with animated cyan-violet-gold neon OUTER CIRCLE and orbiting arc. Spring-scale entry with audible POPUP; hold the still pictogram while rim light moves; contract rim and shrink out with audible SWOOSH. Track the actual explained object/feature with a neon circle/oval or silhouette outline. Exact short place labels sit beside circular locators; dates/numbers type on with audible typewriter ticks. At most two annotation groups visible; do not replace physical action with badges.
+
+SUPPLIED EFFECT/SFX OVERLAP: clip 0-4.72s maps to source beat 6, source time 5.271-10s. Use only relevant events in this overlap: . Non-vocal SFX: 0.8s audible map-label pop on “COALITION ADVANCE”;  4s audible map-label pop on “BAGHDAD”;  subtle connected-camera move foley only where appropriate. English Orus is the prescribed master voice.
+
+AUDIO: Non-vocal scene-matched effects, popup/swoosh and typewriter ticks only. NO narration, dialogue, speech, whispering, singing or music; no spoken reading of labels. Keep the full runtime active, preserve supplied facts, exact text and real geography. No extra clip or frozen ending.
