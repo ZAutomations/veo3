@@ -145,7 +145,7 @@ function storyExists(title, storiesDir, presetId) {
     const slug = slugifyTitle(title);
     const root = storiesDir || STORIES_DIR;
     const candidates = [];
-    const presetFolder = presetId ? slugifyTitle(presetId) : '';
+    const presetFolder = presetId ? require("./preset_story_folder")(presetId, slugifyTitle, root) : '';
     if (presetFolder) candidates.push(path.join(root, presetFolder, slug, `${slug}_story.json`));
     // Keep resolving legacy packages at stories/<slug>/ while new packages
     // live one level deeper under stories/<preset>/<slug>/.

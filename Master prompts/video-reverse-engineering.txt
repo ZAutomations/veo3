@@ -88,6 +88,8 @@ List each supplied video and whether it was actually inspected. Include measured
 B. PER-VIDEO TIMELINE
 Provide a concise but complete timestamped shot/beat table. No invented shots. Include meaningful audio and graphic events alongside visual cuts.
 
+Account for opening, interior intervals and ending, including stillness and silence. Mark inaccessible spans unclear. Reinspect short reactions, fast moves and graphic entries/exits frame by frame where tools allow. Mark estimated timing and unverified details explicitly.
+
 C. DEEP DNA COMPARISON
 Use four explicit categories:
 - Shared/repeated DNA (supported by multiple references and timestamps)
@@ -131,6 +133,8 @@ Write a complete standalone prompt that a user can paste into a fresh ChatGPT se
 - Match narration/dialogue/silence and music to the selected mode and emotional situation. Put all clip audio in the supported Audio: field; do not invent separate parser fields.
 - Keep claims factual and appropriately qualified for science, health, history, geography, crime, or current events. Never fabricate events, evidence, dates, statistics, motives or outcomes. Separate dramatization from fact and avoid unsafe instructional detail.
 - Include a final self-check of clip count, seconds, field labels, shot timing, topic relevance, identity/prop/location continuity, and factual claims.
+
+Before delivery, map each essential rule to its source and timestamp, applicable trigger, concrete visual or sound cue, hold/release and destination in the final authoring prompt. Keep plot-specific details and uncertainties separate. Compare the literal copy-ready master prompt against this map. Test it with an original-topic sample clip in the selected mode: put each applicable cue inside its timed Shot, Effect or Audio field. Check the sample against the grammar below. Keep this diagnostic outside import files and never claim a parser or render test unless actually run. Give the observed camera, graphics and sound rules precedence over generic embellishments.
 
 G. READY-SCRIPT IMPORT FORMAT — MUST FOLLOW EXACTLY
 Return plain UTF-8 text, with no Markdown fences, tables, preamble, or commentary inside the import script. Use this grammar for each story:

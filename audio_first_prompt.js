@@ -1,10 +1,14 @@
 function scene(story,index,{seconds=story.scene_seconds,aspect=story.aspect_ratio}={}){
- const s=story.scenes[index];
+ const source=story.scenes[index];
+ const geotok=story.preset_id==='reference-geotok-3d-map-animation';
+ const s=geotok?{...source,...source.geotok_visual_plan}:source;
  if(require('./geography_scene_direction').applies(story))return require('./geography_background_prompt').scene(story,index,{seconds,aspect});
  const names=[...(s.characters||[]),story.place?.name].filter(Boolean);
  return [`AUDIO FIRST: Generate ONE ${seconds}-second background-only video for scene ${index+1}. Format ${aspect}.`,
  require('./cats_behavior_contract').forStory(story),
  require('./cats_behavior_contract').forScene(story,s),
+ geotok?require('./geotok_camera'):'',
+ geotok&&index===0?"Start the opening zoom from much farther away and zoom in faster toward the featured area.":'',
  `STYLE: ${story.style||''}. PALETTE: ${story.palette||''}`,
  `REFERENCES: ${names.map(n=>'@'+n).join(', ')}. Match the actual references' rendering, colors, character identity and materials.`,
  `CAST: ${JSON.stringify(story.character_descriptions||{})}`,

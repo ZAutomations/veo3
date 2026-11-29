@@ -162,6 +162,12 @@
     "route": "STORY WRITER"
   },
   {
+    "id": "map-animation-new",
+    "label": "Map Animation New",
+    "file": "map-animation-new.txt",
+    "route": "STORY WRITER"
+  },
+  {
     "id": "3d-zack-style",
     "label": "Zack Animation",
     "file": "3d-zack-style.txt",

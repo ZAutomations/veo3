@@ -15,7 +15,7 @@ const Y=require('../youtube_channel_source'),E=require('../reverse_video_engine'
   assert.equal(Y.autoSelect(inventory.videos.map(v=>({...v,views:null})),5).length,5);
   let calls=0,uploads=0,downloads=0;
   const preset={id:'reference-channel-test',name:'Channel Test',style:'Editorial paper cutouts.',direction:'Explain the topic using relevant paper-cut shapes.',camera:'Static paper plane and purposeful object moves.',sound_style:'Clear narrator and quiet clicks.',ready_script_mode:'narrated_visual',reference_cast:[],aspect_ratio:'9:16',default_clips:8,scene_seconds:8};
-  const packageData={preset,comparison:{shared:[],variable:[]},production_bible:{visual:'Paper'},reference_prompts:[],quality_review:{risks:[],unknowns:[],manual_checks:[]}};
+  const packageData={preset,comparison:{shared:[],variable:[]},production_bible:{visual:'Paper',delivery_rules:[{kind:'visual',priority:'controlled',when:'A reaction lands',instruction:'Hold the reaction until the ears settle.',source:1,start:1,end:3}]},reference_prompts:[],quality_review:{risks:[],unknowns:[],manual_checks:[]}};
   const deps={root,keys:['fixture-key'],probe:()=>({duration_seconds:8,width:720,height:1280,audio_streams:[]}),
    downloadVideo:async(url,{dir})=>{downloads++;const file=path.join(dir,'source.mp4');fs.writeFileSync(file,url);return {path:file};},
    transport:{uploadFile:async()=>({name:'files/mock'+(++uploads),uri:'mock://media',mimeType:'video/mp4',state:'ACTIVE'}),waitForActive:async()=>({state:'ACTIVE'}),removeFile:async()=>{}},

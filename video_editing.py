@@ -53,6 +53,11 @@ def schema():
     rows.append(dict(key='voiceover_background_volume',label='Original SFX / BGM volume (%)',default=52,min=0,max=100,step=5,page='finishing',group='Voiceover'))
     rows.append(dict(key='voiceover_background_floor',label='Background retained during narration (%)',default=75,min=0,max=100,step=5,page='finishing',group='Voiceover'))
     rows.append(dict(key='audio_first_trim_gaps',label='Audio First: trim narration gaps (shortens video)',default=False,page='finishing',group='Voiceover'))
+    rows.extend([
+        dict(key='custom_bgm_file',label='Custom BGM WAV / MP3',default='',page='finishing',group='Custom BGM'),
+        dict(key='custom_bgm_volume',label='Music volume (%)',default=18,min=0,max=100,step=1,page='finishing',group='Custom BGM'),
+        dict(key='custom_bgm_ducking',label='Lower music under foreground audio',default=True,page='finishing',group='Custom BGM'),
+    ])
     rows.append(dict(key='editing_speed',label='Final video speed (×)',default=1.0,min=.15,max=2.0,step=.05,page='finishing',group='Final speed'))
     for key,label,default,choices in [
         ('voiceover_mode','Audio source','native',['native','api','local']),
@@ -116,7 +121,7 @@ def selected_transitions(cfg):
     return any(cfg.get('camera_effect_'+effect) for effect,_ in CAPCUT_TRANSITIONS)
 
 def enabled(cfg):
-    return selected_transitions(cfg) or cfg.get('voiceover_mode','native')!='native' or any(cfg.get(k) for k in ('silence_removal_enabled','editing_transitions_enabled','editing_camera_enabled','clipper_captions_enabled')) or abs(float(cfg.get('editing_speed',1))-1)>1e-8
+    return bool(cfg.get('custom_bgm_file')) or selected_transitions(cfg) or cfg.get('voiceover_mode','native')!='native' or any(cfg.get(k) for k in ('silence_removal_enabled','editing_transitions_enabled','editing_camera_enabled','clipper_captions_enabled')) or abs(float(cfg.get('editing_speed',1))-1)>1e-8
 
 
 def run(command, cwd=None, timeout=3600):
@@ -690,6 +695,32 @@ def publish_story_exports(source,final):
     for file in publish_audio_first_exports(candidates[0],files):log(f'STORY_EXPORT: {file}')
 
 
+def mix_custom_bgm(source, target, music, cfg, duration, story_end, has_audio):
+    if story_end <= 0:
+        return source
+    fade = min(.35, story_end / 2)
+    music_filter = (
+        f'[1:a:0]aresample=48000,aformat=channel_layouts=stereo,atrim=duration={story_end},'
+        f'volume={cfg["custom_bgm_volume"]/100},afade=t=out:st={story_end-fade}:d={fade}'
+    )
+    if has_audio:
+        foreground = '[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad'
+        if cfg['custom_bgm_ducking']:
+            filters = (foreground + ',asplit[main][control];' + music_filter + '[music];'
+                       '[music][control]sidechaincompress=threshold=0.028:ratio=6:attack=20:release=350[bed];'
+                       '[main][bed]amix=inputs=2:duration=first:normalize=0')
+        else:
+            filters = foreground + '[main];' + music_filter + '[bed];[main][bed]amix=inputs=2:duration=first:normalize=0'
+    else:
+        filters = music_filter + ',apad'
+    filters += ',alimiter=limit=0.97:level=0:latency=1[out]'
+    run(['ffmpeg','-v','error','-y','-i',source,'-stream_loop','-1','-i',music,
+         '-filter_complex',filters,'-map','0:v:0','-map','[out]','-c:v','copy','-c:a','aac',
+         '-t',str(duration),'-movflags','+faststart',target])
+    log('Custom BGM mixed with foreground audio.' if has_audio else 'Custom BGM added.')
+    return target
+
+
 def edit(source,values=None,report=None,output=None,story_file=None):
     source=media_path(source);cfg=settings(values);info=probe(source)
     package={}
@@ -723,7 +754,11 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     if final==source:raise ValueError('Edited output must be a different file from the original.')
     folder=source.parent/'video_editing';folder.mkdir(exist_ok=True)
     import voiceover
-    signature=hashlib.sha256(('preset_cta_finishing_v1'+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))).encode()).hexdigest()
+    music = Path(cfg['custom_bgm_file']).expanduser().resolve() if cfg['custom_bgm_file'] else None
+    if music and (not music.is_file() or music.suffix.lower() not in ('.wav','.mp3')):
+        raise ValueError('Choose an existing WAV or MP3 for Custom BGM.')
+    music_stamp = (str(music),music.stat().st_size,music.stat().st_mtime_ns) if music else None
+    signature=hashlib.sha256(('preset_cta_finishing_v1'+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))+json.dumps(music_stamp)).encode()).hexdigest()
     receipt=folder/'last_edit.json'
     if receipt.is_file():
         saved=json.loads(receipt.read_text(encoding='utf-8'))
@@ -817,6 +852,11 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     if abs(float(cfg['editing_speed'])-1)>1e-8:
         target=work/'speed_adjusted.mp4';apply_speed(current,target,cfg['editing_speed']);current=target
         result=probe(current)
+    if music:
+        thumbnail_seconds = (info['duration']-end_card_start)/float(cfg['editing_speed']) if end_card_start is not None else 0.
+        current = mix_custom_bgm(current,work/'custom_bgm.mp4',music,cfg,
+                                 result['duration'],result['duration']-thumbnail_seconds,result['audio'])
+        result = probe(current)
     if cta:
         thumbnail_seconds=(info['duration']-end_card_start)/float(cfg['editing_speed']) if end_card_start is not None else 0.
         target=work/'with_preset_cta.mp4'

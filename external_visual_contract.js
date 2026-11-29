@@ -40,8 +40,10 @@ function sourceEvents(story,scene){
 function forScene(story,scene,seconds){
  const p=preset(story),id=story.preset_id||p.id,events=sourceEvents(story,scene);
  const locations=story.imported_locations?.length?story.imported_locations:story.reference_locations?.length?story.reference_locations:story.place?[{name:story.place.name,description:story.place.description||''}]:[];
- const family=['geography-map','3d-zack-style','intimacy-health-3d','cats-behavior-3d','fern-documentary','world-politics-map-explain'].includes(id);
+ const family=['geography-map','map-animation-new','3d-zack-style','intimacy-health-3d','cats-behavior-3d','fern-documentary','world-politics-map-explain'].includes(id);
  const camera=family?'Follow the supplied targets and timing; preserve explicit locked/static framing, otherwise use the family camera contract below.':visualNotes(p.camera||story.camera||'Follow the supplied framing and motivated movement.');
+ const rules=p.analysis_dna?.delivery_rules;
+ const referenceRules=Array.isArray(rules)&&rules.length>0;
  const lines=['PRESET VISUAL DELIVERY — EXTERNAL VOICEOVER: Preserve this preset visual identity and every supplied action. The selected runtime and timed visual plan override fixed-duration authoring examples. All speech is supplied externally; never voice instructions or lettering.',
   'PRESET RENDERING: '+visualNotes(story.style||p.style)+' PALETTE: '+visualNotes(story.palette||p.palette),
   'PRESET CAMERA: '+camera,
@@ -51,7 +53,7 @@ function forScene(story,scene,seconds){
   p.setting?'PRESET SETTING LOCK: '+visualNotes(p.setting):'',story.blocking?'SPATIAL BLOCKING: '+visualNotes(story.blocking):'',
   scene.imported_action?'SUPPLIED ACTION: '+visualNotes(scene.imported_action):'',
   scene.start_state?'START STATE: '+visualNotes(scene.start_state):'',scene.end_state?'END STATE: '+visualNotes(scene.end_state):'',
-  'SOURCE-ALIGNED CALLOUTS: Show only the supplied important names, places, objects and numeric facts as exact short readable labels or recognizable icons beside their actual visible targets. Sequence at most two overlays in source order. Popup/click on label/icon entry, typewriter ticks during exact numeric/date type-on, then readable hold and clear exit. No whole-speech subtitles, invented values, thoughts, evidence or real-person likenesses. For silent visuals use the explicit shot facts only.',
+  referenceRules?'Follow only source-supported and explicitly authored graphics; preserve deliberate stillness and empty frames.':'SOURCE-ALIGNED CALLOUTS: Show only the supplied important names, places, objects and numeric facts as exact short readable labels or recognizable icons beside their actual visible targets. Sequence at most two overlays in source order. Popup/click on label/icon entry, typewriter ticks during exact numeric/date type-on, then readable hold and clear exit. No whole-speech subtitles, invented values, thoughts, evidence or real-person likenesses. For silent visuals use the explicit shot facts only.',
   require('./current_events_policy').split('\n').slice(0,2).join(' '),require('./prominent_people_policy').split('\n').slice(0,2).join(' ')];
  if(['3d-zack-style','intimacy-health-3d','cats-behavior-3d'].includes(id))lines.push(require('./zack_topic_visuals').CONTRACT,require('./zack_camera_transitions').DIRECTION,
   'ZACK FAMILY RENDERING: Preserve the selected preset/reference multicolour materials, dimensional lighting and topic-accurate physical/anatomical rendering. Use cutaways only for the supplied mechanism; no generic laboratory or cyan-only substitution. Characters retain their approved anatomy and proportions.');
@@ -61,11 +63,16 @@ function forScene(story,scene,seconds){
   const cues=require('./politics_visual_alignment').cues({script_line:scene.external_narration||scene.script_line||''},seconds);
   if(cues.length)lines.push('POLITICS SUBJECT GRAPHICS: '+cues.map(c=>`${c.label}: ${c.visual}; anchor to the corresponding visible target, popup on entry, clear afterward`).join('; '));
  }
+ if(id==='reference-youbuildit-3d-animation')lines.push(require('./you_build_it_direction').visual);
  if(story.reference_preset){
   const dna=p.analysis_dna||{};
+  if(referenceRules)for(const r of rules){
+   const cue=r.kind==='visual'?visualNotes(r.instruction):r.kind==='sfx'?sfxOnly(r.instruction):'';
+   if(cue)lines.push('When '+visualNotes(r.when)+': '+cue);
+  }
   lines.push('REFERENCE-DERIVED VISUAL DNA: '+JSON.stringify(visualDNA(Object.fromEntries(Object.entries(dna).filter(([k])=>/visual|camera|lighting|palette|composition|motion|material|render|graphic|typograph|environment/i.test(k)&&!/audio|music|voice|speech/i.test(k))))));
  }
- if(!['3d-zack-style','intimacy-health-3d','cats-behavior-3d'].includes(id)&&!/locked|static camera|fixed camera|peaceful framing|relaxed framing|no (?:further )?(?:zoom|pan)/i.test(p.camera||'')&&!/lofi|fall-asleep/.test(id||''))lines.push(require('./within_clip_camera_contract').DIRECTION);
+ if(!referenceRules&&!['3d-zack-style','intimacy-health-3d','cats-behavior-3d'].includes(id)&&!/locked|static camera|fixed camera|peaceful framing|relaxed framing|no (?:further )?(?:zoom|pan)/i.test(p.camera||'')&&!/lofi|fall-asleep/.test(id||''))lines.push(require('./within_clip_camera_contract').DIRECTION);
  if(!events.length&&scene.effect&&scene.effect!=='None')lines.push('SUPPLIED VISUAL EFFECT: '+visualNotes(scene.effect));
  const sfx=sfxOnly(scene.sound||scene.sound_context);
  if(sfx)lines.push('SUPPLIED NON-VOCAL SFX: '+sfx);

@@ -1,0 +1,5 @@
+'use strict';
+module.exports = {
+  visual: "Show the mechanism as a causal sequence: begin with the observable failure or surprising motion, reveal the hidden force in a clean cutaway, show the exact component actuating, and return to the same wide framing to compare the outcome. Keep the assembly and section planes aligned. Use a quick straight push into the working part, hold until its movement and consequence are readable, then pull back. Distinguish solid materials, surrounding layers and translucent fluid by color and texture. Make flow direction, pressure buildup, contact, deformation and moving parts visible where relevant. Use short outlined labels and arrows anchored to the actual part or flow.",
+  audio: "Choose mechanical or material sounds from the action shown, such as a valve click at opening, a fluid rush along the visible path, or soil crumble at collapse. Sync each effect to the actual event. Use a quiet, topic-appropriate instrumental bed with the same motif and mix across the story."
+};

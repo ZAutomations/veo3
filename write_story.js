@@ -922,7 +922,7 @@ function lookBlock(p, place) {
         `PALETTE: ${p.palette}`,
         `CAMERA: ${p.camera}`,
         ...(p.dialogue_delivery ? [`DIALOGUE DELIVERY: ${p.dialogue_delivery}`] : []),
-        ...(['3d-zack-style','cats-behavior-3d','intimacy-health-3d','fern-documentary','geography-map'].includes(p.id)
+        ...(['3d-zack-style','cats-behavior-3d','intimacy-health-3d','fern-documentary','geography-map','map-animation-new'].includes(p.id)
             ? [require('./narration_callout_contract').DIRECTION] : []),
         // One place, named once, for the whole film. Scenes are written in
         // separate batches that share no state beyond the previous clip's
@@ -2677,7 +2677,7 @@ if (require.main === module) (async () => {
     // Keep newly written packages grouped by their preset. An explicit --out
     // remains an intentional destination override; otherwise reuse the same
     // preset folder for every story written with this preset.
-    const presetFolder = slugify(p.id);
+    const presetFolder = require("./preset_story_folder")(p.id, slugify, STORIES_DIR);
     const dir = OUT_DIR || path.join(STORIES_DIR, presetFolder, slug);
 
     // The standing cast, decided before anything is asked of the API. Whether

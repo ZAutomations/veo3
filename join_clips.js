@@ -239,6 +239,20 @@ if (ORDER_RAW) {
     ordered = [...files].sort((a, b) => natKey(a).localeCompare(natKey(b)));
 }
 
+// Source-matched manifests can report different asset IDs for identical downloaded bytes.
+if (savedManifest && /^(Source-matched Upscaled|Omni (?:Original|Upscaled))/.test(savedManifest.route || '')) {
+    const byHash = new Map();
+    for (const file of ordered) {
+        const hash = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(DIR, file))).digest('hex');
+        const previous = byHash.get(hash);
+        if (previous) {
+            console.error(`REFUSING TO JOIN: ${file} contains the same downloaded video as ${previous}. Re-download the correct scene assets before joining.`);
+            process.exit(1);
+        }
+        byHash.set(hash, file);
+    }
+}
+
 if (REVERSE) {
     ordered.reverse();
     orderSource += ' + reversed';

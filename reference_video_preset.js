@@ -1,7 +1,8 @@
 'use strict';
 const applies=p=>p?.derived_video_preset===true;
 const engineering=p=>p.id==='reference-youbuildit-3d-animation';
-const paceFor=(p,seconds)=>engineering(p)&&seconds===10?{min:28,max:30}:require('./narration_pace').targets(seconds);
+const satellite=p=>p.id==='reference-geoglobal-tales';
+const paceFor=(p,seconds)=>satellite(p)&&seconds===8?{min:22,max:24,hard:24}:engineering(p)&&seconds===10?{min:28,max:30,hard:30}:require('./narration_pace').targets(seconds);
 function validate(source,p){
  if(![4,6,8,10].includes(source.seconds))throw Error('Reference-derived presets support 4, 6, 8 or 10 seconds per clip.');
  const funny=p.id==='reference-funny-dogs';
@@ -21,7 +22,42 @@ function validate(source,p){
 }
 function scene(story,index,options={}){
  const seconds=Number(options.seconds||story.scene_seconds||8);
- const s=story.scenes[index],p=story.reference_preset;
+ const source=story.scenes[index],p=story.reference_preset;
+ const s=p.id==='reference-geotok-3d-map-animation'?{...source,...source.geotok_visual_plan}:source;
+ if(p.id==='reference-geotok-3d-map-animation'){
+  return [
+   `One standalone ${seconds}s GEOTOK satellite-terrain animation, ${options.aspect||story.aspect_ratio}.`,
+   'Full-bleed natural satellite relief. Use the terrain reference for its look; animate the camera independently.',
+   index===0?"Start the opening zoom from much farther away and zoom in faster toward the featured area.":'Move between geographic scales on a change of focus. During a camera hold, animate the visible change in the supplied shot.',
+   require('./geotok_camera'),
+   'On a zoom, all terrain and landmarks expand together. A floating magnifier or enlarging graphic cannot perform this camera move.',
+   'START: '+s.start_state,
+   ...s.shots.map((shot,i)=>`SHOT ${i+1} (${shot.start_seconds}-${shot.end_seconds}s): ${shot.visual}`),
+   'GRAPHICS: '+(s.effect||'Follow the timed shot actions.'),
+   'END: '+s.end_state,
+   'Offscreen narration, read exactly once: '+JSON.stringify(s.script_line),
+   'SOUND: '+(s.sound_context||p.sound_style),
+   story.place?.name?'Terrain reference: @'+story.place.name:''
+  ].filter(Boolean).join('\n');
+ }
+ if(satellite(p)){
+  return [
+   `Generate one ${seconds}-second ${options.aspect||story.aspect_ratio} satellite map video for scene ${index+1} only.`,
+   'SPEAK THIS ONCE, FROM THE START: '+JSON.stringify(s.script_line),
+   'Use the selected native voice for timbre only. Never speak any instruction, demo, greeting, or other scene narration.',
+   'LOOK: Dimensional satellite terrain, accurate geography, crisp readable map. Use the named location reference for terrain continuity, not for a fixed camera framing.',
+   'CAMERA: Execute the scale changes below. A snap is a fast, clearly visible change of framing, then a complete stop. Cut to the described new scale when specified. During the hold, animate the named map layer instead of drifting.',
+   ...s.shots.map(h=>`${h.start_seconds}–${h.end_seconds}s: ${h.visual}`),
+   s.effect?'GRAPHICS: '+s.effect:'',
+   "NEON HIGHLIGHT RULE: When a border, contour or circle highlights a map region, object, person or detail, animate one moderately bold neon stroke around that subject. Trace the stroke quickly, then keep cyan, magenta and gold highlights continuously circulating along its fixed path until it clears. Choose a contrasting color and keep faces, labels and key features readable. Use dashed strokes for disputed borders.",
+   "COUNTRY FLAG FILL LOCK: At the first focal country highlight or circle, mask the country’s accurate full flag design inside its true geographic outline. The flag colors replace the green satellite colors inside the mask; retain only faint terrain texture beneath them. Keep the flag upright, identifiable, and clipped to that territory. Maintain the fill through each zoom and hold while the country is the focus. Leave neighboring terrain natural. Switzerland: deep red with centered white cross. Canada: red side panels, white center and red maple leaf. Keep animated neon trim separate from the fill; never recolor the flag itself. Do not fill disputed territory as uncontested.",
+   'On the full-country reveal, trace the moderately bold continuously circulating multicolor neon outer line and anchor the correct flag at the country label. Use dashed lines for disputed or uncertain borders. Keep the coast and key comparison readable.',
+   "GRAPHIC AUDIO SYNC: Each icon, sign, flag or badge gets one clearly audible dry pop exactly on its first visible frame, beneath the narration. Any authored on-screen word, date or number starts blank and types left to right one character at a time, with an audible key tick for each character. Hold the completed text briefly for reading, then clear it. Never pop in a fully written title. Leave steady map labels alone once they have typed in.",
+   'SFX: '+s.sound_context,
+   'FINAL FRAME: '+s.end_state
+  ].filter(Boolean).join('\n\n')+'\n';
+ }
+
  const wolfConversation=story.preset_id==='reference-wolf-dark-secrets-fable-dialogue';
  const babyGhostConversation=story.preset_id==='reference-babyandghost-relationship';
  const phase=wolfConversation?(story.scenes.length>=8?(index<4?'OPENING CONVERSATION (clips 1–4): Companion shares the problem; Wolf listens and asks/reflects briefly.':index<6?'COUNSEL (clips 5–6): Wolf gives Companion focused, practical advice.':'AUDIENCE ADVICE (final 2 clips): Wolf looks into camera and tells viewers how to avoid this situation and what to do if already facing it.'):(index>=story.scenes.length-2?'AUDIENCE ADVICE (final 2 clips): Wolf looks into camera and gives practical prevention and recovery advice.':index<Math.max(1,story.scenes.length-4)?'OPENING CONVERSATION: Companion shares the problem; Wolf listens and reflects.':'COUNSEL: Wolf gives Companion practical advice.')):'';
@@ -44,14 +80,19 @@ function scene(story,index,options={}){
   : 'Only the named speaker delivers each complete turn. Other mouths remain closed. Leave a brief natural gap between speakers.\n'+s.dialogue.map(t=>t.speaker+': "'+t.line+'"').join('\n')):p.ready_script_mode==='narrated_visual'?'Offscreen narration, read exactly: "'+s.script_line+'". Onscreen characters are silent; no lip-sync.':'No spoken words, narrator, dialogue, singing or lip-sync. Natural nonverbal vocalizations only when specified.';
  return [`Generate ONE standalone ${seconds}-second clip, scene ${index+1}. Internal shots are not extra clips. Aspect ${options.aspect||story.aspect_ratio}.`,
  topicRule,
- 'STYLE: '+p.style,'DIRECTION: '+p.direction,'CAMERA: '+p.camera,'STYLE DNA: '+JSON.stringify(p.analysis_dna||{}),
+ ...(engineering(p)?['VISUAL LOCK: Render a stylized mechanical 3D cutaway in a fixed orthographic side elevation. Use crisp section planes, matte materials and restrained shading, with depth sufficient to read the working parts. Avoid glossy cinematic lighting and preserve assembly orientation. Place authored signs, badges and callouts on the matching component and sync them to narration.',require('./you_build_it_direction').visual,require('./you_build_it_direction').audio]:[]),
+ ...(satellite(p)?['VISUAL LOCK: Original dimensional satellite terrain and accurate cartographic boundaries at the region scale. No flat vector world map, default flag mascots, parchment or engineering cutaway. Begin with recognizable geography, move quickly to the named feature, hold while the anchored graphic is readable, then cut or pull back only when needed.']:[]),
+ 'STYLE: '+p.style,'DIRECTION: '+p.direction,'CAMERA: '+p.camera,'STYLE DNA: '+JSON.stringify(Object.fromEntries(Object.entries(p.analysis_dna||{}).filter(([key])=>key!=='delivery_rules'))),
+ ...(p.analysis_dna?.delivery_rules||[]).map(rule=>'When '+rule.when+': '+rule.instruction),
  'IDENTITY REFERENCES: '+p.reference_cast.map(c=>'@'+c.name+': '+c.description).join('\n'),
  'LOCATION REFERENCES: '+'@'+story.place.name+': '+story.place.description+'. This is a design reference for matching shots only. Additional story locations: '+story.reference_locations.slice(1).map(l=>l.name+': '+l.description).join('; ')+'. Use the location required by this scene, never put every location in one frame.',
  ...(p.id==='reference-funny-dogs'?['PERFORMANCE CUES: Each numbered shot is an exact audio/action sequence. Perform each quoted line once, at its stated cue. If a line responds to a reaction, wait until the visible action has landed. If an action responds to speech, wait for the last word. Do not infer an extra line or bark from the topic. A wide shot must show the full physical reaction before any optional motivated close-up. End immediately on the payoff.']:[]),
  'START STATE: '+(babyGhostConversation?'Child and Guardian sit still on the same bench in fixed positions, facing one another; empty hands, no props.':s.start_state),
  ...s.shots.map((v,i)=>`SHOT ${i+1} ${v.start_seconds}–${v.end_seconds}s: ${babyGhostConversation?(i===0?'Locked medium two-shot. The named speaker talks calmly; the listener remains seated and attentive. No gestures, object, or other action.':'Static cut to the named speaker’s close-up, then a still listener reaction if needed. No camera movement or physical action.') :v.visual}`),
  ...(p.id==='reference-funny-dogs'?['REACTION GRAPHIC: '+(s.effect && s.effect.trim().toLowerCase()!=='none'?s.effect:'On the strongest readable dog reaction, draw one thin yellow circle around the face for an expression or around the full body for a physical move. Point one small arrow at that same region from outside the circle.')+' Apply only to Dog’s visible reaction. Circle the face for an expression or the full body for a physical move. The arrow points at that same region, never at a person or prop. Keep the graphic visible for 0.5 to 0.8 seconds and keep the reaction unobstructed. No badges, labels or text.']:[]),
+ ...(p.analysis_dna?.delivery_rules?.length&&s.effect&&!/^none$/i.test(s.effect.trim())&&!engineering(p)&&!satellite(p)&&p.id!=='reference-funny-dogs'?['TIMED SCENE EFFECT: '+s.effect]:[]),
  ...(engineering(p)&&s.effect&&!/^none$/i.test(s.effect.trim())?['MECHANISM GRAPHICS: '+s.effect]:[]),
+ ...(satellite(p)&&s.effect&&!/^none$/i.test(s.effect.trim())?['CARTOGRAPHIC GRAPHICS: '+s.effect]:[]),
  'END STATE: '+(babyGhostConversation?'Child and Guardian remain seated in the same positions on the empty bench; only the spoken turn has changed.':s.end_state),speech,
  'Audio: Native generated audio. '+p.sound_style+'. '+(wolfConversation?'Use precisely the same BGM bed in every clip, unchanged in melody, instruments, tempo, mood, texture and mix level. Clip-specific audio may add only consistent ambience and clear dialogue, never a new or changed music cue. ':babyGhostConversation?'Keep the same quiet piano-and-strings bed at a low level in every clip; no sound effects, wind, environmental events, or vocalizations beyond dialogue. Dialogue stays clear and natural. ':'')+'Specific clip sounds: '+(babyGhostConversation?'No sound effects; steady quiet piano and strings under dialogue.':s.sound_context),
  continuityRule].join('\n\n')+'\n';

@@ -3,6 +3,10 @@ const path = require('path');
 
 function promptForScene(story,index,options={}) {
     if(story.audio_first)return require('./audio_first_prompt').scene(story,index,options);
+    // GeoGlobe scenes already enumerate their exact visual and spoken cues.
+    if(['reference-geoglobal-tales','reference-geotok-3d-map-animation'].includes(story.preset_id) && require('./reference_video_preset').applies(story))
+        return basePromptForScene(story,index,options);
+
     const prompt=basePromptForScene(story,index,options)+'\n'+require('./cats_behavior_contract').forStory(story)+'\n'+require('./cats_behavior_contract').forScene(story,story.scenes[index]);
     if(prompt.includes('CLIP CALLOUT AUDIT SOURCE'))return prompt+(prompt.includes('ZACK ANIMATED ROUND PICTOGRAM BADGES')?'':'\n'+require('./zack_badge_contract').forScene(story,story.scenes[index]));
     return prompt+'\n\n'+require('./narration_callout_contract').forScene(story,story.scenes[index],Number(options.seconds||story.scene_seconds)||8)+'\n';
