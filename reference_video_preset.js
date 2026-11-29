@@ -46,13 +46,15 @@ function scene(story,index,options={}){
    'SPEAK THIS ONCE, FROM THE START: '+JSON.stringify(s.script_line),
    'Use the selected native voice for timbre only. Never speak any instruction, demo, greeting, or other scene narration.',
    'LOOK: Dimensional satellite terrain, accurate geography, crisp readable map. Use the named location reference for terrain continuity, not for a fixed camera framing.',
+   require('./geoglobal_direction').visual,
+   require('./geoglobal_direction').effects,
    'CAMERA: Execute the scale changes below. A snap is a fast, clearly visible change of framing, then a complete stop. Cut to the described new scale when specified. During the hold, animate the named map layer instead of drifting.',
    ...s.shots.map(h=>`${h.start_seconds}–${h.end_seconds}s: ${h.visual}`),
    s.effect?'GRAPHICS: '+s.effect:'',
    "NEON HIGHLIGHT RULE: When a border, contour or circle highlights a map region, object, person or detail, animate one moderately bold neon stroke around that subject. Trace the stroke quickly, then keep cyan, magenta and gold highlights continuously circulating along its fixed path until it clears. Choose a contrasting color and keep faces, labels and key features readable. Use dashed strokes for disputed borders.",
    "COUNTRY FLAG FILL LOCK: At the first focal country highlight or circle, mask the country’s accurate full flag design inside its true geographic outline. The flag colors replace the green satellite colors inside the mask; retain only faint terrain texture beneath them. Keep the flag upright, identifiable, and clipped to that territory. Maintain the fill through each zoom and hold while the country is the focus. Leave neighboring terrain natural. Switzerland: deep red with centered white cross. Canada: red side panels, white center and red maple leaf. Keep animated neon trim separate from the fill; never recolor the flag itself. Do not fill disputed territory as uncontested.",
    'On the full-country reveal, trace the moderately bold continuously circulating multicolor neon outer line and anchor the correct flag at the country label. Use dashed lines for disputed or uncertain borders. Keep the coast and key comparison readable.',
-   "GRAPHIC AUDIO SYNC: Each icon, sign, flag or badge gets one clearly audible dry pop exactly on its first visible frame, beneath the narration. Any authored on-screen word, date or number starts blank and types left to right one character at a time, with an audible key tick for each character. Hold the completed text briefly for reading, then clear it. Never pop in a fully written title. Leave steady map labels alone once they have typed in.",
+   "GRAPHIC AUDIO SYNC: Each icon, sign, flag or badge gets one clearly audible dry pop exactly on its first visible frame, beneath the narration. Any authored numeric or date callout starts blank and types left to right one character at a time, with an audible key tick for each character. Hold the completed text briefly for reading, then clear it. Never pop in a fully written title. Leave steady map labels alone once they have typed in.",
    'SFX: '+s.sound_context,
    'FINAL FRAME: '+s.end_state
   ].filter(Boolean).join('\n\n')+'\n';

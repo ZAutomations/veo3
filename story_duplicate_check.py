@@ -3,14 +3,21 @@ import json
 import re
 import unicodedata
 from collections import Counter
+from functools import lru_cache
 
 
 def normalized(value):
     return ''.join(c for c in unicodedata.normalize('NFKC', str(value)).casefold() if c.isalnum())
 
 
+@lru_cache(maxsize=4096)
+def story_identity(file, modified, size):
+    data = json.loads(file.read_text(encoding='utf-8-sig'))
+    return normalized(data.get('title', '')), data.get('preset_id', data.get('preset', ''))
+
+
 def check(root, action, payload):
-    if action not in ('write', 'import_script'):
+    if action not in ('write', 'import_script') or payload.get('duplicateOverride'):
         return []
     preset = payload.get('preset', '')
     if action == 'import_script':
@@ -28,13 +35,16 @@ def check(root, action, payload):
         requested = [(x.get('title', ''), x.get('preset') or preset) for x in parse_ideas(payload.get('ideas', ''))]
     index = {}
     folder = root / 'stories'
-    if folder.is_dir():
-        for file in folder.rglob('*_story.json'):
+    if requested and folder.is_dir():
+        from story_inventory import scan
+        files, _ = scan(folder)
+        for file in files:
             try:
-                data = json.loads(file.read_text(encoding='utf-8-sig'))
+                signature = file.stat()
+                key = story_identity(file, signature.st_mtime_ns, signature.st_size)
             except (OSError, ValueError):
                 continue
-            index.setdefault((normalized(data.get('title', '')), data.get('preset_id', data.get('preset', ''))), []).append(str(file))
+            index.setdefault(key, []).append(str(file))
     counts = Counter((normalized(title), style) for title, style in requested)
     warnings = []
     seen = set()

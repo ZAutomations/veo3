@@ -43,7 +43,8 @@ function visual(story,s){
  return s.shots.map((shot,i)=>{
   const local=labels.filter(x=>x.shotIndex===i);
   const callout=local.length?` REQUIRED MAP LABELS: at ${local.map(x=>`${x.time.toFixed(1)}s pop exact, correctly spelled label “${x.label}” anchored to ${x.where}`).join('; at ')}. Put each label beside its correct landmass, flat and readable; point to that coast with a short glowing ring/leader and hold the label on screen. Do not substitute a route line, coastline highlight, or icon for these words.`:'';
-  return `SHOT ${i+1} (${shot.start_seconds}-${shot.end_seconds}s): ${shot.visual}${callout}`;
+  const direction=story.preset_id==='map-animation-new'?shot.visual.replace(/Natural 2\.5D atlas terrain and ordinary blue water/gi,'Electric cobalt water and vivid emerald, jade and gold terrain'):shot.visual;
+  return `SHOT ${i+1} (${shot.start_seconds}-${shot.end_seconds}s): ${direction}${callout}`;
  }).join('\n');
 }
 function calloutSound(story,s){
@@ -64,9 +65,10 @@ function calloutSound(story,s){
 function scene(story,index,{aspect=story.aspect_ratio,seconds=8}={}){
  const s=story.scenes[index];
  return [`Generate ONE ${seconds}-second standalone Map Animation clip for scene ${index+1}. The timed shots are internal views, not extra clips.`,
+  story.preset_id==='map-animation-new'?[require('./map_animation_new_scene').action,require('./map_animation_new_scene').fx,require('./map_animation_new_scene').music].join(' '):'',
   `TOPIC: ${story.title}. ${story.imported_brief||''}`,
-  `STYLE: ${require('./geography_map_theme').style}. PALETTE: ${require('./geography_map_theme').palette}. Aspect: ${aspect}.`,
-  'BASE MAP THEME AUTHORITY: Use the natural atlas base-map palette above even if an older script or reference requests vivid multicolour, neon or cinematic terrain. Keep all supplied objects, models, battles, animations, geographic facts, routes, badges and SFX; only the base map colour treatment changes. Routes and overlays retain purposeful contrasting colours. No geography distortion, invented locations or unsupported political status.',
+  story.preset_id==='map-animation-new'?`STYLE: Dimensional atlas terrain. Aspect: ${aspect}.`:`STYLE: ${require('./geography_map_theme').style}. PALETTE: ${require('./geography_map_theme').palette}. Aspect: ${aspect}.`,
+  story.preset_id==='map-animation-new'?require('./map_animation_new_palette'):'BASE MAP THEME AUTHORITY: Use the natural atlas base-map palette above even if an older script or reference requests vivid multicolour, neon or cinematic terrain. Keep all supplied objects, models, battles, animations, geographic facts, routes, badges and SFX; only the base map colour treatment changes. The country flag reveal takes priority inside a focal country silhouette. Routes and overlays retain purposeful contrasting colours. No geography distortion, invented locations or unsupported political status.',
   `LOCATION CATALOG: ${JSON.stringify(story.imported_locations||[])}. Use each location only when named or required by this scene; no single reference location is a fixed backdrop.`,
   'VISUAL AUTHORITY: Follow supplied shot subjects, actions and order exactly. For travel, retain one continuous route and cumulative progress. For wars, animate only source-supported military markers and movements. For geographic features, trace the feature accurately. Within this single clip, pan/track across the map at every timed shot change; even a real time/place change uses an in-camera map sweep/whip-pan, never a hard edit cut.',
   require('./within_clip_camera_contract').DIRECTION,

@@ -58,6 +58,9 @@ These rules override conflicting universal, multilingual, graphic, thumbnail, ca
  if(p.id==='reference-geoglobal-tales') {
   const lock=String(p.direction||'').match(/GEOGLOBETALES FINAL RENDER LOCK:[^]*$/)?.[0];
   if(lock) packaged=packaged.trimEnd()+'\n\n'+lock+'\n';
+  const cues=require('./geoglobal_direction');
+  packaged=packaged.replaceAll('Every authored title, date, number or callout types character by character', 'Every authored date or number types character by character');
+  packaged+='\nGEOGLOBAL TALES SCENE AUTHORING PRIORITY: '+cues.visual+' '+cues.effects+' Put camera, color and comparison changes in timed Shot fields, supporting graphics in Effect, and synchronized cues in Audio.\n';
  }
  if(p.id==='reference-geotok-3d-map-animation')packaged=packaged
   .replace(/For the Child and Guardian preset,[^\n]*?Keep every clip feasible/, 'Keep every clip feasible')

@@ -527,6 +527,8 @@ if (NARRATED && !DIALOGUE) {
     body = `${require('./narration_pace').lock(SECONDS)}\n\n${body}`;
 }
 if(story.audio_first)body=require('./audio_first_prompt').agent(story,{from:rangeFrom,to:rangeTo,seconds:SECONDS,aspect:aspectRaw});
+if(story.preset_id==='map-animation-new')body='For every individual video tool call retain the full palette, color-coded animated miniatures, timed shots and audible effects. '+require('./map_animation_new_palette')+' '+require('./map_animation_new_scene').action+' '+require('./map_animation_new_scene').fx+'\n\nCOPY INTO EACH APPLICABLE VIDEO TOOL CALL: '+require('./map_country_reveal').flag+'\n\n'+body;
+if(story.preset_id==='map-animation-new')body="MAP ANIMATION NEW AUDIO TOOL CALL: Copy the scene-specific Sound and SFX directions into every individual video generation request. Tell Veo to generate one clear pop at each visible callout, sign or badge landing, and distinct typewriter ticks only during actual text type-on. Pair the sound to the rendered entrance even if the timing shifts. Keep those sounds audible during speech. Use the requested narration and music mode."+'\n\n'+body;
 body = require('./reference_identity').forAgent(body, storyPath, [...charNames, placeName].filter(Boolean));
 if(!story.audio_first)body+='\n\nVOICE DELIVERY DIRECTION (do not speak these instructions): '+require('./narration_delivery').direction(story);
 if(!story.audio_first && !require('./geography_ready_script').applies(story) && require('./geography_scene_direction').applies(story))body+='\n\n'+story.scenes.slice(rangeFrom-1,rangeTo).map(s=>require('./geography_scene_direction').forScene(story,s,SECONDS)).join('\n\n');

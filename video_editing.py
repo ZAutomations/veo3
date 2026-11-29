@@ -695,6 +695,35 @@ def publish_story_exports(source,final):
     for file in publish_audio_first_exports(candidates[0],files):log(f'STORY_EXPORT: {file}')
 
 
+def render_map_camera(source, target, info, boundaries, story_end, scene_count):
+    cuts = [0.] + [t for t in boundaries if 0 < t < story_end - .05] + [story_end]
+    if len(cuts) - 1 != scene_count:
+        raise ValueError('Map Animation New camera pass requires verified scene boundaries matching the story.')
+    zooms, offsets = [], []
+    for index, (start, end) in enumerate(zip(cuts, cuts[1:])):
+        begin = start + min(.8, (end-start)*.15)
+        arrive = begin + min(.25, (end-start)*.12)
+        leave = min(arrive+1.2, end-.45)
+        finish = leave+.4
+        if leave <= arrive:
+            continue
+        zooms.append(f'if(between(it,{begin},{arrive}),0.45*(it-{begin})/({arrive-begin}),'
+                     f'if(between(it,{arrive},{leave}),0.45,'
+                     f'if(between(it,{leave},{finish}),0.45*({finish}-it)/0.4,0)))')
+        direction = 1 if index % 2 == 0 else -1
+        offsets.append(f'if(between(it,{leave},{finish}),{direction*.28}*(it-{leave})/0.4,0)')
+    if not zooms:
+        raise ValueError('Map Animation New scenes are too short for the camera pass.')
+    fps = info['fps']
+    graph = (f"fps={fps},scale=iw*2:ih*2,zoompan=z='1+{'+'.join(zooms)}':"
+             f"x='(iw-iw/zoom)*(0.5+{'+'.join(offsets)})':y='(ih-ih/zoom)*0.5':"
+             f"d=1:s={info['width']}x{info['height']}:fps={fps}")
+    run(['ffmpeg','-v','error','-y','-filter_threads','1','-i',source,'-vf',graph,
+         '-map','0:v:0','-map','0:a?','-c:v','libx264','-preset','veryfast','-crf','19',
+         '-c:a','copy',target])
+    log(f'Map Animation New: applied local snap-in, hold and directional pullback across {scene_count} scenes.')
+
+
 def mix_custom_bgm(source, target, music, cfg, duration, story_end, has_audio):
     if story_end <= 0:
         return source
@@ -740,7 +769,8 @@ def edit(source,values=None,report=None,output=None,story_file=None):
                 log('Full Voiceover First: continuous narration at 1.00x; speech gaps and narration pace preserved.')
     import preset_cta
     cta=preset_cta.find(source,ROOT) if cfg['preset_cta_enabled'] else None
-    if not enabled(cfg) and not cta:log('All editing features are disabled; original video retained.');return source
+    map_camera = package.get('preset_id') == 'map-animation-new'
+    if not map_camera and not enabled(cfg) and not cta:log('All editing features are disabled; original video retained.');return source
     if cfg['clipper_captions_enabled'] and not info['audio'] and cfg['voiceover_mode']=='native':raise ValueError('Captions require an audio stream; disable captions for this silent video.')
     if output:
         final=Path(output).resolve()
@@ -758,7 +788,7 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     if music and (not music.is_file() or music.suffix.lower() not in ('.wav','.mp3')):
         raise ValueError('Choose an existing WAV or MP3 for Custom BGM.')
     music_stamp = (str(music),music.stat().st_size,music.stat().st_mtime_ns) if music else None
-    signature=hashlib.sha256(('preset_cta_finishing_v1'+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))+json.dumps(music_stamp)).encode()).hexdigest()
+    signature=hashlib.sha256(('preset_cta_finishing_v1'+('map_camera_v1' if map_camera else '')+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))+json.dumps(music_stamp)).encode()).hexdigest()
     receipt=folder/'last_edit.json'
     if receipt.is_file():
         saved=json.loads(receipt.read_text(encoding='utf-8'))
@@ -787,6 +817,10 @@ def edit(source,values=None,report=None,output=None,story_file=None):
         info=probe(current)
         aligned_speech_end=end_card_start if end_card_start is not None else info['duration']
         segments=[(0,info['duration'])]
+    if map_camera:
+        target = work/'map_camera.mp4'
+        render_map_camera(current,target,info,boundaries,end_card_start or info['duration'],len(package.get('scenes', [])))
+        current = target
     if cfg['voiceover_mode']!='native':
         current=voiceover.replace_audio(current,work/'voiceover.mp4',cfg,work,report,aligned_speech_end=aligned_speech_end)
         log('External narration applied; any enabled silence cuts will move video and audio together.')

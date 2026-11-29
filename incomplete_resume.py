@@ -21,9 +21,11 @@ def saved_owner(story_file, state, accounts, normalize_project, project):
     return matches[0]
 
 
-def list_incomplete(root):
+def list_incomplete(root, folders=None):
     import json
-    folders = {p.parent for pattern in ('incomplete project.txt', 'incomplete project.resume.json') for p in Path(root).rglob(pattern)}
+    if folders is None:
+        from story_inventory import scan
+        _, folders = scan(Path(root))
     rows = []
     for folder in folders:
         try:

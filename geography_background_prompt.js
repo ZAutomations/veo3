@@ -30,8 +30,9 @@ function scene(story,index,{seconds=story.scene_seconds,aspect=story.aspect_rati
  const cues=overlays.cues(s,seconds);
  const events=X.sourceEvents(story,s);
  return [`Generate ONE ${seconds}-second standalone geography animation, ${aspect}, scene ${index+1}. External narration is already recorded; generate no speech or voice asset.`,
+ story.preset_id==='map-animation-new'?[require('./map_animation_new_scene').action,require('./map_animation_new_scene').fx].join(' '):'',
  'TOOL CALL COPY REQUIREMENT: Preserve every numbered SHOT and its CAMERA PHASES verbatim in this scene video-generation tool prompt. Do not shorten the zoom cycle into a pan/track instruction. Copy this scene asset ID as metadata and preserve the requested model, resolution and duration controls.',
- 'LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays.',
+ story.preset_id==='map-animation-new'?require('./map_animation_new_palette'):'LOOK: geographically accurate natural 2.5D atlas terrain, ordinary blue water, green/earth relief. Render the actual supplied moving subjects and local structures as clear dimensional miniatures. Vivid coordinated cyan/coral/gold/violet overlay accents; natural terrain does not mute the overlays. On a full-country reveal use the country flag as the interior surface color.',
  `REFERENCES: ${names.map(v=>'@'+v).join(', ')||'Use only the supplied designs'}. Reference design applies only to matching subjects/settings; no image-sheet reproduction.`,
  require('./map_country_reveal').flag,
  require('./map_country_reveal').motion,

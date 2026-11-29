@@ -58,6 +58,7 @@ def editing_python(require_whisper=False):
 ROOT = Path(__file__).resolve().parent
 UI = ROOT / 'desktop_ui'
 STATE = ROOT / 'desktop_settings.json'
+PRESET_FAVORITES = ROOT / 'desktop_preset_favorites.json'
 WRITER_STATE = ROOT / 'desktop_writer_settings.json'
 STANDALONE_STATES = {'writer': WRITER_STATE, 'dubbing': ROOT / 'desktop_dubbing_settings.json'}
 TOKEN = secrets.token_urlsafe(32)
@@ -1580,7 +1581,7 @@ def bootstrap(studio_surface: str = Header(default='studio', alias='X-Studio-Sur
             project=legacy.get(f'{prefix}_project_url' if prefix else 'project_url', ''),
             cdp=legacy.get(f'{prefix}_cdp_port' if prefix else 'cdp_port', 9222))
     return dict(root=str(ROOT), models=MODELS, presets=presets(), defaults=initial, workflowDefaults=workflow_defaults,
-                preferences=surface_preferences(studio_surface), hasApiKeys=bool(legacy.get('gemini_api_keys') or legacy.get('gemini_api_key')),
+                preferences=surface_preferences(studio_surface), favoritePresets=preset_favorites(), hasApiKeys=bool(legacy.get('gemini_api_keys') or legacy.get('gemini_api_key')),
                 multilingual=legacy.get('multilingual',{'enabled':False,'languages':[]}),
                 referenceLibrary=reference_library_settings(legacy), globalWorkflow=global_workflow_settings(),
                 mcpServer=str((ROOT / 'mcp_server.js').resolve()), autoRepair=repair_settings(),
@@ -1684,15 +1685,20 @@ def mcp_workflow_instruction(body: dict):
 def story_completion(path, story, manifest):
     """Classify local completed work without opening Flow or scanning the browser."""
     clips = path.parent / 'clips'
-    downloaded = set()
+    downloaded = {}
     for item in manifest.get('clips', []):
         file = clips / str(item.get('file', ''))
-        if item.get('got') is not False and file.suffix.lower() == '.mp4' and file.is_file() and file.stat().st_size > 0:
-            downloaded.add(str(file.resolve()))
+        if item.get('got') is not False and file.suffix.lower() == '.mp4':
+            try:
+                metadata = file.stat()
+            except OSError:
+                continue
+            if metadata.st_size > 0:
+                downloaded[file] = metadata.st_mtime
     total = len(story.get('scenes', []))
     complete_clips = total > 0 and len(downloaded) == total
-    from story_output import story_video_path
-    final = story_video_path(path)
+    from story_output import safe_story_title
+    final = path.parent / (safe_story_title(story.get('title'), path.parent.name or 'video') + '.mp4')
     if not final.is_file():  # recognize projects joined by older tool versions
         final = path.parent / 'clips_final.mp4'
     completed_final = final.is_file() and final.stat().st_size > 0
@@ -1707,7 +1713,12 @@ def story_completion(path, story, manifest):
             language=LANGUAGES.get(row.get('code'))
             translated=final.with_name(final.stem+' '+str(language)+'.mp4')
             if not language or not translated.is_file() or translated.stat().st_size==0 :language_pending=True
-    return dict(fullyComplete=bool(completed_final and not pending and not language_pending), downloaded=len(downloaded), done=bool(manual_done or complete_clips or completed_final), manuallyDone=manual_done, generationOnlyPending=pending and not manual_done,
+    generated_at = max(
+        [float((handoff or {}).get('generated_at') or 0)]
+        + ([final.stat().st_mtime] if completed_final else [])
+        + list(downloaded.values())
+    )
+    return dict(generatedAt=generated_at, fullyComplete=bool(completed_final and not pending and not language_pending), downloaded=len(downloaded), done=bool(manual_done or complete_clips or completed_final), manuallyDone=manual_done, generationOnlyPending=pending and not manual_done,
                 generationAccount=handoff.get('account_email','') if pending else '',
                 completion='Already done · manually marked' if manual_done else 'Generation only · finishing pending' if pending else 'English saved · languages pending' if language_pending else 'Final video saved' if completed_final else 'All clips downloaded' if complete_clips else 'Available')
 
@@ -1826,28 +1837,35 @@ def library():
     ownership={}
     original_imports={}
     stories_root=ROOT/'stories'
-    for path in stories_root.rglob('*_story.json'):
+    from story_inventory import scan
+    paths, incomplete_folders = scan(stories_root)
+    for path in paths:
         if any(x in path.relative_to(stories_root).parts[:-1] for x in ('backups', 'clips', 'logs', 'video_editing')):
             continue
         if path.name=='localized_story.json' and {'localized','multilingual','full_voiceover_languages'}.intersection(path.relative_to(stories_root).parts[:-1]):
             continue
-        story = read_json(path)
+        try:
+            content = path.read_bytes()
+            modified = path.stat().st_mtime
+            story = json.loads(content.decode('utf-8-sig'))
+        except (OSError, ValueError):
+            continue
         if not story.get('scenes'):
             continue
         manifest = read_json(path.parent / 'clips' / 'manifest.json')
         narration_hash=hashlib.sha256(json.dumps([sc.get('external_narration') or sc.get('script_line') or sc.get('dialogue') or '' for sc in story['scenes']],ensure_ascii=False).encode()).hexdigest()
-        ownership[str(path)]={'original':str(Path(story['original_story']).resolve()) if story.get('audio_first') and story.get('original_story') else '', 'hash':narration_hash,'modified':path.stat().st_mtime}
+        ownership[str(path)]={'original':str(Path(story['original_story']).resolve()) if story.get('audio_first') and story.get('original_story') else '', 'hash':narration_hash,'modified':modified}
         if not story.get('audio_first') and (path.parent/'READY_IMPORT_COMPLETE.json').is_file():
-            digest=hashlib.sha256(path.read_bytes()).hexdigest()
+            digest=hashlib.sha256(content).hexdigest()
             original_imports.setdefault(digest,[]).append(str(path))
         result.append(dict(path=str(path), title=story.get('title', path.stem), languages=story_script_languages(story), scenes=len(story['scenes']),
                           duration=len(story['scenes']) * story.get('scene_seconds', 8),
                           clipSeconds=story.get('scene_seconds', 8),
-                          preset=story.get('niche', ''), presetId=story.get('preset_id') if story.get('preset_id') in ids else aliases.get(str(story.get('niche','')).strip().casefold(),story.get('preset_id','')), modified=path.stat().st_mtime,
+                          preset=story.get('niche', ''), presetId=story.get('preset_id') if story.get('preset_id') in ids else aliases.get(str(story.get('niche','')).strip().casefold(),story.get('preset_id','')), modified=modified,
                           internalRender=False,
                           **story_completion(path, story, manifest)))
     from incomplete_resume import list_incomplete
-    incomplete_paths = {Path(item['story']).resolve() for item in list_incomplete(stories_root) if item['story']}
+    incomplete_paths = {Path(item['story']).resolve() for item in list_incomplete(stories_root, incomplete_folders) if item['story']}
     for row in result:
         status = read_json(Path(row['path']).parent / 'story_library_status.json')
         row['manualJob'] = read_json(Path(row['path']).parent / 'manual_job_queue.txt') or read_json(Path(row['path']).parent / 'manual_job_queue.json') or None
@@ -2013,6 +2031,27 @@ def surface_preferences(surface):
     saved.setdefault('forms', {view: base.get('forms', {}).get(view, {})})
     saved.setdefault('current', view)
     return saved
+
+
+def preset_favorites():
+    return read_json(PRESET_FAVORITES).get('ids', [])
+
+
+@app.post('/api/preset-favorites')
+def set_preset_favorite(data: dict):
+    preset = data.get('preset')
+    selected = data.get('selected')
+    if not isinstance(selected, bool) or preset not in {item['id'] for item in presets()}:
+        raise HTTPException(400, 'Choose a valid preset.')
+    with lock:
+        ids = set(preset_favorites())
+        if selected:
+            ids.add(preset)
+        else:
+            ids.discard(preset)
+        result = sorted(ids)
+        save_json(PRESET_FAVORITES, {'ids': result})
+    return result
 
 
 @app.post('/api/preferences')
