@@ -3,7 +3,7 @@ const scenes=[{script_line:'A hiker crosses the river beneath the mountains whil
 const native={title:'Journey',preset_id:'geography-map',geography_ready_import:true,scene_seconds:10,aspect_ratio:'9:16',scenes,imported_locations:[],place:{name:'Terrain'}};
 const silent={...native,audio_first:true,full_voiceover_first:true,scenes:scenes.map(s=>({...s,external_narration:s.script_line,script_line:''}))};
 for(const prompt of [G.scene(native,0,{seconds:10})]){
- for(const phrase of ['MAP CLIP VISUAL PRIORITIES','SNAP IN / HOLD / SNAP OUT','0.20–0.35s','neon outer circle','VISIBLE-TARGET LOCK','Travel: an actual hiker','geographical feature','audible POPUP','audible short SWOOSH','No grey rectangular badge cards','Muted terrain does NOT mean muted overlays'])assert(prompt.includes(phrase),phrase);
+ for(const phrase of ['MAP CLIP VISUAL PRIORITIES','SNAP IN / HOLD / SNAP OUT','0.20–0.35s','neon outer circle','VISIBLE-TARGET LOCK','Travel: an actual hiker','geographical feature','audible POPUP','audible short SWOOSH','No grey rectangular badge cards','saturated cobalt deep water','OPTIONAL FLAG FILL','CAMERA SWIPE ARROW'])assert(prompt.includes(phrase),phrase);
 }
 assert(!A.scene(silent,0).includes('Read exactly:'));
 assert(!A.scene(silent,0).includes(scenes[0].script_line),'external narration must not leak as spoken tool prompt');

@@ -37,16 +37,23 @@ const {voiceOnPromptBox,attachVoice}=require('../flow_voice');
     // Execute the actual chip readback against an editor containing the name
     // as ordinary text. That must not count as an attached voice.
     let ingredients=[];
-    const scope={querySelectorAll:selector=>selector==='flow-audio-ingredient-chip'?[]:ingredients};
+    const scope={querySelectorAll:selector=>selector==='flow-audio-ingredient-chip'?ingredients:[]};
     const box={innerText:'Use Alnilam narration',closest:()=>scope,querySelectorAll:()=>[],getBoundingClientRect:()=>({width:100,height:100})};
-    const readback={evaluate:async(fn,arg)=>vm.runInNewContext('('+fn.toString()+')(arg)',{arg,window:{__veoAgentEditor:()=>box},document:{querySelectorAll:()=>[box]}})};
+    const browserWindow={__veoAgentEditor:()=>box};
+    const readback={evaluate:async(fn,arg)=>vm.runInNewContext('('+fn.toString()+')(arg)',{arg,window:browserWindow,document:{querySelectorAll:()=>[box]}})};
     assert.equal(await voiceOnPromptBox(readback,'Alnilam',{agentMode:true,wait:async()=>{}}),false);
-    ingredients=[{textContent:'Alnilam',closest:()=>null,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({width:100,height:20})}];
+    const chipButton={disabled:false,getAttribute:()=>null,classList:{contains:()=>false}};
+    ingredients=[{closest:()=>null,querySelector:s=>s==='button[aria-label="Ingredient"]'?chipButton:null,getBoundingClientRect:()=>({width:100,height:20})}];
+    assert.equal(await voiceOnPromptBox(readback,'Alnilam',{agentMode:true,wait:async()=>{}}),false,'unidentified audio must not skip picker');
+    ingredients=[];
+    await readback.evaluate(require('../agent_voice_chip').agentVoiceChipState,{phase:'capture',name:'Alnilam'});
+    ingredients=[{closest:()=>null,querySelector:s=>s==='button[aria-label="Ingredient"]'?chipButton:null,getBoundingClientRect:()=>({width:100,height:20})}];
+    await readback.evaluate(require('../agent_voice_chip').agentVoiceChipState,{phase:'mark',name:'Alnilam'});
     assert.equal(await voiceOnPromptBox(readback,'Alnilam',{agentMode:true,wait:async()=>{}}),true);
     ingredients[0].closest=()=>({});
     assert.equal(await voiceOnPromptBox(readback,'Alnilam',{agentMode:true,wait:async()=>{}}),false,'picker entry is not an attached voice');
     ingredients[0].closest=()=>null;
-    ingredients[0].classList={contains:()=>true};
+    chipButton.disabled=true;
     assert.equal(await voiceOnPromptBox(readback,'Alnilam',{agentMode:true,wait:async()=>{}}),false,'disabled ingredient is not accepted');
     const source=fs.readFileSync(require.resolve('../agent_mode'),'utf8');
     assert.equal(require('../flow_voice').resolveFlowVoice({flow_voice:'Alnilam'}).name,'Alnilam');

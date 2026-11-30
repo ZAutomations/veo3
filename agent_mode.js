@@ -1440,8 +1440,15 @@ async function uploadRefThroughPicker(page, box, file) {
         throw Error(`Reference images changed while attaching the voice (${finalReferenceCount}/${MENTIONS.length} remain). No batch submitted; references must be restored before retry.`);
     }
     if (VOICES.length) {
-        const voiceAudit = await page.evaluate(require('./agent_voice_chip').agentVoiceChipState, { name: VOICES[0] });
-        if (VOICES.length === 1 && !voiceAudit.verified) throw Error(`Voice ${VOICES[0]} is not verified after reference audit. No batch submitted.`);
+        const {agentVoiceChipState} = require('./agent_voice_chip');
+        let voiceAudit = await page.evaluate(agentVoiceChipState, {name:VOICES[0]});
+        for (let poll = 0; VOICES.length === 1 && !voiceAudit.verified && poll < 5; poll++) {
+            await wait(250);
+            voiceAudit = await page.evaluate(agentVoiceChipState, {name:VOICES[0]});
+        }
+        if (VOICES.length === 1 && !voiceAudit.verified) {
+            throw Error(`FLOW_REVIEW_REQUIRED: Voice ${VOICES[0]} is not verified after reference audit (audio chips: ${voiceAudit.count}). No batch submitted.`);
+        }
         if (VOICES.length > 1 && voiceAudit.count !== VOICES.length) {
             throw Error(`Voice ingredient count changed during the final attachment audit (${voiceAudit.count}/${VOICES.length}). No batch submitted.`);
         }

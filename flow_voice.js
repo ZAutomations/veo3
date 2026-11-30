@@ -83,7 +83,12 @@ async function voiceOnPromptBox(page, name, opts = {}) {
     try {
         const checks=opts.immediate ? 1 : 5;
         for (let i = 0; i < checks; i++) {
-            if(opts.agentMode && (await page.evaluate(require('./agent_voice_chip').agentVoiceChipState,{name})).verified) return true;
+            if (opts.agentMode) {
+                const state = await page.evaluate(require('./agent_voice_chip').agentVoiceChipState, { name });
+                if (state.verified) return true;
+                if (i+1 < checks) await wait(700);
+                continue;
+            }
             const held = await page.evaluate(({want,strict}) => {
                 const visible = el => {const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
                 const box = window.__veoAgentEditor?.() || [...document.querySelectorAll('.ProseMirror[contenteditable="true"]')].find(visible)
@@ -260,7 +265,8 @@ async function attachVoice(page, name, opts = {}) {
                 if(state.verified){
                     log(`  voice "${name}" attached directly by selection and verified as one audio ingredient.`);
                     await page.keyboard.press('Escape');
-                    return true;
+                    if (await voiceOnPromptBox(page, name, {wait, agentMode:true})) return true;
+                    throw Error(`FLOW_REVIEW_REQUIRED: Voice ${name} did not remain verified after closing the picker. No batch submitted.`);
                 }
             }
             addBtn = await page.evaluate(() => {
