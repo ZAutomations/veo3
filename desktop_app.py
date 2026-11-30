@@ -1836,6 +1836,7 @@ def library():
     aliases={p['name'].strip().casefold():p['id'] for p in known}
     ownership={}
     original_imports={}
+    title_groups={}
     stories_root=ROOT/'stories'
     from story_inventory import scan
     paths, incomplete_folders = scan(stories_root)
@@ -1855,6 +1856,12 @@ def library():
         manifest = read_json(path.parent / 'clips' / 'manifest.json')
         narration_hash=hashlib.sha256(json.dumps([sc.get('external_narration') or sc.get('script_line') or sc.get('dialogue') or '' for sc in story['scenes']],ensure_ascii=False).encode()).hexdigest()
         ownership[str(path)]={'original':str(Path(story['original_story']).resolve()) if story.get('audio_first') and story.get('original_story') else '', 'hash':narration_hash,'modified':modified}
+        if not story.get('audio_first'):
+            from story_duplicate_check import normalized
+            title_key = normalized(story.get('title', ''))
+            preset_key = story.get('preset_id') or story.get('preset') or ''
+            if title_key and preset_key:
+                title_groups.setdefault((preset_key, title_key), []).append(str(path))
         if not story.get('audio_first') and (path.parent/'READY_IMPORT_COMPLETE.json').is_file():
             digest=hashlib.sha256(content).hexdigest()
             original_imports.setdefault(digest,[]).append(str(path))
@@ -1911,6 +1918,15 @@ def library():
             return (len(parts)>2 and parts[0]==expected,len(parts)==2,row['modified'])
         keep=max(rows,key=import_preference)
         redundant.update(row['path'] for row in rows if row is not keep)
+    for paths in title_groups.values():
+        candidates = [by_path[str(Path(p).resolve())] for p in paths if p not in redundant]
+        if len(candidates) < 2:
+            continue
+        keep = max(candidates, key=lambda row: (
+            bool(row['incomplete'] or row['manualJob'] or row['generationOnlyPending']),
+            row['fullyComplete'], bool(row['generatedAt']), row['modified'],
+        ))
+        redundant.update(row['path'] for row in candidates if row is not keep)
     return sorted((row for row in result if row['path'] not in redundant),key=lambda row:row['modified'],reverse=True)
 
 

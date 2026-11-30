@@ -735,9 +735,10 @@ def mix_custom_bgm(source, target, music, cfg, duration, story_end, has_audio):
     if has_audio:
         foreground = '[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad'
         if cfg['custom_bgm_ducking']:
-            filters = (foreground + ',asplit[main][control];' + music_filter + '[music];'
-                       '[music][control]sidechaincompress=threshold=0.028:ratio=6:attack=20:release=350[bed];'
-                       '[main][bed]amix=inputs=2:duration=first:normalize=0')
+            filters = (foreground + ',asplit[main][control];' + music_filter + ',asplit[steady][dynamic];'
+                       '[steady]volume=0.7[floor];'
+                       '[dynamic][control]sidechaincompress=threshold=0.028:ratio=3:attack=20:release=350,volume=0.3[ducked];'
+                       '[main][floor][ducked]amix=inputs=3:duration=first:normalize=0')
         else:
             filters = foreground + '[main];' + music_filter + '[bed];[main][bed]amix=inputs=2:duration=first:normalize=0'
     else:
@@ -788,7 +789,7 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     if music and (not music.is_file() or music.suffix.lower() not in ('.wav','.mp3')):
         raise ValueError('Choose an existing WAV or MP3 for Custom BGM.')
     music_stamp = (str(music),music.stat().st_size,music.stat().st_mtime_ns) if music else None
-    signature=hashlib.sha256(('preset_cta_finishing_v1'+('map_camera_v1' if map_camera else '')+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))+json.dumps(music_stamp)).encode()).hexdigest()
+    signature=hashlib.sha256(('preset_cta_finishing_v1'+('map_camera_v1' if map_camera else '')+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))+json.dumps(music_stamp)+('custom_bgm_floor_v1' if music else '')).encode()).hexdigest()
     receipt=folder/'last_edit.json'
     if receipt.is_file():
         saved=json.loads(receipt.read_text(encoding='utf-8'))

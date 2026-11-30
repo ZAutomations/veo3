@@ -92,7 +92,8 @@ function run(request){
   // produced by write_story.js. --out still chooses the stories root.
   const presetFolder=require("./preset_story_folder")(p.id, W.slugify, root);
   const packageName=`${W.slugify(s.title)}_ready_${hash}`;
-  const dir=path.join(root,presetFolder,packageName),file=path.join(dir,`${path.basename(dir)}_story.json`);
+  const existing=require('./existing_story_package').findExisting(root,presetFolder,s.title,p.id);
+  const dir=existing||path.join(root,presetFolder,packageName),file=path.join(dir,`${path.basename(dir)}_story.json`);
   warnings=[...new Set([...(s.warnings||[]),...(warnings||[])])];
   warnings.forEach(w=>console.log(`WARNING: ${s.title}: ${w}`));
   const marker=path.join(dir,'READY_IMPORT_COMPLETE.json');
@@ -107,6 +108,13 @@ function run(request){
    const copied = require('./story_thumbnail').copyImported(dir, s.title, source);
    if (copied.length) console.log('Local thumbnails ready: ' + copied.join(', '));
   };
+  if(existing&&!request.overwrite){
+   const saved=fs.existsSync(marker)?JSON.parse(fs.readFileSync(marker,'utf8')):null;
+   if(saved?.hash!==hash){
+    console.log(`Existing story preserved: ${file}. Choose overwrite to update this folder with the revised script.`);
+    return file;
+   }
+  }
   if(fs.existsSync(file)&&fs.existsSync(marker)&&!request.overwrite){
    importImages();
    const manualExport=require('./manual_agent_batches');
@@ -143,7 +151,7 @@ function cli(argv){
   const flag=name=>{const i=argv.indexOf(name);return i<0?undefined:argv[i+1];};
   const input=flag('--input');if(!input)throw new ImportValidationError('Supply --input story.txt or --input a-folder.');
   return run({[fs.statSync(input).isDirectory()?'folder':'file']:input,out:flag('--out'),preset:flag('--preset'),aspect:flag('--aspect')||'9:16',
-   strict8x8:argv.includes('--strict-8x8'),preflightOnly:argv.includes('--preflight-only'),reportOut:flag('--report-out')});
+   overwrite:argv.includes('--overwrite'),strict8x8:argv.includes('--strict-8x8'),preflightOnly:argv.includes('--preflight-only'),reportOut:flag('--report-out')});
  }
  return run(JSON.parse(fs.readFileSync(argv[0],'utf8').replace(/^\uFEFF/,'')));
 }

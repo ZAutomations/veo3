@@ -2678,7 +2678,8 @@ if (require.main === module) (async () => {
     // remains an intentional destination override; otherwise reuse the same
     // preset folder for every story written with this preset.
     const presetFolder = require("./preset_story_folder")(p.id, slugify, STORIES_DIR);
-    const dir = OUT_DIR || path.join(STORIES_DIR, presetFolder, slug);
+    const dir = OUT_DIR || require('./existing_story_package').findExisting(STORIES_DIR, presetFolder, TITLE, p.id)
+        || path.join(STORIES_DIR, presetFolder, slug);
 
     // The standing cast, decided before anything is asked of the API. Whether
     // these characters exist is a choice the channel made once, so it is not
@@ -2985,6 +2986,8 @@ Return ONLY {"scenes":[{"script_line":"corrected factual narration"},...]} in th
             process.exit(1);
         }
 
+        const previous = path.join(dir, path.basename(dir) + '_story.json');
+        if (fs.existsSync(previous)) fs.copyFileSync(previous, previous + '.before-override-' + Date.now());
         const storyPath = writePackage(dir, p, story, cast);
         if (savedCouple) require('./saved_couple').bindSavedStory(storyPath, savedCouple);
 
