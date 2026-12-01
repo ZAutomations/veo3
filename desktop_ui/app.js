@@ -18,6 +18,20 @@ async function api(path, data){
 }
 function applyTheme(value,save=false){const theme=['crimson','ember','matte','lime'].includes(value)?value:'crimson';document.documentElement.dataset.theme=theme;$('theme-picker').value=theme;preferences.theme=theme;if(save)api('preferences',{...preferences,forms,current}).catch(e=>toast(e.message,true));}
 $('theme-picker').onchange=()=>applyTheme($('theme-picker').value,true);
+$('studio-update').onclick=async()=>{
+ const button=$('studio-update');
+ button.disabled=true;
+ button.textContent='Updating…';
+ try {
+  const result=await api('studio/update',{});
+  toast(result.message);
+ } catch(e) {
+  toast(e.message,true);
+ } finally {
+  button.textContent='Update';
+  button.disabled=false;
+ }
+};
 function toast(message,error=false){$('toast').textContent=message;$('toast').className=error?'error':'';$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').style.display='none';},6500);}
 function confirmAction(title,text){return new Promise(resolve=>{const dialog=$('confirm-dialog');$('confirm-title').textContent=title;$('confirm-text').textContent=text;$('confirm-yes').onclick=()=>{dialog.close();resolve(true);};$('confirm-no').onclick=()=>{dialog.close();resolve(false);};dialog.oncancel=()=>resolve(false);dialog.showModal();});}
 function field(label,id,value,options={}){

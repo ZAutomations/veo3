@@ -2166,6 +2166,40 @@ def heygen_preview_audio(filename: str):
     return FileResponse(file, media_type='audio/wav' if file.suffix=='.wav' else 'audio/mpeg')
 
 
+@app.post('/api/studio/update')
+def update_studio():
+    with lock:
+        if repair_active or any(job.status == 'running' for job in jobs.values()):
+            raise HTTPException(409, 'Wait for active Studio jobs to finish before updating.')
+        if not (ROOT / '.git').exists():
+            raise HTTPException(409, 'Studio must be installed as a Git checkout to update here.')
+
+        def git(*args):
+            return subprocess.run(
+                ['git', *args], cwd=ROOT, capture_output=True, text=True,
+                encoding='utf-8', errors='replace', timeout=90,
+                env={**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GCM_INTERACTIVE': 'never'},
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+            )
+
+        try:
+            before = git('rev-parse', '--short', 'HEAD')
+            if before.returncode:
+                raise HTTPException(409, 'Could not read the current Studio commit.')
+            pulled = git('pull', '--ff-only')
+            if pulled.returncode:
+                detail = (pulled.stderr or pulled.stdout).strip()
+                raise HTTPException(409, 'Git pull failed. ' + detail)
+            after = git('rev-parse', '--short', 'HEAD')
+        except FileNotFoundError:
+            raise HTTPException(409, 'Git is unavailable. Install Git and restart Studio.')
+        except subprocess.TimeoutExpired:
+            raise HTTPException(504, 'Git timed out. Check the connection and try Update again.')
+        updated = after.returncode != 0 or before.stdout != after.stdout
+        return {'message': ('Update downloaded. Restart Studio to load it.'
+                            if updated else 'Studio is already up to date.')}
+
+
 @app.post('/api/settings')
 def settings(data: dict):
     with lock:
