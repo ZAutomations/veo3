@@ -27,7 +27,7 @@ function scene(story,index,options={}){
  if(p.id==='reference-geotok-3d-map-animation'){
   return [
    `One standalone ${seconds}s GEOTOK satellite-terrain animation, ${options.aspect||story.aspect_ratio}.`,
-   'Full-bleed natural satellite relief. Use the terrain reference for its look; animate the camera independently.',
+   'Full-bleed vivid satellite relief with deep electric cobalt seas, bright turquoise coastal shallows, rich emerald and jade vegetation, warm amber and ochre dry terrain, and crisp ivory snow with cool blue shadows. Maintain recognizable real geography and readable relief. Keep this terrain palette consistent across wide views, rapid zooms, local holds and pullbacks, even away from highlighted targets. Use the terrain reference for relief and geography; apply this palette even when the reference is muted. Animate the camera independently.',
    index===0?"Start the opening zoom from much farther away and zoom in faster toward the featured area.":'Move between geographic scales on a change of focus. During a camera hold, animate the visible change in the supplied shot.',
    require('./geotok_camera'),
    'On a zoom, all terrain and landmarks expand together. A floating magnifier or enlarging graphic cannot perform this camera move.',

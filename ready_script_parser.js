@@ -11,7 +11,7 @@ class ImportValidationError extends Error {
 const LANGUAGE_CODES={english:'en',russian:'ru',arabic:'ar',hindi:'hi',urdu:'ur',spanish:'es',french:'fr',german:'de',japanese:'ja'};
 const ASPECT_RATIOS=['9:16','16:9','1:1','Flow'];
 const TOP=new Set(['languages','title','preset','setting','clip seconds','clips per story','aspect ratio','duration','estimated duration','runtime','details','characters','locations',
- 'continuity','visual continuity','subject','story brief','sources','production profile','audio workflow','location name','left label','right label','footer start','footer end']);
+ 'continuity','visual continuity','narration pacing','subject','story brief','sources','production profile','audio workflow','location name','left label','right label','footer start','footer end']);
 const unquote=value=>String(value).trim().replace(/^(?:"([\s\S]*)"|“([\s\S]*)”)$/,(m,a,b)=>a??b).trim();
 const words=text=>(String(text).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;
 
@@ -108,6 +108,10 @@ function parse(text,defaults={}) {
    if(!names.length||names.some(n=>!LANGUAGE_CODES[n])||new Set(names).size!==names.length||names[0]!=='english')fail('Languages must start with English and list distinct supported language names.',lineNo,label);
    assign(story,'languages',names.map(n=>LANGUAGE_CODES[n]),lineNo,label);continue;
   }
+  if(key==='narration pacing'){
+   if(value.toLowerCase()!=='source-faithful')fail('Use Narration pacing: source-faithful.',lineNo,label);
+   assign(story,'narration_pacing','source-faithful',lineNo,label);continue;
+  }
   if(key==='continuity'||key==='visual continuity'){
    assign(story,'continuity',value,lineNo,label);continue;
   }
@@ -167,6 +171,8 @@ function parse(text,defaults={}) {
   story=s;clip=null;section='Metadata';
   const generalPreset=preset(s.preset),general=require('./generic_ready_script').appliesPreset(generalPreset);
   if(!generalPreset)fail('Unknown preset: '+s.preset,s._source.line,'Preset');
+  const sourceFaithful=s.narration_pacing==='source-faithful';
+  if(sourceFaithful&&(generalPreset.id!=='map-animation-new'||s.seconds!==10))fail('Source-faithful pacing is supported only for 10-second Map Animation New stories.',s._source.fields['narration_pacing'],'Narration pacing');
   const p=custom(s.preset),zack=['3d-zack-style','cats-behavior-3d','intimacy-health-3d'].includes(s.preset),motivational=s.preset==='3d-motivational-red-green',cat=s.preset==='heartwarming-cat-3d';
   const fern=['fern-documentary','world-politics-map-explain'].includes(s.preset),geography=['geography-map','map-animation-new'].includes(s.preset);
   // The 8x8 profile name remains accepted for older Zack scripts, but it no
@@ -230,7 +236,7 @@ function parse(text,defaults={}) {
     }
     const count=words(c.narration);
     const {min:targetMin,max:targetMax,hard:hardMax}=require('./narration_pace').targets(s.seconds);
-    if(s.seconds===10&&(count<targetMin||count>targetMax))fail(`Every narrated 10-second clip must contain ${targetMin}–${targetMax} words inclusive; Clip ${c.number} has ${count}.`,c._source.fields.narration,'Narration');
+    if(s.seconds===10&&(count>targetMax||(!sourceFaithful&&count<targetMin)))fail(`Every narrated 10-second clip must contain ${targetMin}–${targetMax} words inclusive; Clip ${c.number} has ${count}.`,c._source.fields.narration,'Narration');
     if(count<targetMin||count>targetMax)s.warnings.push(`Clip ${c.number}: ${count} narration words for ${s.seconds}s; reference-matched target ${targetMin}–${targetMax}, hard pacing limit ${hardMax}. Approximate read time at the calibrated pace: ${Math.round(count/3.125*10)/10}s. Narration was preserved.`);
    }else if(motivational){
     if(!c.narration||c.dialogue.length||c.shots.length)fail('3D Motivational requires Narration, Start state, Action and End state, with no dialogue or Shot fields.',c._source.line,'Clip');
