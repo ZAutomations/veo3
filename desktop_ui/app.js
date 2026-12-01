@@ -24,7 +24,12 @@ $('studio-update').onclick=async()=>{
  button.textContent='Updating…';
  try {
   const result=await api('studio/update',{});
-  toast(result.message);
+  if(result.restart_required && window.pywebview?.api){
+   toast('Update downloaded. Restarting Studio…');
+   await nativeBridge('restart_after_update');
+  } else {
+   toast(result.restart_required?'Update downloaded. Restart Studio to load it.':result.message);
+  }
  } catch(e) {
   toast(e.message,true);
  } finally {

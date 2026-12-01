@@ -2166,8 +2166,12 @@ def heygen_preview_audio(filename: str):
     return FileResponse(file, media_type='audio/wav' if file.suffix=='.wav' else 'audio/mpeg')
 
 
+_studio_restart_pending = False
+
+
 @app.post('/api/studio/update')
 def update_studio():
+    global _studio_restart_pending
     with lock:
         if repair_active or any(job.status == 'running' for job in jobs.values()):
             raise HTTPException(409, 'Wait for active Studio jobs to finish before updating.')
@@ -2196,8 +2200,10 @@ def update_studio():
         except subprocess.TimeoutExpired:
             raise HTTPException(504, 'Git timed out. Check the connection and try Update again.')
         updated = after.returncode != 0 or before.stdout != after.stdout
-        return {'message': ('Update downloaded. Restart Studio to load it.'
-                            if updated else 'Studio is already up to date.')}
+        _studio_restart_pending = _studio_restart_pending or updated
+        return {'restart_required': _studio_restart_pending,
+                'message': ('Update downloaded.' if _studio_restart_pending
+                            else 'You already have all updates.')}
 
 
 @app.post('/api/settings')
@@ -2399,6 +2405,24 @@ class DesktopBridge:
     def open_story_folder(self, path):
         source, _ = story_path(path)
         os.startfile(str(source.parent))
+        return True
+
+    def restart_after_update(self):
+        import webview
+
+        global _studio_restart_pending
+        with lock:
+            if not _studio_restart_pending:
+                return False
+            if repair_active or any(job.status == 'running' for job in jobs.values()):
+                raise RuntimeError('Wait for active Studio jobs to finish, then press Update again.')
+            subprocess.Popen([sys.executable, str(ROOT / 'desktop_app.py')], cwd=ROOT,
+                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            _studio_restart_pending = False
+
+        for window in reversed(list(webview.windows)):
+            window.confirm_close = False
+            window.destroy()
         return True
 
     def open_legacy(self):
