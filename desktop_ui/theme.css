@@ -143,3 +143,10 @@ dialog::backdrop{background:#0008}.dialog-icon{background:var(--hot);color:var(-
 .story-queue .button[data-story-incomplete]:hover {
   filter: brightness(1.2);
 }
+
+#studio-update {
+  flex: 0 0 auto;
+  min-width: 90px;
+  border-radius: 999px;
+}
+#studio-update:disabled { cursor: wait; }
