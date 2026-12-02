@@ -288,7 +288,7 @@ function renderSettings(){
  panel('Preset reference library','Image filenames must match the character or location names in your story.','01',`<p>Default library: ${esc(c.root)}. For example: Sarah.jpg, SAM.png, Cat.webp or Bedroom.jpg. Matching images upload first; missing references are generated for each story. Only references required by the story are used.</p><div class="form-grid">${bootstrap.presets.map((p,i)=>field(p.name,'ref-folder-'+i,c.folders[p.id],{browse:'folder',full:true})).join('')}</div><div class="options-grid">${['agent','ingredients','omni'].map(mode=>toggle('library-mode-'+mode,'Use preset references by default in '+names[mode],c.modes[mode])).join('')}</div>`)+
  panel('Gemini API keys','Browser writing does not require an API key','02',`<div class="field"><label for="apiKeys">Replace saved key list (one key per line)</label><textarea id="apiKeys" placeholder="Leave empty to keep existing keys"></textarea><small>${bootstrap.hasApiKeys?'Keys are already configured. Their values are not displayed.':'No keys configured. You can still write through AI Studio.'}</small></div>`)+
 
- panel('Storage cleanup','Clean intermediate files across all presets with verified final videos.','STORAGE',
+ panel('Storage cleanup','Clean intermediate files across all presets with verified final videos or joined videos in Done folders.','STORAGE',
    '<button type="button" class="button danger" id="clean-completed-stories">Clean completed stories</button><p class="footer-note" id="story-cleanup-status" role="status"></p>')+
  `<div class="action-bar"><button type="button" class="button primary" id="save-shared">Save settings</button><span class="caption">Saved locally in the existing tool folder</span></div></form><p class="settings-note">Classic interface remains available for its advanced tools. Both interfaces share story files and existing driver checkpoints. Run only one Flow generation job at a time across both interfaces.</p>`;
 }
@@ -479,7 +479,7 @@ function bindView(){
  if($('clean-completed-stories'))$('clean-completed-stories').onclick=async()=>{
   const button=$('clean-completed-stories');
   const status=$('story-cleanup-status');
-  if(!await confirmAction('Clean completed stories?','Permanently remove intermediate clips, logs and editing caches from verified final stories across all presets. Final videos, raw videos, visual prompts and dubbing metadata are retained.'))return;
+  if(!await confirmAction('Clean completed stories?','Permanently remove intermediate clips, logs and editing caches from verified final stories and verified joined videos in Done folders across all presets. Final videos, raw videos, visual prompts and dubbing metadata are retained.'))return;
   button.disabled=true;
   status.textContent='Scanning and cleaning completed stories...';
   try{

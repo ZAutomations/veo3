@@ -1,6 +1,7 @@
 """Remove finishing work files while retaining dubbing and edit metadata."""
 from pathlib import Path
 import os
+import re
 import shutil
 import stat
 
@@ -60,8 +61,33 @@ def clean_after_edit(source, final, stories_root):
     return count
 
 
-def clean_completed_stories(stories_root):
+def completed_media(story, root):
     from story_output import story_video_path
+
+    final = story_video_path(story)
+    if final.is_file() and not reparse(final):
+        return final, None
+    if 'done' not in {part.casefold() for part in story.parent.relative_to(root).parts}:
+        return None, None
+    raw = final.with_name(final.stem + ' raw.mp4')
+    report = story.parent / 'JOINED_CLIP_ORDER.txt'
+    if not raw.is_file() or not report.is_file() or reparse(raw) or reparse(report):
+        return None, None
+    text = report.read_text(encoding='utf-8-sig')
+    match = re.search(r'^Completed video:[ \t]*(.+?)[ \t]*$', text, re.M)
+    if not match or not re.search(r'^\d+\s*\|\s*[\d.]+s\s*\|', text, re.M):
+        return None, None
+    previous = Path(match[1])
+    if previous.resolve() == raw.resolve():
+        return raw, None
+    if (previous.is_absolute() and not previous.exists() and
+            previous.name.casefold() == raw.name.casefold() and
+            previous.parent.name.casefold() == raw.parent.name.casefold()):
+        return raw, (report, text[:match.start(1)] + str(raw) + text[match.end(1):])
+    return None, None
+
+
+def clean_completed_stories(stories_root):
     from video_editing import probe
 
     root = Path(stories_root).resolve()
@@ -77,8 +103,8 @@ def clean_completed_stories(stories_root):
         if any('.building_' in name or name.casefold().startswith(('manual_job_queue', 'incomplete project'))
                for name in names):
             continue
-        final = story_video_path(story)
-        if not final.is_file() or reparse(final):
+        final, rebased = completed_media(story, root)
+        if not final:
             continue
         targets = cleanup_paths(folder, root)
         if not targets:
@@ -90,6 +116,9 @@ def clean_completed_stories(stories_root):
         except (OSError, RuntimeError, ValueError):
             summary['errors'] += 1
             continue
+        if rebased:
+            report, text = rebased
+            report.write_text(text, encoding='utf-8')
         changed = False
         for item in targets:
             try:
