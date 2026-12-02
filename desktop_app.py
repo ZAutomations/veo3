@@ -58,6 +58,8 @@ def editing_python(require_whisper=False):
 ROOT = Path(__file__).resolve().parent
 UI = ROOT / 'desktop_ui'
 STATE = ROOT / 'desktop_settings.json'
+STORY_PICKER_STATE = ROOT / 'desktop_story_picker.json'
+STORY_PICKER_STATE = ROOT / 'desktop_story_picker.json'
 PRESET_FAVORITES = ROOT / 'desktop_preset_favorites.json'
 WRITER_STATE = ROOT / 'desktop_writer_settings.json'
 STANDALONE_STATES = {'writer': WRITER_STATE, 'dubbing': ROOT / 'desktop_dubbing_settings.json'}
@@ -2171,6 +2173,16 @@ def heygen_preview_audio(filename: str):
 _studio_restart_pending = False
 
 
+@app.post('/api/stories/cleanup')
+def cleanup_completed_stories():
+    from story_artifact_cleanup import clean_completed_stories
+
+    with lock:
+        if repair_active or any(job.status == 'running' for job in jobs.values()):
+            raise HTTPException(409, 'Wait for active Studio jobs to finish before cleaning stories.')
+        return clean_completed_stories(ROOT / 'stories')
+
+
 @app.post('/api/studio/update')
 def update_studio():
     global _studio_restart_pending
@@ -2399,12 +2411,24 @@ class DesktopBridge:
 
     def choose_file(self, kind='story'):
         import webview
-        if kind == 'folder':
-            result = (self._window or webview.windows[0]).create_file_dialog(webview.FileDialog.FOLDER, directory=str(ROOT / 'Preset References'))
-            return str(result[0]) if result else ''
-        types = ('Audio (*.wav;*.mp3)',) if kind == 'audio' else ('Videos (*.mp4;*.mov;*.m4v;*.webm;*.mkv;*.avi)',) if kind == 'video' else ('Images (*.png;*.jpg;*.jpeg;*.webp)',) if kind == 'image' else ('JSON files (*.json)',)
-        result = (self._window or webview.windows[0]).create_file_dialog(webview.FileDialog.OPEN, directory=str(ROOT / 'stories'), file_types=types)
-        return str(result[0]) if result else ''
+        is_folder = kind == 'folder'
+        remember_folder = kind in ('folder', 'story')
+        directory = ROOT / 'stories'
+        if remember_folder:
+            saved = read_json(STORY_PICKER_STATE).get('directory')
+            if isinstance(saved, str) and saved and Path(saved).is_dir():
+                directory = Path(saved)
+        options = {'directory': str(directory)}
+        if not is_folder:
+            options['file_types'] = ('Audio (*.wav;*.mp3)',) if kind == 'audio' else ('Videos (*.mp4;*.mov;*.m4v;*.webm;*.mkv;*.avi)',) if kind == 'video' else ('Images (*.png;*.jpg;*.jpeg;*.webp)',) if kind == 'image' else ('JSON files (*.json)',)
+        picker = webview.FileDialog.FOLDER if is_folder else webview.FileDialog.OPEN
+        result = (self._window or webview.windows[0]).create_file_dialog(picker, **options)
+        if not result:
+            return ''
+        selected = Path(result[0])
+        if remember_folder:
+            save_json(STORY_PICKER_STATE, {'directory': str(selected if is_folder else selected.parent)})
+        return str(result[0])
 
     def open_story_folder(self, path):
         source, _ = story_path(path)

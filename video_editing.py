@@ -47,6 +47,7 @@ def schema():
     for effect,label in CAPCUT_TRANSITIONS:
         rows.append(dict(key='camera_effect_'+effect,label=label+' (local)',default=False,page='finishing',group='Transition selection'))
     rows.append(dict(key='camera_effect_duration',label='Selected transition duration (seconds)',default=1.0,min=.1,max=1.5,step=.05,page='finishing',group='Transition selection'))
+    rows.append(dict(key='cleanup_after_edit',label='Clean work files after a verified final export',default=False,page='finishing',group='Storage cleanup'))
     rows.append(dict(key='preset_cta_enabled',label='Append preset CTA video when present',default=True,page='finishing',group='Preset CTA'))
     rows.append(dict(key='full_voiceover_trim_tail',label='Full Voiceover First: trim up to 2 seconds of overflowing speech',default=False,page='finishing',group='Voiceover'))
     rows.append(dict(key='full_voiceover_keep_source_audio',label='Full Voiceover First: keep Veo audio (only for speech-free clips)',default=False,page='finishing',group='Voiceover'))
@@ -931,6 +932,14 @@ def edit(source,values=None,report=None,output=None,story_file=None):
         keep_intervals=segments,transition_boundaries=[t/float(cfg['editing_speed']) for t in mapped],speed=cfg['editing_speed'],duration=result['duration']),indent=2),encoding='utf-8')
     sync_video_thumbnail(source,final)
     publish_story_exports(source,final)
+    if cfg['cleanup_after_edit']:
+        from story_artifact_cleanup import clean_after_edit
+        try:
+            count = clean_after_edit(source, final, ROOT / 'stories')
+            if count:
+                log(f'Storage cleanup removed {count} work item(s); raw video and dubbing metadata retained.')
+        except OSError as error:
+            log(f'Storage cleanup incomplete: {error}. Final video saved.')
     log(f'EDITED_VIDEO: {final}')
     return final
 

@@ -186,7 +186,7 @@ button.button.primary:hover:not(:disabled){
 .saved-story-filters #presetListFilter { width: 120px; }
 .saved-story-filters #presetListSort { width: 166px; }
 .saved-story-filters #toggle-preset-favorite { white-space: nowrap; }
-.saved-story-filters .saved-story-status { flex: 0 0 auto; margin: 0; }
+.saved-story-status { max-width: 100%; flex-wrap: wrap; margin: 4px 0 8px; }
 .saved-story-status button { padding-inline: 8px; white-space: nowrap; }
 .saved-story-deferred {
   display: flex;

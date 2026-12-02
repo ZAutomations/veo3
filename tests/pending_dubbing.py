@@ -50,21 +50,25 @@ with tempfile.TemporaryDirectory() as directory:
     assert set(package['full_voiceover_tracks'])=={'en'}
     scan=dict(folder=str(root),multilingual=multi,pending_only=True,editingSettings=cfg)
     assert not L.plan(scan)['jobs'], 'Unfinished English projects are skipped'
-    raw=prepared.parent/'Fixture raw.mp4'
+    raw=folder/'Fixture raw.mp4'
     E.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','color=s=96x160:r=12:d=8',
            '-f','lavfi','-i','sine=duration=8','-c:v','libx264','-c:a','aac',raw])
-    report=prepared.parent/'JOINED_CLIP_ORDER.txt'
+    report=folder/'JOINED_CLIP_ORDER.txt'
     report.write_text(f'Completed video: {raw}\n01 | 0.00s | scene-01.mp4\n02 | 4.00s | scene-02.mp4\n')
-    with patch.object(E,'sync_video_thumbnail',return_value=None):
-        E.edit(raw,cfg)
-    english=folder/'Fixture.mp4';original=english.read_bytes()
+    clips=folder/'clips';clips.mkdir()
+    (clips/'manifest.json').write_text(json.dumps({'preparedStory':str(prepared.relative_to(folder))}))
+    job,=L.plan(scan)['jobs']
+    assert Path(job['video']).samefile(raw) and job['profiles']==[language]
+    assert not (folder/'Fixture.mp4').exists()
+    english=folder/'Fixture.mp4'
     job,=L.plan(scan)['jobs']
     assert job['pending']==['ru','ja'] and job['missing_voices']==['ja'] and job['clean_background']
     with patch.object(E,'transcribe',return_value=words(translations)),patch.object(V,'synthesize',return_value=audio) as calls, \
-         patch.object(M,'translation',side_effect=AssertionError('Use supplied script only')):
+         patch.object(M,'translation',side_effect=AssertionError('Use supplied script only')), \
+         patch.object(E,'sync_video_thumbnail',return_value=None):
         output,=L.run(scan)
     assert calls.call_count==1 and calls.call_args.kwargs['language']=='ru'
-    assert Path(output).is_file() and (folder/'Fixture Russian.mp4').is_file() and english.read_bytes()==original
+    assert Path(output).is_file() and (folder/'Fixture Russian.mp4').is_file() and not english.exists()
     remaining,=L.plan(scan)['jobs']
     assert remaining['pending']==['ja'] and not remaining['profiles']
     assert L.run(scan)==[]

@@ -6,7 +6,7 @@ import re
 
 import multilingual as M
 import video_editing as E
-from story_output import safe_story_title, story_video_path
+from story_output import safe_story_title, story_title_base
 
 
 def supplied_languages(story):
@@ -64,12 +64,11 @@ def source_package(source, original):
                 continue
             from story_output import full_voiceover_media_folder, prepared_story_for_media
             media_folder=full_voiceover_media_folder(file)
-            final=media_folder/story_video_path(file).name
-            raw=final.with_name(final.stem+' raw.mp4')
+            raw=media_folder/(story_title_base(file)+' raw.mp4')
             report=media_folder/'JOINED_CLIP_ORDER.txt'
             if media_folder!=file.parent and prepared_story_for_media(raw)!=file.resolve():
                 continue
-            if matched_report(raw, report) and playable(final):
+            if matched_report(raw, report):
                 return file, raw, report, data
         except (ValueError, OSError, KeyError, TypeError):
             continue
@@ -92,7 +91,7 @@ def plan_pending(body):
             if not isinstance(original, dict) or original.get('audio_first') or not original.get('title'):
                 continue
             codes = supplied_languages(original)
-            if not codes or not playable(story_video_path(source)):
+            if not codes:
                 continue
             title = safe_story_title(original['title'])
             missing = [code for code in codes if not playable(source.parent / f'{title} {M.LANGUAGES[code]}.mp4')]
@@ -107,7 +106,7 @@ def plan_pending(body):
             else:
                 # Native English projects use their verified joined timeline and speech separation.
                 file, raw, report = None, source.parent / (title+' raw.mp4'), source.parent / 'JOINED_CLIP_ORDER.txt'
-                if not matched_report(raw, report):
+                if not matched_report(raw, report) or not playable(raw):
                     continue
                 rows, _ = timeline(raw, report, len(original['scenes']))
             if missing:

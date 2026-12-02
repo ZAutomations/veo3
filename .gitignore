@@ -76,6 +76,7 @@ Setup/setup.log
 
 # New desktop interface personal preferences
 desktop_settings.json
+desktop_story_picker.json
 desktop_preset_favorites.json
 desktop_writer_settings.json
 desktop_dubbing_settings.json

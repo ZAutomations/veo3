@@ -119,7 +119,7 @@ async function runAgentBatches(a, storyJson, run, log) {
         try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); }
         catch (e) { return { ok: false, text: 'Batch checkpoint is unreadable. Stopped to prevent duplicate submissions.' }; }
         if (state.fingerprint !== fingerprint || state.project !== project[1]) {
-            return { ok: false, text: 'Story changed since this project began. Stopped to prevent mixing different scripts; use a new project.' };
+            return { ok: false, text: 'RECOVERY_REVIEW_REQUIRED: Story changed since this Flow project began. Start a fresh generation with Create new project enabled and the old project URL cleared. The previous project and checkpoint are preserved.' };
         }
     } else {
         state = { project: project[1], project_url: a.project_url, fingerprint, total,

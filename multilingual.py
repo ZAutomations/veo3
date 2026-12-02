@@ -161,13 +161,15 @@ def render(body, prepared_story=None):
     if prepared_story is not None:story=prepared_story
     cfg=configuration(body.get('multilingual') or story.get('multilingual'))
     if not cfg['enabled']:return []
-    from story_output import story_title_base,story_video_path,full_voiceover_media_folder,prepared_story_for_media
+    from story_output import story_title_base,full_voiceover_media_folder,prepared_story_for_media
     if not story.get('audio_first'):raise ValueError('Choose a prepared Audio First story, not a native narrated video.')
     media_folder=full_voiceover_media_folder(file)
     raw=media_folder/(story_title_base(file)+' raw.mp4');report=media_folder/'JOINED_CLIP_ORDER.txt'
     if media_folder!=file.parent and prepared_story_for_media(raw)!=file:
         raise ValueError('The joined media is bound to a different Full Voiceover First package.')
-    if not raw.is_file() or not (media_folder/story_video_path(file).name).is_file():raise ValueError('Complete the English Audio First join/edit before rendering additional languages.')
+    from pending_dubbing import matched_report
+    if not matched_report(raw, report):
+        raise ValueError('Join the source clips and keep the matching JOINED_CLIP_ORDER.txt before dubbing.')
     info=E.probe(raw);end=E.original_end_card_start(raw,report) or info['duration']
     starts=[0.]+[t for t in E.original_boundaries(raw,report) if t<end-.01]
     if len(starts)!=len(story['scenes']):raise ValueError('Multilingual rendering needs verified scene boundaries; no grid-order guessing.')
