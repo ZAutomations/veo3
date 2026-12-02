@@ -1,5 +1,6 @@
 """Remove finishing work files while retaining dubbing and edit metadata."""
 from pathlib import Path
+import json
 import os
 import re
 import shutil
@@ -7,7 +8,11 @@ import stat
 
 
 def reparse(path):
-    info = path.lstat()
+    try:
+        info = path.lstat()
+    except OSError:
+        # Windows can list a path that can no longer be opened (including long legacy paths).
+        return True
     return path.is_symlink() or bool(getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
@@ -87,6 +92,43 @@ def completed_media(story, root):
     return None, None
 
 
+def completed_dubbing_cache(story, probe):
+    from story_output import story_title_base
+
+    cache = story.parent / 'local_dubbing'
+    if not cache.is_dir() or reparse(cache):
+        return None
+    if any(reparse(Path(base) / name) for base, dirs, files in os.walk(cache, followlinks=False)
+           for name in dirs + files):
+        return None
+    jobs = [item for item in cache.iterdir() if item.name != 'separation']
+    if not jobs:
+        return None
+    title_prefix = story_title_base(story) + ' '
+    for job in jobs:
+        if not job.is_dir() or not (job / 'LOCAL_DUBBING_COMPLETE.json').is_file():
+            return None
+        languages = list(job.iterdir())
+        languages = [lang for lang in languages if lang.is_dir()]
+        if not languages:
+            return None
+        for lang in languages:
+            receipt = lang / 'completed.json'
+            if not receipt.is_file():
+                return None
+            data = json.loads(receipt.read_text(encoding='utf-8-sig'))
+            name = Path(data.get('output') or '').name
+            if not name.startswith(title_prefix) or not name.lower().endswith('.mp4'):
+                return None
+            video = story.parent / name
+            if not video.is_file() or reparse(video):
+                return None
+            info = probe(video)
+            if not info.get('width') or not info['duration'] or not info.get('audio'):
+                return None
+    return cache
+
+
 def clean_completed_stories(stories_root):
     from video_editing import probe
 
@@ -95,30 +137,35 @@ def clean_completed_stories(stories_root):
     for base, dirs, names in os.walk(root, followlinks=False):
         folder = Path(base)
         dirs[:] = [name for name in dirs
-                   if name not in ('clips', 'logs', 'video_editing', 'full_voiceover', 'audio_first')
+                   if name not in ('clips', 'logs', 'video_editing', 'full_voiceover', 'audio_first', 'local_dubbing')
                    and not reparse(folder / name)]
         story = folder / (folder.name + '_story.json')
         if story.name not in names or reparse(story):
             continue
-        if any('.building_' in name or name.casefold().startswith(('manual_job_queue', 'incomplete project'))
-               for name in names):
+        active_markers = {'manual_job_queue.txt', 'manual_job_queue.json', 'incomplete project.txt'}
+        if any('.building_' in name or name.casefold() in active_markers for name in names):
             continue
-        final, rebased = completed_media(story, root)
-        if not final:
-            continue
-        targets = cleanup_paths(folder, root)
-        if not targets:
-            continue
+        targets = []
         try:
-            info = probe(final)
-            if info['duration'] <= 0 or not info.get('width'):
-                continue
+            final, rebased = completed_media(story, root)
+            if final:
+                targets = cleanup_paths(folder, root)
+                if targets:
+                    info = probe(final)
+                    if info['duration'] <= 0 or not info.get('width'):
+                        targets = []
+                    elif rebased:
+                        report, text = rebased
+                        report.write_text(text, encoding='utf-8')
         except (OSError, RuntimeError, ValueError):
             summary['errors'] += 1
-            continue
-        if rebased:
-            report, text = rebased
-            report.write_text(text, encoding='utf-8')
+            targets = []
+        try:
+            dubbing = completed_dubbing_cache(story, probe)
+            if dubbing:
+                targets.append(dubbing)
+        except (OSError, RuntimeError, ValueError):
+            summary['errors'] += 1
         changed = False
         for item in targets:
             try:

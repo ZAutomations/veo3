@@ -59,10 +59,9 @@ def media_for(original,story,native_only=False):
     # Joining may have finished while editing/final export has not. The joined
     # English raw video is a valid dubbing source, but require its own successful
     # join report rather than treating any similarly named MP4 as completed.
-    if raw.is_file() and report.is_file():
-        recorded=re.search(r'^Completed video:\s*(.+?)\s*$',report.read_text(encoding='utf-8-sig'),re.M)
-        if recorded and Path(recorded.group(1)).resolve()==raw.resolve():
-            return raw,raw,report,False
+    from pending_dubbing import matched_report
+    if matched_report(raw, report):
+        return raw,raw,report,False
     return None
 
 def timeline(video,report,count,explicit=None):
@@ -79,11 +78,52 @@ def timeline(video,report,count,explicit=None):
     if len(starts)!=count:raise ValueError('Verified scene boundaries unavailable for '+str(video)+'. Supply explicit scene timings in local_dubbing_jobs.json; scene order/duration will not be guessed.')
     return [[a,b] for a,b in zip(starts,starts[1:]+[end])],info
 
+def with_language_scripts(source, story):
+    folder = Path(source).parent / 'language_scripts'
+    scenes = story.get('scenes', [])
+    if not folder.is_dir() or not scenes or any(scene.get('dialogue') for scene in scenes):
+        return story
+
+    def lines(code):
+        file = folder / (code + '.txt')
+        if not file.is_file():
+            return None
+        text = file.read_text(encoding='utf-8-sig').strip()
+        matches = list(re.finditer(r'^Clip (\d+):[ \t]*(.+)$', text, re.M))
+        if [int(match[1]) for match in matches] != list(range(1, len(scenes) + 1)):
+            return None
+        if re.sub(r'^Clip \d+:[ \t]*.+$', '', text, flags=re.M).strip():
+            return None
+        return [' '.join(match[2].split()) for match in matches]
+
+    if lines('en') != [' '.join(str(scene.get('script_line') or '').split()) for scene in scenes]:
+        return story
+    for code in M.LANGUAGES:
+        if all(str(scene.get('narration_translations', {}).get(code, '')).strip() for scene in scenes):
+            continue
+        translated = lines(code)
+        if not translated or not all(translated):
+            continue
+        for scene, text in zip(scenes, translated):
+            translations = scene.setdefault('narration_translations', {})
+            if not str(translations.get(code, '')).strip():
+                translations[code] = text
+    return story
+
+
+def dubbing_folder(value):
+    folder = Path(value or '').expanduser().resolve()
+    if (folder.name.casefold() == 'language_scripts' and folder.is_dir()
+            and (folder.parent / (folder.parent.name + '_story.json')).is_file()):
+        return folder.parent
+    return folder
+
+
 def plan(body, source_override=None):
     if body.get('pending_only'):
         from pending_dubbing import plan_pending
         return plan_pending(body)
-    folder=Path(body.get('folder','')).expanduser().resolve()
+    folder=dubbing_folder(body.get('folder'))
     if not str(body.get('folder','')).strip() or not folder.is_dir():raise ValueError('Choose an existing folder of translated story scripts.')
     cfg=M.configuration(body.get('multilingual'))
     if not cfg['enabled']:raise ValueError('Select the desired additional languages and voice profiles first.')
@@ -91,6 +131,7 @@ def plan(body, source_override=None):
     if isinstance(maps,str):maps=json.loads(maps or '{}')
     if not isinstance(maps,dict) or any(not isinstance(rows,dict) or any(not isinstance(v,str) or not v.strip() for v in rows.values()) for rows in maps.values()):raise ValueError('Speaker voices must be a JSON object of language → speaker → voice ID/name.')
     docs=[(source_override,read(source_override))] if source_override else documents(folder)
+    docs=[(source,with_language_scripts(source,story)) for source,story in docs]
     if not docs:raise ValueError('No translated story JSON or ready-import TXT found in the selected folder.')
     jobfile=folder/'local_dubbing_jobs.json';bindings=read(jobfile).get('jobs',[]) if not source_override and jobfile.is_file() else []
     originals=[]

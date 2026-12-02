@@ -181,8 +181,8 @@ def original_boundaries(source, report=None):
     report=Path(report) if report else source.parent/'JOINED_CLIP_ORDER.txt'
     if not report.is_file(): return []
     text=report.read_text(encoding='utf-8-sig')
-    match=re.search(r'^Completed video:\s*(.+)$',text,re.M)
-    if not match or Path(match.group(1).strip()).resolve()!=source.resolve(): return []
+    from story_output import join_report_matches
+    if not join_report_matches(source, report, text): return []
     return sorted(set(float(x) for x in re.findall(r'^\d+\s*\|\s*([\d.]+)s\s*\|',text,re.M) if float(x)>0))
 
 
@@ -191,8 +191,8 @@ def original_end_card_start(source, report=None):
     report=Path(report) if report else source.parent/'JOINED_CLIP_ORDER.txt'
     if not report.is_file(): return None
     text=report.read_text(encoding='utf-8-sig')
-    match=re.search(r'^Completed video:\s*(.+)$',text,re.M)
-    if not match or Path(match.group(1).strip()).resolve()!=source.resolve(): return None
+    from story_output import join_report_matches
+    if not join_report_matches(source, report, text): return None
     card=re.search(r'^\s*\d+\s*\|\s*([\d.]+)s\s*\|.*\(thumbnail end card\)\s*$',text,re.M|re.I)
     return float(card.group(1)) if card else None
 

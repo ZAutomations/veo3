@@ -33,8 +33,8 @@ def playable(file):
 def matched_report(video, report):
     if not video.is_file() or not report.is_file():
         return False
-    line = re.search(r'^Completed video:\s*(.+?)\s*$', report.read_text(encoding='utf-8-sig'), re.M)
-    return bool(line and Path(line[1]).resolve() == video.resolve())
+    from story_output import join_report_matches
+    return join_report_matches(video, report, report.read_text(encoding='utf-8-sig'))
 
 
 def full_tracks(file, story):
@@ -76,8 +76,8 @@ def source_package(source, original):
 
 
 def plan_pending(body):
-    from local_dubbing import SKIP, read, timeline
-    folder = Path(body.get('folder', '')).expanduser().resolve()
+    from local_dubbing import SKIP, read, timeline, dubbing_folder, with_language_scripts
+    folder = dubbing_folder(body.get('folder'))
     if not str(body.get('folder', '')).strip() or not folder.is_dir():
         raise ValueError('Choose the stories folder or one completed story folder.')
     settings = M.configuration(body.get('multilingual'))
@@ -90,6 +90,7 @@ def plan_pending(body):
             original = read(source)
             if not isinstance(original, dict) or original.get('audio_first') or not original.get('title'):
                 continue
+            original = with_language_scripts(source, original)
             codes = supplied_languages(original)
             if not codes:
                 continue
@@ -121,10 +122,10 @@ def plan_pending(body):
 
 def render_prepared(job, profile, body):
     from full_voiceover import record_language
-    from local_dubbing import read
+    from local_dubbing import read, with_language_scripts
     file = Path(job['package'])
     story = read(file)
-    original = read(job['original_story'])
+    original = with_language_scripts(job['original_story'], read(job['original_story']))
     code = profile['code']
     request = dict(story=str(file), multilingual=dict(enabled=True, languages=[profile]), editingSettings=body.get('editingSettings'))
     story['multilingual_translation_mode'] = 'supplied_only'

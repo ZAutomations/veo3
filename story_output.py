@@ -78,3 +78,18 @@ def publish_audio_first_exports(story_path, files):
         finally:tmp.unlink(missing_ok=True)
         outputs.append(dest)
     return outputs
+
+
+def join_report_matches(video, report, text):
+    video, report = Path(video), Path(report)
+    match = re.search(r'^Completed video:[ \t]*(.+?)[ \t]*$', text, re.M)
+    if not match:
+        return False
+    recorded = Path(match[1])
+    if recorded.resolve() == video.resolve():
+        return True
+    # Only accept a verified report carried along with the same story folder.
+    return (video.is_file() and report.parent.resolve() == video.parent.resolve()
+            and recorded.is_absolute() and not recorded.exists()
+            and recorded.name.casefold() == video.name.casefold()
+            and recorded.parent.name.casefold() == video.parent.name.casefold())
