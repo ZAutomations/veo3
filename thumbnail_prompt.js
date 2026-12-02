@@ -57,7 +57,7 @@ function thumbnailPrompt(story, ratio = '9:16') {
     const headline = headlineFor(story);
     if (story.preset_id === 'reference-funny-dogs') {
         const scenes = (story.scenes || []).map(s => ({action:s.narrative_context, shots:s.shots?.map(x=>x.visual), payoff:s.end_state}));
-        return `Generate one ${ratio} candid photorealistic comedy thumbnail for "${story.title}". Use the attached Dog reference for the same face, coat and markings. Pick the strongest actual physical reaction from the supplied scenes. Compose a single readable frame with Dog large, one unmistakable trigger prop and an authentic caught-in-the-moment expression. Match the relevant setting. No collage, headline, logos, medical procedure, distress or exaggerated anatomy. Name this image Thumbnail. Story beats: ${JSON.stringify(scenes).slice(0,4200)}`;
+        return `Generate one ${ratio} photorealistic Funny Dogs comedy thumbnail for "${story.title}". Match the face, breed and coat of the selected clip’s dog. Use one photorealistic comedy thumbnail with a large, sharply readable dog face and the strongest genuine reaction from one clip. Show one clear trigger prop and a relevant human reaction if the clip includes it. Use a bold two- or three-line headline in heavy rounded sans serif, white opening words and electric-yellow payoff words, with thick black outlines and a saturated red paint-stroke backing. Place the headline above or beside the dog within safe margins. Keep the full approved headline legible, with the dog’s eyes and trigger prop unobstructed. Use one headline only; avoid extra text, captions, logos or watermarks. Small yellow reaction marks may accent the expression. Exact headline text: ${JSON.stringify(concept.headline?.trim()||headline)}. ${concept.instructions ? "Story-specific thumbnail direction: "+concept.instructions+" " : ""}Wrap at word boundaries and fit every word. Use the scene’s real trigger and the moment the dog reacts, with bright natural lighting and a clean, softly blurred background. One composition, one dog. Name the image Thumbnail. Story beats: ${JSON.stringify(scenes).slice(0,4200)}`;
     }
     if (story.preset_id === 'cats-behavior-3d') return require('./cats_thumbnail_prompt').prompt(story,ratio,headline);
     if (story.preset_id === 'reference-wolf-dark-secrets-fable-dialogue') {
@@ -128,7 +128,7 @@ function withFlowThumbnail(refs, storyPath) {
     if ((refs || []).some(ref => ref.kind === 'thumbnail' || String(ref.name).toLowerCase() === 'thumbnail')) return refs.map(ref=>ref.kind==='thumbnail'||String(ref.name).toLowerCase()==='thumbnail'?{...ref,localFile:require('./story_thumbnail').local(mediaFolder,story.title)||ref.localFile}:ref);
     const aspect = ['9:16', '16:9', '1:1'].includes(story.aspect_ratio) ? story.aspect_ratio : '9:16';
     return [...(refs || []), { name: 'Thumbnail', file: 'thumbnail_downloaded.png', kind: 'thumbnail',
-        aspect, ...(story.preset_id === 'reference-funny-dogs' ? { imageReferences:['Dog'] } : {}), localFile:require('./story_thumbnail').local(mediaFolder,story.title)||undefined, prompt: fs.readFileSync(path.join(resolved.folder, 'thumbnail_prompt.txt'), 'utf8').trim() }];
+        aspect, localFile:require('./story_thumbnail').local(mediaFolder,story.title)||undefined, prompt: fs.readFileSync(path.join(resolved.folder, 'thumbnail_prompt.txt'), 'utf8').trim() }];
 }
 
 module.exports = { FLOW_ENDCARD_PRESETS, isFlowEndcardPreset, headlineFor, thumbnailPrompt, writeThumbnailPrompts, withFlowThumbnail };

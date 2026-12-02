@@ -10,6 +10,8 @@ function exportScript(source,index=1){
  if(source.declaredCount){
   out.push(`Duration: ${source.declaredDuration!==null&&source.declaredDuration!==undefined?source.declaredDuration+' seconds. Exactly ':''}${source.declaredCount} clips of ${source.seconds} seconds.`);
  }else if(source.declaredDuration!==undefined&&source.declaredDuration!==null)out.push(`Estimated duration: ${source.declaredDuration} seconds`);
+ if(source.thumbnail_headline)out.push(`Thumbnail headline: ${source.thumbnail_headline}`);
+ if(source.thumbnail_instructions)out.push(`Thumbnail instructions: ${source.thumbnail_instructions}`);
  if(source.setting)out.push(`Setting: ${source.setting}`);
  if(source.details)out.push(`Details: ${source.details}`);
  if(source.subject)out.push(`Subject: ${source.subject}`);

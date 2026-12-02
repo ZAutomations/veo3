@@ -28,6 +28,11 @@ function prepareBase(s,aspect){
 }
 function prepare(s,aspect){
  const result=prepareBase(s,aspect);
+ if(s.thumbnail_headline||s.thumbnail_instructions){
+  result.story.thumbnail={...result.story.thumbnail,
+   ...(s.thumbnail_headline?{headline:s.thumbnail_headline}:{}),
+   ...(s.thumbnail_instructions?{instructions:s.thumbnail_instructions}:{})};
+ }
  if(s.languages?.length){
   result.story.narration_languages=s.languages;result.story.multilingual_translation_mode='supplied_only';
   result.story.scenes.forEach((scene,i)=>{if(s.clips[i].dialogue_translations)scene.dialogue_translations=JSON.parse(JSON.stringify(s.clips[i].dialogue_translations));else scene.narration_translations={...s.clips[i].narrations};});

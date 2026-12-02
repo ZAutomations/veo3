@@ -11,7 +11,7 @@ class ImportValidationError extends Error {
 const LANGUAGE_CODES={english:'en',russian:'ru',arabic:'ar',hindi:'hi',urdu:'ur',spanish:'es',french:'fr',german:'de',japanese:'ja'};
 const ASPECT_RATIOS=['9:16','16:9','1:1','Flow'];
 const TOP=new Set(['languages','title','preset','setting','clip seconds','clips per story','aspect ratio','duration','estimated duration','runtime','details','characters','locations',
- 'continuity','visual continuity','narration pacing','subject','story brief','sources','production profile','audio workflow','location name','left label','right label','footer start','footer end']);
+ 'continuity','visual continuity','thumbnail headline','thumbnail instructions','narration pacing','subject','story brief','sources','production profile','audio workflow','location name','left label','right label','footer start','footer end']);
 const unquote=value=>String(value).trim().replace(/^(?:"([\s\S]*)"|“([\s\S]*)”)$/,(m,a,b)=>a??b).trim();
 const words=text=>(String(text).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;
 
@@ -108,6 +108,10 @@ function parse(text,defaults={}) {
    if(!names.length||names.some(n=>!LANGUAGE_CODES[n])||new Set(names).size!==names.length||names[0]!=='english')fail('Languages must start with English and list distinct supported language names.',lineNo,label);
    assign(story,'languages',names.map(n=>LANGUAGE_CODES[n]),lineNo,label);continue;
   }
+  if(key==='thumbnail headline'||key==='thumbnail instructions'){
+   if(!value.trim())fail('Thumbnail field cannot be empty.',lineNo,label);
+   assign(story,key.replace(' ','_'),value,lineNo,label);continue;
+  }
   if(key==='narration pacing'){
    if(value.toLowerCase()!=='source-faithful')fail('Use Narration pacing: source-faithful.',lineNo,label);
    assign(story,'narration_pacing','source-faithful',lineNo,label);continue;
@@ -171,6 +175,8 @@ function parse(text,defaults={}) {
   story=s;clip=null;section='Metadata';
   const generalPreset=preset(s.preset),general=require('./generic_ready_script').appliesPreset(generalPreset);
   if(!generalPreset)fail('Unknown preset: '+s.preset,s._source.line,'Preset');
+  if((s.thumbnail_headline||s.thumbnail_instructions)&&generalPreset.id!=='reference-funny-dogs')
+   fail('Thumbnail headline and instructions are supported by Funny Dogs.',s._source.line,'Thumbnail');
   const sourceFaithful=s.narration_pacing==='source-faithful';
   if(sourceFaithful&&(generalPreset.id!=='map-animation-new'||s.seconds!==10))fail('Source-faithful pacing is supported only for 10-second Map Animation New stories.',s._source.fields['narration_pacing'],'Narration pacing');
   const p=custom(s.preset),zack=['3d-zack-style','cats-behavior-3d','intimacy-health-3d'].includes(s.preset),motivational=s.preset==='3d-motivational-red-green',cat=s.preset==='heartwarming-cat-3d';
