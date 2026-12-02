@@ -133,14 +133,16 @@ def reference_library_settings(legacy=None):
     for field in ('file', 'description'):
         if 'couple_sam_' + field not in legacy and 'couple_george_' + field in legacy:
             legacy['couple_sam_' + field] = legacy['couple_george_' + field]
+    from preset_reference_folders import reference_path
     base = ROOT / 'Preset References'
     base.mkdir(exist_ok=True)
     folders = {}
     for preset in presets():
-        folder = base / preset['id']
+        folder = reference_path(base, preset['id'])
         folder.mkdir(exist_ok=True)
         configured = legacy.get('preset_reference_library', {}).get(preset['id'], {})
-        folders[preset['id']] = configured if isinstance(configured, str) else configured.get('folder', str(folder))
+        folders[preset['id']] = str(reference_path(base, preset['id'],
+            configured if isinstance(configured, str) else configured.get('folder')))
     if 'preset_reference_library' not in legacy:
         import shutil
         migrated = False
@@ -2228,7 +2230,9 @@ def settings(data: dict):
             folders = data['referenceFolders']
             if not isinstance(folders, dict):
                 raise HTTPException(400, 'Invalid preset reference folders.')
-            legacy['preset_reference_library'] = {p['id']: {'folder': str(folders.get(p['id'], '')).strip() or str(ROOT / 'Preset References' / p['id'])} for p in presets()}
+            from preset_reference_folders import reference_path
+            legacy['preset_reference_library'] = {p['id']: {'folder': str(reference_path(
+                ROOT / 'Preset References', p['id'], str(folders.get(p['id'], '')).strip()))} for p in presets()}
         if str(data.get('apiKeys', '')).strip():
             legacy['gemini_api_keys'] = [x.strip() for x in data['apiKeys'].splitlines() if x.strip()]
         save_json(ROOT / 'gui_settings.json', legacy)

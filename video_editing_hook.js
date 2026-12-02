@@ -35,7 +35,10 @@ function videoPreset(video){
 }
 function hasPresetAsset(preset,suffix,extensions){
  if(!/^[a-z0-9][a-z0-9-]*$/.test(preset||''))return false;
- return extensions.some(ext=>fs.statSync(path.join(__dirname,'Preset References',preset,preset+suffix+ext),{throwIfNoEntry:false})?.isFile());
+ const folder=require('./preset_reference_library').folderName(preset);
+ const names=folder===preset?[[preset,preset]]:[[folder,folder],[folder,preset],[preset,preset]];
+ return names.some(([dir,stem])=>extensions.some(ext=>fs.statSync(path.join(
+  __dirname,'Preset References',dir,stem+suffix+ext),{throwIfNoEntry:false})?.isFile()));
 }
 function hasPresetCTA(video,cfg){
  return cfg.preset_cta_enabled!==false&&hasPresetAsset(videoPreset(video),'CTA',['.mp4','.mov','.mkv','.webm']);

@@ -11,13 +11,17 @@ def find(source, root):
     preset=story.get('preset_id','')
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]*',preset):return None
     library=(Path(root)/'Preset References').resolve()
-    folder=(library/preset).resolve()
-    if not folder.is_relative_to(library):raise ValueError('Preset CTA folder is outside the reference library.')
-    matches=[folder/(preset+'CTA'+ext) for ext in ('.mp4','.mov','.mkv','.webm') if (folder/(preset+'CTA'+ext)).is_file()]
-    if len(matches)>1:raise ValueError('Multiple preset CTA videos found. Keep one file named '+preset+'CTA with a supported video extension.')
+    from preset_reference_folders import asset_names
+    matches = {}
+    for candidate in asset_names(library, preset, 'CTA', ('.mp4','.mov','.mkv','.webm')):
+        if candidate.is_file():
+            matches.setdefault((candidate.parent, candidate.stem), []).append(candidate)
     if not matches:return None
-    clip=matches[0].resolve()
-    if not clip.is_relative_to(folder):raise ValueError('Preset CTA file is outside its preset folder.')
+    files = next(iter(matches.values()))
+    if len(files)>1:raise ValueError('Multiple preset CTA videos found. Keep one CTA file with a supported video extension.')
+    folder, clip = files[0].parent.resolve(), files[0].resolve()
+    if not folder.is_relative_to(library) or not clip.is_relative_to(folder):
+        raise ValueError('Preset CTA path is outside its reference folder.')
     # Re-editing an already finished export must not append the CTA twice.
     receipt=Path(source).parent/'video_editing'/'last_edit.json'
     if receipt.is_file():

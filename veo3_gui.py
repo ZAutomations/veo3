@@ -1256,10 +1256,12 @@ class Veo3LauncherGUI:
         folder_var = tk.StringVar()
         def refresh(*_):
             preset = entries.get(selected.get(), "")
-            default = os.path.join(BASE_DIR, "Preset References", preset)
+            from preset_reference_folders import reference_path
+            base = Path(BASE_DIR) / "Preset References"
+            default = str(reference_path(base, preset))
             os.makedirs(default, exist_ok=True)
             configured = self.settings.get("preset_reference_library", {}).get(preset, {})
-            folder_var.set(configured if isinstance(configured, str) else configured.get("folder", default))
+            folder_var.set(str(reference_path(base, preset, configured if isinstance(configured, str) else configured.get("folder"))))
         ttk.Combobox(frame, textvariable=selected, values=list(entries), state="readonly").grid(row=1, column=0, padx=8, pady=4)
         ttk.Entry(frame, textvariable=folder_var).grid(row=1, column=1, sticky="ew", padx=8, pady=4)
         def save_folder():

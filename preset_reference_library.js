@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = __dirname;
 const DEFAULT = path.join(ROOT, 'Preset References');
+const folderNames = require('./preset_reference_folders.json');
+const folderName = id => folderNames[id] || id.replace(/^(?:reference|genai)[-_]/, '');
 const key = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const LEGACY_PRESET_REFERENCE_HASHES = {
     'reference-wolf-dark-secrets-fable-dialogue': new Set([
@@ -17,7 +19,7 @@ function presets() {
 }
 function ensureFolders() {
     fs.mkdirSync(DEFAULT, {recursive:true});
-    for (const p of presets()) fs.mkdirSync(path.join(DEFAULT, p.id), {recursive:true});
+    for (const p of presets()) fs.mkdirSync(path.join(DEFAULT, folderName(p.id)), {recursive:true});
 }
 function readStory(source) {
     if (source && typeof source === 'object') return source;
@@ -41,11 +43,18 @@ function load(mode, settings, source) {
     if (!id || !catalog.some(p => p.id === id)) return null;
     ensureFolders();
     const config = settings.preset_reference_library?.[id];
-    const folder = typeof config === 'string' ? config : config?.folder || path.join(DEFAULT,id);
+    const configured = typeof config === 'string' ? config : config?.folder;
+    const legacy = path.join(DEFAULT,id);
+    const canonical = path.join(DEFAULT,folderName(id));
+    const oldDefault = configured && path.relative(legacy,path.resolve(configured)) === '';
+    const folder = configured && !oldDefault ? configured : canonical;
     if (!fs.existsSync(folder)) throw Error(`Preset reference folder does not exist: ${folder}`);
     const blockedHashes = LEGACY_PRESET_REFERENCE_HASHES[id] || new Set();
-    const result = fs.readdirSync(folder, {withFileTypes:true}).filter(f=>f.isFile() && /\.(png|jpe?g|webp)$/i.test(f.name)).flatMap(f=>{
-        const localFile=path.resolve(folder,f.name);
+    const images = dir => fs.readdirSync(dir, {withFileTypes:true}).filter(f=>f.isFile() && /\.(png|jpe?g|webp)$/i.test(f.name));
+    const primary = images(folder);
+    const referenceFolder = folder===canonical && canonical!==legacy && !primary.length && fs.existsSync(legacy) ? legacy : folder;
+    const result = (referenceFolder===folder ? primary : images(referenceFolder)).flatMap(f=>{
+        const localFile=path.resolve(referenceFolder,f.name);
         const hash=require('crypto').createHash('sha256').update(fs.readFileSync(localFile)).digest('hex');
         if(blockedHashes.has(hash))return [];
         return [{name:path.parse(f.name).name,localFile,presetReference:true}];
@@ -68,4 +77,4 @@ function apply(refs, library) {
         return matches.length ? {...clean,localFile:matches[0].localFile,presetReference:true} : clean;
     }).sort((a,b)=>Number(!a.localFile)-Number(!b.localFile));
 }
-module.exports = {load, apply, readStory, ensureFolders, key, DEFAULT};
+module.exports = {load, apply, readStory, ensureFolders, key, DEFAULT, folderName};

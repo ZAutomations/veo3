@@ -767,14 +767,12 @@ def resolve_custom_bgm(cfg, preset, root):
 
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', preset or ''):
         return None
+    from preset_reference_folders import asset_names
     library = (Path(root) / 'Preset References').resolve()
-    folder = (library / preset).resolve()
-    if not folder.is_relative_to(library):
-        raise ValueError('Preset BGM folder is outside the reference library.')
-    for extension in ('.wav', '.mp3'):
-        file = (folder / (preset + 'BGM' + extension)).resolve()
-        if not file.is_relative_to(folder):
-            raise ValueError('Preset BGM file is outside its preset folder.')
+    for candidate in asset_names(library, preset, 'BGM', ('.wav', '.mp3')):
+        folder, file = candidate.parent.resolve(), candidate.resolve()
+        if not folder.is_relative_to(library) or not file.is_relative_to(folder):
+            raise ValueError('Preset BGM path is outside its reference folder.')
         if file.is_file():
             return file
     return None
