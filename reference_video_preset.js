@@ -30,6 +30,7 @@ function scene(story,index,options={}){
    'Full-bleed vivid satellite relief with deep electric cobalt seas, bright turquoise coastal shallows, rich emerald and jade vegetation, warm amber and ochre dry terrain, and crisp ivory snow with cool blue shadows. Maintain recognizable real geography and readable relief. Keep this terrain palette consistent across wide views, rapid zooms, local holds and pullbacks, even away from highlighted targets. Use the terrain reference for relief and geography; apply this palette even when the reference is muted. Animate the camera independently.',
    index===0?"Start the opening zoom from much farther away and zoom in faster toward the featured area.":'Move between geographic scales on a change of focus. During a camera hold, animate the visible change in the supplied shot.',
    require('./geotok_camera'),
+   require('./geotok_miniature_direction'),
    'On a zoom, all terrain and landmarks expand together. A floating magnifier or enlarging graphic cannot perform this camera move.',
    'START: '+s.start_state,
    ...s.shots.map((shot,i)=>`SHOT ${i+1} (${shot.start_seconds}-${shot.end_seconds}s): ${shot.visual}`),

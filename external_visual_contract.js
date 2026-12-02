@@ -64,6 +64,7 @@ function forScene(story,scene,seconds){
   if(cues.length)lines.push('POLITICS SUBJECT GRAPHICS: '+cues.map(c=>`${c.label}: ${c.visual}; anchor to the corresponding visible target, popup on entry, clear afterward`).join('; '));
  }
  if(id==='reference-geotok-3d-map-animation')lines.push("GEOTOK PALETTE PRIORITY: Full-bleed vivid satellite relief with deep electric cobalt seas, bright turquoise coastal shallows, rich emerald and jade vegetation, warm amber and ochre dry terrain, and crisp ivory snow with cool blue shadows. Maintain recognizable real geography and readable relief. Keep this terrain palette consistent across wide views, rapid zooms, local holds and pullbacks, even away from highlighted targets. This surface palette takes precedence over muted colors in older story or reference assets.");
+ if(id==='reference-geotok-3d-map-animation')lines.push(require('./geotok_miniature_direction'));
  if(id==='reference-youbuildit-3d-animation')lines.push(require('./you_build_it_direction').visual);
  if(story.reference_preset){
   const dna=p.analysis_dna||{};

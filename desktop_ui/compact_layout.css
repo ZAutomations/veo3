@@ -171,3 +171,27 @@ button.button.active-account-button,
 button.button.primary:hover:not(:disabled){
  filter:brightness(1.1);
 }
+
+.saved-story-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+}
+.saved-story-filters > .field { flex: 0 0 auto; min-width: 0; }
+.saved-story-filters #queueSearch { width: clamp(150px, 15vw, 230px); }
+.saved-story-filters #queuePreset { width: clamp(155px, 16vw, 240px); }
+.saved-story-filters #presetListFilter { width: 120px; }
+.saved-story-filters #presetListSort { width: 166px; }
+.saved-story-filters #toggle-preset-favorite { white-space: nowrap; }
+.saved-story-filters .saved-story-status { flex: 0 0 auto; margin: 0; }
+.saved-story-status button { padding-inline: 8px; white-space: nowrap; }
+.saved-story-deferred {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}

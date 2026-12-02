@@ -54,6 +54,8 @@ def schema():
     rows.append(dict(key='voiceover_background_floor',label='Background retained during narration (%)',default=75,min=0,max=100,step=5,page='finishing',group='Voiceover'))
     rows.append(dict(key='audio_first_trim_gaps',label='Audio First: trim narration gaps (shortens video)',default=False,page='finishing',group='Voiceover'))
     rows.extend([
+        dict(key='custom_bgm_enabled',label='Enable Custom BGM',default=True,page='finishing',group='Custom BGM'),
+        dict(key='custom_bgm_source',label='Music source',default='preset',choices=['preset','manual'],page='finishing',group='Custom BGM'),
         dict(key='custom_bgm_file',label='Custom BGM WAV / MP3',default='',page='finishing',group='Custom BGM'),
         dict(key='custom_bgm_volume',label='Music volume (%)',default=18,min=0,max=100,step=1,page='finishing',group='Custom BGM'),
         dict(key='custom_bgm_ducking',label='Lower music under foreground audio',default=True,page='finishing',group='Custom BGM'),
@@ -121,7 +123,7 @@ def selected_transitions(cfg):
     return any(cfg.get('camera_effect_'+effect) for effect,_ in CAPCUT_TRANSITIONS)
 
 def enabled(cfg):
-    return bool(cfg.get('custom_bgm_file')) or selected_transitions(cfg) or cfg.get('voiceover_mode','native')!='native' or any(cfg.get(k) for k in ('silence_removal_enabled','editing_transitions_enabled','editing_camera_enabled','clipper_captions_enabled')) or abs(float(cfg.get('editing_speed',1))-1)>1e-8
+    return selected_transitions(cfg) or cfg.get('voiceover_mode','native')!='native' or any(cfg.get(k) for k in ('silence_removal_enabled','editing_transitions_enabled','editing_camera_enabled','clipper_captions_enabled')) or abs(float(cfg.get('editing_speed',1))-1)>1e-8
 
 
 def run(command, cwd=None, timeout=3600):
@@ -751,6 +753,33 @@ def mix_custom_bgm(source, target, music, cfg, duration, story_end, has_audio):
     return target
 
 
+def resolve_custom_bgm(cfg, preset, root):
+    if not cfg['custom_bgm_enabled']:
+        return None
+    if cfg['custom_bgm_source'] == 'manual':
+        value = cfg['custom_bgm_file']
+        if not value:
+            return None
+        file = Path(value).expanduser().resolve()
+        if not file.is_file() or file.suffix.lower() not in ('.wav', '.mp3'):
+            raise ValueError('Choose an existing WAV or MP3 for Custom BGM.')
+        return file
+
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', preset or ''):
+        return None
+    library = (Path(root) / 'Preset References').resolve()
+    folder = (library / preset).resolve()
+    if not folder.is_relative_to(library):
+        raise ValueError('Preset BGM folder is outside the reference library.')
+    for extension in ('.wav', '.mp3'):
+        file = (folder / (preset + 'BGM' + extension)).resolve()
+        if not file.is_relative_to(folder):
+            raise ValueError('Preset BGM file is outside its preset folder.')
+        if file.is_file():
+            return file
+    return None
+
+
 def edit(source,values=None,report=None,output=None,story_file=None):
     source=media_path(source);cfg=settings(values);info=probe(source)
     package={}
@@ -771,7 +800,12 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     import preset_cta
     cta=preset_cta.find(source,ROOT) if cfg['preset_cta_enabled'] else None
     map_camera = package.get('preset_id') == 'map-animation-new'
-    if not map_camera and not enabled(cfg) and not cta:log('All editing features are disabled; original video retained.');return source
+    music = resolve_custom_bgm(cfg, package.get('preset_id') or package.get('preset'), ROOT)
+    if music:
+        log(f'Custom BGM selected: {music.name}')
+    elif cfg['custom_bgm_enabled'] and cfg['custom_bgm_source'] == 'preset':
+        log('No matching preset BGM found; continuing without added music.')
+    if not map_camera and not enabled(cfg) and not cta and not music:log('All editing features are disabled; original video retained.');return source
     if cfg['clipper_captions_enabled'] and not info['audio'] and cfg['voiceover_mode']=='native':raise ValueError('Captions require an audio stream; disable captions for this silent video.')
     if output:
         final=Path(output).resolve()
@@ -785,9 +819,6 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     if final==source:raise ValueError('Edited output must be a different file from the original.')
     folder=source.parent/'video_editing';folder.mkdir(exist_ok=True)
     import voiceover
-    music = Path(cfg['custom_bgm_file']).expanduser().resolve() if cfg['custom_bgm_file'] else None
-    if music and (not music.is_file() or music.suffix.lower() not in ('.wav','.mp3')):
-        raise ValueError('Choose an existing WAV or MP3 for Custom BGM.')
     music_stamp = (str(music),music.stat().st_size,music.stat().st_mtime_ns) if music else None
     signature=hashlib.sha256(('preset_cta_finishing_v1'+('map_camera_v1' if map_camera else '')+('arabic_shaping_v1' if cfg.get('clipper_captions_enabled') else '')+str(source)+str(source.stat().st_size)+str(source.stat().st_mtime_ns)+json.dumps(cfg,sort_keys=True)+json.dumps(voiceover.signature(cfg,source,report))+json.dumps(preset_cta.signature(cta))+json.dumps(music_stamp)+('custom_bgm_floor_v1' if music else '')).encode()).hexdigest()
     receipt=folder/'last_edit.json'
