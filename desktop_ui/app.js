@@ -303,7 +303,7 @@ function updateStoryQueueCount(){
  const hidden=picked.filter(input=>input.closest('[data-queue-row]').classList.contains('hidden')).length;
  count.textContent=`${picked.length} stories selected${hidden?` · ${hidden} hidden by search`:''}`;
 }
-function filterStoryQueue(value){
+function filterStoryQueue(value,{clearExcluded=false}={}){
  const filter=['available','done','all','generation_only','incomplete','manual_job'].includes(value)?value:'available';
  const matches=(row,mode)=>{
   if(mode==='all')return true;
@@ -331,7 +331,7 @@ function filterStoryQueue(value){
  const visible=new Set(matching.filter(row=>matches(row,filter)));
  for(const row of rows){
   row.classList.toggle('hidden',!visible.has(row));
-  if(!presetMatches(row)||!matches(row,filter))row.querySelector('[data-queue-story]').checked=false;
+  if(clearExcluded&&(!presetMatches(row)||!matches(row,filter)))row.querySelector('[data-queue-story]').checked=false;
  }
  document.querySelectorAll('[data-queue-filter]').forEach(button=>{
   const mode=button.dataset.queueFilter;
@@ -448,7 +448,7 @@ function bindView(){
  }
 
  if($('queueFilter'))filterStoryQueue($('queueFilter').value);
- if($('queuePreset'))$('queuePreset').onchange=()=>{filterStoryQueue($('queueFilter').value);remember();};
+ if($('queuePreset'))$('queuePreset').onchange=()=>{filterStoryQueue($('queueFilter').value,{clearExcluded:true});remember();};
  if($('queueSearch'))$('queueSearch').oninput=()=>filterStoryQueue($('queueFilter').value);
  document.querySelectorAll('[data-queue-story]').forEach(el=>el.onchange=()=>{updateStoryQueueCount();remember();});updateStoryQueueCount();
  $('view-form')?.addEventListener('submit',e=>e.preventDefault());
@@ -546,7 +546,7 @@ document.addEventListener('click',async e=>{
    remember();forms[current].queue=(forms[current].queue||[]).filter(path=>path!==b.dataset.storyDone);
    await refreshData();render();toast(b.dataset.doneValue==='true'?'Moved to Already done.':'Manual done status removed.');return;
   }
-  if(b.dataset.queueFilter){filterStoryQueue(b.dataset.queueFilter);remember();}
+  if(b.dataset.queueFilter){filterStoryQueue(b.dataset.queueFilter,{clearExcluded:true});remember();}
   if(b.dataset.action)await runAction(b.dataset.action);
   if(b.dataset.stopLane){const job=knownJobs.find(j=>j.lane===b.dataset.stopLane&&j.status==='running');if(job){await api(`jobs/${job.id}/stop`,{});await pollJobs();}else toast('No job is running in this queue.');}
   if(b.dataset.browse){const file=await nativeBridge('choose_file',b.dataset.kind);if(file){$(b.dataset.browse).value=file;if(b.dataset.browse==='story')updateStoryInfo(file);remember();}}
@@ -579,10 +579,22 @@ $('resume-incomplete').onclick=async()=>{
  search.value='';preset.innerHTML='<option value="">All presets</option>'+[...new Set(projects.map(p=>String(p.preset||'Other')))].sort().map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
  const draw=()=>{
  const filtered=projects.filter(p=>(!preset.value||String(p.preset||'Other')===preset.value)&&`${p.title} ${p.gmail}`.toLowerCase().includes(search.value.toLowerCase()));
- $('incomplete-list').innerHTML=filtered.map(p=>`<div class="panel"><b>${esc(p.title)}</b><p>${esc(p.gmail||'No saved Gmail')} · ${esc(new Date(p.markedAt*1000).toLocaleString())}</p><small>${esc(p.preset)} · ${esc(p.phase)}</small><p>${esc(p.project)}</p><button class="button primary" data-incomplete-index="${projects.indexOf(p)}" ${!p.resumable||!p.gmail?'disabled':''}>Resume this project</button></div>`).join('')||'<p>No matching incomplete projects.</p>';
+ $('incomplete-list').innerHTML=filtered.map(p=>`<div class="panel"><b>${esc(p.title)}</b><p>${esc(p.gmail||'No saved Gmail')} · ${esc(new Date(p.markedAt*1000).toLocaleString())}</p><small>${esc(p.preset)} · ${esc(p.phase)}</small><p>${esc(p.project)}</p><button class="button primary" data-incomplete-index="${projects.indexOf(p)}" ${!p.resumable||!p.gmail?'disabled':''}>Resume this project</button> <button class="button" data-incomplete-complete="${projects.indexOf(p)}" ${!p.story?'disabled':''}>Completed</button></div>`).join('')||'<p>No matching incomplete projects.</p>';
  $('incomplete-list').querySelectorAll('[data-incomplete-index]').forEach(button=>button.onclick=async()=>{
  button.disabled=true;
  try{const p=projects[Number(button.dataset.incompleteIndex)];const job=await api('incomplete-projects/resume',{story:p.story,project:p.project,view:'agent'});selectedJob=job.id;cursor=0;logLines=[];logView.reset('Restoring saved account and resuming incomplete project…');dialog.close();$('activity').classList.add('expanded');document.body.classList.add('log-open');await pollJobs();}catch(e){toast(e.message,true);button.disabled=false;}
+ });
+ $('incomplete-list').querySelectorAll('[data-incomplete-complete]').forEach(button=>button.onclick=async()=>{
+  const project=projects[Number(button.dataset.incompleteComplete)];
+  const buttons=[...button.closest('.panel').querySelectorAll('button:not(:disabled)')];
+  buttons.forEach(control=>control.disabled=true);
+  try{
+   await api('incomplete-projects/complete',{story:project.story,project:project.project});
+   const index=projects.indexOf(project);
+   if(index!==-1)projects.splice(index,1);
+   draw();
+   toast('Project marked completed.');
+  }catch(e){buttons.forEach(control=>control.disabled=false);toast(e.message,true);}
  });
  };
  search.oninput=draw;preset.onchange=draw;$('close-incomplete').onclick=()=>dialog.close();draw();dialog.showModal();
@@ -609,7 +621,7 @@ async function pollJobs(){
 async function init(){try{bootstrap=await api('bootstrap');preferences=bootstrap.preferences;applyTheme(preferences.theme);Object.assign(forms,preferences.forms||{});
 const legacyLocalMap=forms.agent?.audioFirstLocalMap;
 if(legacyLocalMap&&forms.audio?.audioFirstLocalMap===undefined)forms.audio={...forms.editing,...forms.settings,...forms.audio,audioFirstLocalMap:legacyLocalMap};
-for(const mode of ['agent','ingredients','omni']){if(!forms[mode])forms[mode]={...bootstrap.workflowDefaults[mode]};}current=dubbingOnly?'audio':writerOnly?(['writer','prompts'].includes(preferences.current)?preferences.current:'writer'):preferences.current in names?preferences.current:'home';if(studioSurface!=='studio')$('open-dubbing-window').classList.add('hidden');if(dubbingOnly){document.title='VEO3 Dubbing';for(const id of ['legacy','open-writer-window','mark-incomplete','resume-incomplete'])$(id).classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>DUBBING</b><small>LOCAL VIDEO DUBBING</small>';$('log').textContent='Your dubbing logs will appear here.';}if(writerOnly){document.title='VEO3 Story Writer';$('legacy').classList.add('hidden');$('open-writer-window').classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>STORY WRITER</b><small>WRITE WHILE FLOW RUNS</small>';}render();refreshData().then(()=>{remember();render();}).catch(e=>toast(e.message,true));pollJobs();setInterval(pollJobs,1200);}catch(e){$('main').innerHTML=`<div class="panel"><h2>Could not load the studio</h2><p>${esc(e.message)}</p></div>`;}}
+for(const mode of ['agent','ingredients','omni']){if(!forms[mode])forms[mode]={...bootstrap.workflowDefaults[mode]};}current=dubbingOnly?'audio':writerOnly?(['writer','prompts'].includes(preferences.current)?preferences.current:'writer'):preferences.current in names?preferences.current:'home';if(studioSurface!=='studio')$('open-dubbing-window').classList.add('hidden');if(dubbingOnly){document.title='VEO3 Dubbing';for(const id of ['legacy','open-writer-window','mark-incomplete','resume-incomplete'])$(id).classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>DUBBING</b><small>LOCAL VIDEO DUBBING</small>';$('log').textContent='Your dubbing logs will appear here.';}if(writerOnly){document.title='VEO3 Story Writer';$('legacy').classList.add('hidden');$('open-writer-window').classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>STORY WRITER</b><small>WRITE WHILE FLOW RUNS</small>';}render();refreshData().then(()=>{render();remember();}).catch(e=>toast(e.message,true));pollJobs();setInterval(pollJobs,1200);}catch(e){$('main').innerHTML=`<div class="panel"><h2>Could not load the studio</h2><p>${esc(e.message)}</p></div>`;}}
 let saveTimer;document.addEventListener('input',e=>{if(e.target.closest('#view-form')&&!['apiKeys','heygen-key'].includes(e.target.id)){clearTimeout(saveTimer);saveTimer=setTimeout(remember,600);}});
 init();
 

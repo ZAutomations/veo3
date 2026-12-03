@@ -736,8 +736,30 @@ async function doJoin(a) {
     if (a.reencode) args.push('--reencode');
     if (a.copy) args.push('--copy');
     if (a.dry_run) args.push('--dry-run');
-    const r = await runNode('join_clips.js', args, { timeoutMs: 30 * 60 * 1000 });
-    return { ok: r.code === 0, text: r.out + (r.err ? '\n[stderr]\n' + r.err : '') };
+    const join = () => runNode('join_clips.js', args, { timeoutMs: 30 * 60 * 1000 });
+    const describe = r => r.out + (r.err ? '\n[stderr]\n' + r.err : '');
+    const r = await join();
+    const initial = describe(r);
+    const recovery = require('./duplicate_clip_recovery');
+    if (r.code === 0 || !recovery.isDuplicateError(r.err) || a.dry_run || a.order)
+        return { ok: r.code === 0, text: initial };
+    const stop = message => ({ok:false,text:initial+'\nRECOVERY_REVIEW_REQUIRED: '+message});
+    if (!a.recover_downloads || !a.story || !a.project_url)
+        return stop('Run Download and Join with the original Flow project to recover duplicate files.');
+    try {
+        const affected = recovery.quarantine(abs, a.project_url, normalizeProjectUrl, resolveStoryJson(a.story));
+        const message = 'Archived duplicate downloads for fresh transfer: '+affected.join(', ')+'.';
+        (a.recovery_log || (()=>{}))(message);
+        const dl = await doDownloadClips({...a, out:abs});
+        if (!dl.ok) return stop(message+' Fresh download did not finish. '+dl.text);
+        // The new manifest supplies the verified story order.
+        const retried = await join();
+        if (retried.code !== 0 && recovery.isDuplicateError(retried.err))
+            return stop(message+' Fresh transfers still contain identical video. '+describe(retried));
+        return {ok:retried.code===0,text:message+'\n'+describe(retried)};
+    } catch (error) {
+        return stop(error.message);
+    }
 }
 
 // WHICH CLIP IS WHICH SCENE. Flow queues a whole Agent-Mode batch and renders it
@@ -1274,7 +1296,7 @@ const TOOLS = [
                     const ord = await doOrderClips({ story: storyArg });
                     parts.push('## order_clips\n' + ord.text);
                 }
-                const j = await doJoin({ story: storyArg });
+                const j = await doJoin({ ...a, story: storyArg, project_url: projectUrl, recover_downloads: true, recovery_log: log });
                 parts.push('## join_clips\n' + j.text);
                 if (!j.ok) return fail(parts.join('\n\n'));
             }
@@ -1610,7 +1632,7 @@ const TOOLS = [
                             // the LAST tile on screen. With the dialogue order
                             // written into manifest.json, join_clips.js already
                             // reads the right order and a reverse would undo it.
-                            const j = await doJoin({ story: storyArg, reverse: !orderResolved });
+                            const j = await doJoin({ ...a, story: storyArg, project_url: projectUrl, reverse: !orderResolved, recover_downloads: true, recovery_log: log });
                             if (j.ok) {
                                 out.push('  joined.');
                                 // And the order it was actually joined in, which is the

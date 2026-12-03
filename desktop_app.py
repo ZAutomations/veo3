@@ -706,6 +706,31 @@ def blocking_review_log(recent):
         and not (i<asset_inventory and partial_mapping.search(line)))
 
 
+def play_review_alarm(status):
+    """Alert once on a terminal failure, even when the Studio window is minimized."""
+    if status == 'failed':
+        play_studio_chime((740, 988, 740), 'MB_ICONEXCLAMATION')
+
+
+def play_studio_chime(frequencies, fallback):
+    if os.name != 'nt':
+        return
+
+    def chime():
+        import winsound
+        try:
+            for frequency in frequencies:
+                winsound.Beep(frequency, 220)
+                time.sleep(0.09)
+        except (RuntimeError, OSError):
+            try:
+                winsound.MessageBeep(getattr(winsound, fallback))
+            except (RuntimeError, OSError):
+                pass
+
+    threading.Thread(target=chime, daemon=True).start()
+
+
 def automatic_retry_allowed(action, lane):
     # Use the same action allowlist as manual Retry / Continue. Any error in
     # these workflows is eligible; checkpoint planning still prevents replay
@@ -1064,6 +1089,7 @@ class Job:
                     self.operation_projects.get(str(index)) or self.operation_phases.get(str(index)))
             kind, spec = self.operations[index]
             check_credits_after_merge = operation_finishes_video(kind, spec)
+            finishes_video = check_credits_after_merge or (kind == 'request' and spec[0] == 'video_editing.py')
             generation_handoff = self.payload.get('generationOnly') and self.action in ('generate','generate_queue') and operation_finishes_generation(kind,spec)
             self.operation_index = index
             self.phase = 'running operation ' + str(index + 1)
@@ -1146,6 +1172,8 @@ class Job:
             if not self.stopped and self.action=='resume_generations' and self.current_story:
                 import generation_only
                 generation_only.progress(self.current_story,self.phase,complete=check_credits_after_merge)
+            if not self.stopped and finishes_video:
+                play_studio_chime((660, 880, 1100), 'MB_OK')
             if not self.stopped and check_credits_after_merge:
                 from incomplete_resume import complete_incomplete
                 source = self._story_for_operation(index) or self.current_story or self.payload.get('story')
@@ -1248,6 +1276,7 @@ class Job:
             self.log({'completed': 'Workflow completed successfully.', 'failed': 'Workflow stopped with an error.', 'stopped': 'Workflow stopped by user.'}.get(self.status, self.status))
             save_json(ROOT / 'logs' / 'desktop' / (self.id + '.result.json'), self.summary())
             self.save_progress()
+            play_review_alarm(self.status)
             if self.status == 'failed' and repair_settings()['enabled']:
                 threading.Thread(target=run_workspace_repair, args=(self,), daemon=True).start()
 
@@ -2322,6 +2351,24 @@ def mark_job_incomplete(job_id: str):
 def incomplete_projects():
     from incomplete_resume import list_incomplete
     return {'projects': list_incomplete(ROOT / 'stories')}
+
+
+@app.post('/api/incomplete-projects/complete')
+def manually_complete_incomplete_project(body: dict):
+    from incomplete_resume import complete_incomplete, list_incomplete
+    try:
+        story_file, _ = story_path(body.get('story', ''))
+        project = str(body.get('project') or '').rstrip('/')
+        with lock:
+            rows = list_incomplete(ROOT / 'stories', folders=[story_file.parent])
+            if not any(row['story'] and Path(row['story']).resolve() == story_file
+                       and str(row['project'] or '').rstrip('/') == project for row in rows):
+                raise HTTPException(409, 'This incomplete entry has changed or was already completed. Reopen the list.')
+            if not complete_incomplete(story_file, project):
+                raise HTTPException(409, 'The saved incomplete entry could not be updated.')
+        return {'ok': True}
+    except (ValueError, TypeError, OSError) as exc:
+        raise HTTPException(400, str(exc))
 
 
 @app.post('/api/incomplete-projects/resume')
