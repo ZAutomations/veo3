@@ -37,6 +37,7 @@ async function inspectProjectOnce(engine,jobs,receipts={},options={}){
   const start=await page.evaluate(bg.metrics);if(start.top>10)await page.evaluate(bg.scrollToPosition,0);
   const records=new Map(), unreadableSources=new Set();let exhaustive=false,quiet=0,targetsVerified=false;
   const findSources=()=>{
+   if(options.inventoryOnly)return {};
    const tiles=[...records.values()];
    // Failed attempts remain in the inventory for the Agent audit. Only
    // completed clips are candidates when verifying a ready source.
@@ -77,7 +78,7 @@ async function inspectProjectOnce(engine,jobs,receipts={},options={}){
    // Finding every requested source proves its existence without requiring a
    // full-project scan. This never authorizes clearing a missing checkpoint.
    // Agent recovery needs the full inventory if any target may require a retry.
-   if(jobs.length&&Object.values(findSources()).every(Boolean)){targetsVerified=true;break;}
+   if(!options.inventoryOnly&&jobs.length&&Object.values(findSources()).every(Boolean)){targetsVerified=true;break;}
    const frame=await page.evaluate(bg.metrics);
    if(round%5===0)log(`Resume inspection: ${records.size} rows, position ${Math.round(frame.top)}/${Math.max(0,frame.scroll-frame.client)}.`);
    if(atMediaEnd(frame)){

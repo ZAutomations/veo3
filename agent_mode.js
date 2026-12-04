@@ -595,9 +595,16 @@ async function inspectAgentRecoverySources(engine, jobs, sourceCache) {
     if (mt.agent_busy || mt.generating_video_tile > 0) return {generatingSeen: true};
     // An exhaustive idle inventory can contain references and no videos yet.
     const allowImageOnlyGrid = mt.project_scan_complete === true && mt.flow_video_tile === 0;
-    return require('./single_clip_omni_recovery').inspectProject(engine, jobs, {}, {
-        log, page: engine.page, sourceCache, allowImageOnlyGrid, requireReadyTargets: true,
-    });
+    const {inspectProject} = require('./single_clip_omni_recovery');
+    const options = {log, page: engine.page, sourceCache, allowImageOnlyGrid, requireReadyTargets: true};
+    try {
+        return await inspectProject(engine, jobs, {}, options);
+    } catch (error) {
+        if (!/SCENE_ASSET_AMBIGUITY/.test(error.message)) throw error;
+        const scan = () => inspectProject(engine, jobs, {}, {...options, inventoryOnly: true, wheelAtMediaEnd: true});
+        await require('./agent_duplicate_tiles').recover(engine.page, jobs, scan, log);
+        return inspectProject(engine, jobs, {}, options);
+    }
 }
 
 async function reviewFailedBatch(page, snapshot) {
@@ -1062,8 +1069,13 @@ async function uploadRefThroughPicker(page, box, file) {
                     const storyFile = flag('--refs');
                     if (typeof storyFile === 'string' && fs.existsSync(storyFile) && /\.json$/i.test(storyFile)) {
                         log('Flow is ahead of the saved checkpoint; verifying existing clip source prompts without resubmitting.');
-                        verified = await reconcile.reconcileSources({browser, page, projectUrl:page.url()},
-                            s, plan, Number(requiredCheckpoint), storyFile, {log});
+                        try {
+                            verified = await reconcile.reconcileSources({browser, page, projectUrl:page.url()},
+                                s, plan, Number(requiredCheckpoint), storyFile, {log});
+                        } catch (error) {
+                            if (!RETRY_FAILED_ONLY || !/SCENE_ASSET_AMBIGUITY/.test(error.message)) throw error;
+                            log('Resume inventory found multiple versions of a scene; checking exact sources before duplicate cleanup.');
+                        }
                     }
                 }
                 if (verified) {
@@ -1113,7 +1125,7 @@ async function uploadRefThroughPicker(page, box, file) {
         // Require the existing scene-source verification before counting it complete.
         const auditOwnedReview = ownedReview?.status === 'confirmed' && mt.project_scan_complete === true
             && EXPECTED_CLIPS > 0 && mt.ready_video_tile === EXPECTED_CLIPS;
-        if (incomplete && (ownedReview ? auditOwnedReview : mt.failed_video_tile === 0) && mt.generating_video_tile === 0
+        if ((ownedReview ? auditOwnedReview : mt.failed_video_tile === 0) && mt.generating_video_tile === 0
                 && !mt.agent_busy && submissionCheckpoint && flag('--refs')) {
             log('Checking exact source prompts twice to recover only missing scenes, including when retry copies make the raw tile count exceed the story count.');
             const inspectionSources=new Map();
@@ -1675,8 +1687,8 @@ async function uploadRefThroughPicker(page, box, file) {
             const intent=JSON.parse(fs.readFileSync(submissionFile,'utf8'));
             const recovery=require('./agent_missing_scenes');
             const jobs=recovery.sourceJobs(story,story.scenes.length);
-            const inspected=await require('./single_clip_omni_recovery').inspectProject(
-                {browser,page,projectUrl:page.url()},jobs,{}, {log,page,sourceCache:new Map()});
+            const inspected=await inspectAgentRecoverySources(
+                {browser,page,projectUrl:page.url()},jobs,new Map());
             const mapped=recovery.planMissing(story,intent,inspected);
             if(!mapped.missing.length&&!inspected.generatingSeen){
                 incomplete=false;

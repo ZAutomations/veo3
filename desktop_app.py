@@ -731,6 +731,47 @@ def play_studio_chime(frequencies, fallback):
     threading.Thread(target=chime, daemon=True).start()
 
 
+def success_chime_wav():
+    """Render a soft C–E–G chime with overlapping note tails."""
+    import io
+    import math
+    import struct
+    import wave
+
+    rate = 22050
+    notes = (523.25, 659.25, 783.99)
+    samples = bytearray()
+    for index in range(round(rate * 1.0)):
+        t = index / rate
+        value = 0.0
+        for note, frequency in enumerate(notes):
+            age = t - note * 0.15
+            if 0 <= age < 0.65:
+                envelope = min(1.0, age / 0.025, (0.65 - age) / 0.12) * math.exp(-4.5 * age)
+                phase = math.tau * frequency * age
+                value += envelope * (math.sin(phase) + 0.18 * math.sin(2 * phase))
+        samples.extend(struct.pack('<h', round(6000 * value)))
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as track:
+        track.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+        track.writeframes(samples)
+    return buffer.getvalue()
+
+
+def play_success_chime():
+    if os.name != 'nt':
+        return
+
+    def chime():
+        import winsound
+        try:
+            winsound.PlaySound(success_chime_wav(), winsound.SND_MEMORY | winsound.SND_NODEFAULT)
+        except (RuntimeError, OSError):
+            pass
+
+    threading.Thread(target=chime, daemon=True).start()
+
+
 def automatic_retry_allowed(action, lane):
     # Use the same action allowlist as manual Retry / Continue. Any error in
     # these workflows is eligible; checkpoint planning still prevents replay
@@ -1173,7 +1214,7 @@ class Job:
                 import generation_only
                 generation_only.progress(self.current_story,self.phase,complete=check_credits_after_merge)
             if not self.stopped and finishes_video:
-                play_studio_chime((660, 880, 1100), 'MB_OK')
+                play_success_chime()
             if not self.stopped and check_credits_after_merge:
                 from incomplete_resume import complete_incomplete
                 source = self._story_for_operation(index) or self.current_story or self.payload.get('story')

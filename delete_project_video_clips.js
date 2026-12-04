@@ -4,16 +4,20 @@ const media=require('./single_clip_omni_media');
 const bg=require('./single_clip_omni_background');
 const {normalizeProjectUrl}=require('./flow_project');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function clickVideoTrash({key,assetId}){
+function clickVideoTrash({key,assetId,strict=false}){
  const store=window.__singleOmniTileKeys;
- const tile=[...document.querySelectorAll('flow-video-tile')].find(t=>store?.keys.get(t)===key||assetId&&[...t.querySelectorAll('video,source,img')].some(e=>(e.currentSrc||e.getAttribute('src')||'').includes('/'+assetId)));
+ const tiles=[...document.querySelectorAll('flow-video-tile')];
+ const exact=tiles.filter(t=>assetId&&[...t.querySelectorAll('video,source,img')].some(e=>
+  [e.currentSrc,e.getAttribute('src'),e.getAttribute('poster')].some(src=>src?.match(/\/(?:video|image|asb)\/([^=?/#\s]+)/)?.[1]===assetId)));
+ const tile=strict?(exact.length===1?exact[0]:null):tiles.find(t=>store?.keys.get(t)===key||assetId&&[...t.querySelectorAll('video,source,img')].some(e=>(e.currentSrc||e.getAttribute('src')||'').includes('/'+assetId)));
  if(!tile||tile.closest('flow-character-tile,flow-image-tile,flow-scene-tile'))return false;
  let owner=tile;
  for(let depth=0;owner&&depth<10;depth++,owner=owner.parentElement){
   if(owner.matches?.('main,body,[role="main"]'))break;
+  if(strict&&owner.querySelectorAll('flow-video-tile').length>1)break;
   if(owner.querySelectorAll('flow-image-tile,flow-character-tile,flow-scene-tile').length)break;
   const buttons=[...owner.querySelectorAll('button')].filter(b=>!b.disabled);
-  const button=buttons.find(b=>/^(?:Trash batch|Move to trash|Delete video)$/i.test(b.getAttribute('aria-label')||''));
+  const button=buttons.find(b=>(strict?/^Move to trash$/i:/^(?:Trash batch|Move to trash|Delete video)$/i).test(b.getAttribute('aria-label')||''));
   if(button){button.click();return 'trashed';}
   const menu=buttons.find(b=>/^More options$/i.test(b.getAttribute('aria-label')||'')||b.querySelector?.('mat-icon')?.textContent?.trim()==='more_vert');
   if(menu){menu.click();return 'menu';}
