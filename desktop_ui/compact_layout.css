@@ -172,6 +172,19 @@ button.button.primary:hover:not(:disabled){
  filter:brightness(1.1);
 }
 
+.master-preset-fields {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(120px, auto) minmax(166px, auto) max-content minmax(240px, 1fr);
+  align-items: end;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+}
+.master-preset-fields > .field { min-width: 0; }
+.master-preset-fields select { width: 100%; }
+.master-preset-fields button { white-space: nowrap; }
+
 .saved-story-filters {
   display: flex;
   align-items: flex-end;

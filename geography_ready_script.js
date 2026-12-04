@@ -55,8 +55,10 @@ function calloutSound(story,s){
   if(shot)cues.push(`${item.time.toFixed(1)}s: one distinct, audible but restrained map-label pop/click as “${item.label}” appears`);
  }
  for(const shot of s.shots){
-  const numeric=String(shot.visual).match(/\b\d[\d,]*(?:\s?(?:KM|MILES|M|KM\b|%))?/i);
-  if(numeric)cues.push(`${Math.max(0,Number(shot.start_seconds)+0.2).toFixed(1)}s: short soft typewriter ticks only while “${numeric[0].trim().toUpperCase()}” types on`);
+  const typedLabels=String(shot.visual).matchAll(/\b(?:type on|type-on|type|types)\s+[“"]([^”"]+)[”"]/gi);
+  for(const [,label] of typedLabels){
+   if(/\d/.test(label))cues.push(`Short soft typewriter ticks only while “${label}” types on at its authored cue`);
+  }
   if(/\b(?:animal|sheep|cattle|horse|elephant|whale|bird|wolf|dog|cat|ship|tanker|missile|tank|aircraft|jet|train|car|object)\b/i.test(shot.visual))
    cues.push(`${Math.max(0,Number(shot.start_seconds)+0.2).toFixed(1)}s: a restrained pop/click when the named icon/model appears`);
  }

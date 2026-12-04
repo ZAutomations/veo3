@@ -39,5 +39,22 @@ const page={evaluate:async(fn,arg)=>fn(arg),keyboard:{press:async()=>opened=fals
   assert(image&&ratio&&model==='Nano Banana Pro'&&!opened);
  }
  assert.equal(clicks,4,'each discarded first click is retried once; an open panel is never toggled');
+ let menuOpen=false,currentAspect='9:16',ratioClicks=0;
+ const ratioPicker=node(()=>currentAspect,()=>{menuOpen=true;ratioClicks++;});
+ ratioPicker.getAttribute=key=>key==='aria-label'?'Aspect ratio: '+currentAspect:null;
+ const option=node('16:9 Widescreen',()=>{currentAspect='16:9';menuOpen=false;ratioClicks++;});
+ const previousPanelQuery=panel.querySelectorAll;
+ panel.querySelectorAll=selector=>selector==='button[aria-label^="Aspect ratio:"]'?[ratioPicker]
+  :selector==='button[role="radio"]'?[imageButton]:previousPanelQuery(selector);
+ const previousDocumentQuery=document.querySelectorAll;
+ document.querySelectorAll=selector=>selector==='[role="menuitemradio"]'?(menuOpen?[option]:[]):previousDocumentQuery(selector);
+ opened=true;image=true;ratio=false;model='Nano Banana Pro';
+ await configureReferenceImages(page);
+ assert.equal(currentAspect,'16:9');
+ assert.equal(ratioClicks,2);
+ assert(!opened&&!menuOpen);
+ opened=true;
+ await configureReferenceImages(page);
+ assert.equal(ratioClicks,2,'already verified ratio must not reopen its submenu');
  console.log('PASS: compact settings are verified with a standalone trigger and with a full drawer button and covered trigger present.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{delete global.document;delete global.getComputedStyle;});

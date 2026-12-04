@@ -40,7 +40,7 @@ function sourceEvents(story,scene){
 function forScene(story,scene,seconds){
  const p=preset(story),id=story.preset_id||p.id,events=sourceEvents(story,scene);
  const locations=story.imported_locations?.length?story.imported_locations:story.reference_locations?.length?story.reference_locations:story.place?[{name:story.place.name,description:story.place.description||''}]:[];
- const family=['geography-map','map-animation-new','3d-zack-style','intimacy-health-3d','cats-behavior-3d','fern-documentary','world-politics-map-explain'].includes(id);
+ const family=['geography-map','map-animation-new','3d-zack-style','intimacy-health-3d','cats-behavior-3d','dogs-behavior-3d','fern-documentary','world-politics-map-explain'].includes(id);
  const camera=family?'Follow the supplied targets and timing; preserve explicit locked/static framing, otherwise use the family camera contract below.':visualNotes(p.camera||story.camera||'Follow the supplied framing and motivated movement.');
  const rules=p.analysis_dna?.delivery_rules;
  const referenceRules=Array.isArray(rules)&&rules.length>0;
@@ -55,7 +55,7 @@ function forScene(story,scene,seconds){
   scene.start_state?'START STATE: '+visualNotes(scene.start_state):'',scene.end_state?'END STATE: '+visualNotes(scene.end_state):'',
   referenceRules?'Follow only source-supported and explicitly authored graphics; preserve deliberate stillness and empty frames.':'SOURCE-ALIGNED CALLOUTS: Show only the supplied important names, places, objects and numeric facts as exact short readable labels or recognizable icons beside their actual visible targets. Sequence at most two overlays in source order. Popup/click on label/icon entry, typewriter ticks during exact numeric/date type-on, then readable hold and clear exit. No whole-speech subtitles, invented values, thoughts, evidence or real-person likenesses. For silent visuals use the explicit shot facts only.',
   require('./current_events_policy').split('\n').slice(0,2).join(' '),require('./prominent_people_policy').split('\n').slice(0,2).join(' ')];
- if(['3d-zack-style','intimacy-health-3d','cats-behavior-3d'].includes(id))lines.push(require('./zack_topic_visuals').CONTRACT,require('./zack_camera_transitions').DIRECTION,
+ if(['3d-zack-style','intimacy-health-3d','cats-behavior-3d','dogs-behavior-3d'].includes(id))lines.push(require('./zack_topic_visuals').CONTRACT,require('./zack_camera_transitions').DIRECTION,
   'ZACK FAMILY RENDERING: Preserve the selected preset/reference multicolour materials, dimensional lighting and topic-accurate physical/anatomical rendering. Use cutaways only for the supplied mechanism; no generic laboratory or cyan-only substitution. Characters retain their approved anatomy and proportions.');
  if(id==='fern-documentary')lines.push(require('./fern_topic_visuals').CONTRACT,require('./fern_topic_visuals').GRAPHICS,require('./fern_topic_visuals').ROUND_BADGES,require('./fern_feature_timeline').forScene(scene,seconds));
  if(id==='world-politics-map-explain'){
@@ -74,7 +74,7 @@ function forScene(story,scene,seconds){
   }
   lines.push('REFERENCE-DERIVED VISUAL DNA: '+JSON.stringify(visualDNA(Object.fromEntries(Object.entries(dna).filter(([k])=>/visual|camera|lighting|palette|composition|motion|material|render|graphic|typograph|environment/i.test(k)&&!/audio|music|voice|speech/i.test(k))))));
  }
- if(!referenceRules&&!['3d-zack-style','intimacy-health-3d','cats-behavior-3d'].includes(id)&&!/locked|static camera|fixed camera|peaceful framing|relaxed framing|no (?:further )?(?:zoom|pan)/i.test(p.camera||'')&&!/lofi|fall-asleep/.test(id||''))lines.push(require('./within_clip_camera_contract').DIRECTION);
+ if(!referenceRules&&!['3d-zack-style','intimacy-health-3d','cats-behavior-3d','dogs-behavior-3d'].includes(id)&&!/locked|static camera|fixed camera|peaceful framing|relaxed framing|no (?:further )?(?:zoom|pan)/i.test(p.camera||'')&&!/lofi|fall-asleep/.test(id||''))lines.push(require('./within_clip_camera_contract').DIRECTION);
  if(!events.length&&scene.effect&&scene.effect!=='None')lines.push('SUPPLIED VISUAL EFFECT: '+visualNotes(scene.effect));
  const sfx=sfxOnly(scene.sound||scene.sound_context);
  if(sfx)lines.push('SUPPLIED NON-VOCAL SFX: '+sfx);

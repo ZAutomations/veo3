@@ -5,7 +5,7 @@ function forPreset(p={}){
  if(p.single_speaker_advice||p.narration_scope==='dialogue'||/lofi|fall-asleep/.test(p.id||'')||/locked|static camera|fixed camera|peaceful framing|relaxed framing|no (?:further )?(?:zoom|pan)/i.test(camera))return '';
  return DIRECTION;
 }
-const DETAIL_PRESETS=new Set(['fern-documentary','3d-zack-style','intimacy-health-3d','cats-behavior-3d','geography-map','map-animation-new']);
+const DETAIL_PRESETS=new Set(['fern-documentary','3d-zack-style','intimacy-health-3d','cats-behavior-3d','dogs-behavior-3d','geography-map','map-animation-new']);
 function detailBeat(story){
  if(!DETAIL_PRESETS.has(story.preset_id))return '';
  const readableHold=['geography-map','fern-documentary'].includes(story.preset_id);

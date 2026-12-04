@@ -2,7 +2,7 @@ const assert=require('assert'),fs=require('fs');
 const I=require('../import_ready_script'),S=require('../single_scene_prompts'),A=require('../audio_first_prompt');
 const p=JSON.parse(fs.readFileSync('styles.json','utf8')).styles.find(p=>p.id==='cats-behavior-3d');
 const z=JSON.parse(fs.readFileSync('styles.json','utf8')).styles.find(p=>p.id==='3d-zack-style');
-assert(p&&p.content_pillars.length===10&&p.style===z.style&&p.palette===z.palette);
+assert(p&&p.content_pillars.length===11&&p.style===z.style&&p.palette===z.palette);
 const text=`Story 1
 Title: Why Does Your Cat Slow-Blink?
 Preset: cats-behavior-3d
@@ -40,7 +40,8 @@ assert.equal(W.normaliseCast(p,[])[0].name,'Milo');
 assert(W.normaliseCast(p,[])[0].description.includes('slightly fluffy'));
 assert(W.castPrompt(p,[]).includes('Milo'));
 assert(C.houseCast('pregnancy')[1].name==='Luna');
-assert.equal(p.content_pillars.reduce((n,x)=>n+x.titles.length,0),70);
+assert(p.content_pillars.some(x=>x.id==='cat-health-pregnancy-kitten-care-affiliate'&&x.titles.length===5));
+assert.equal(p.content_pillars.reduce((n,x)=>n+x.titles.length,0),75);
 for(const key of ['style','palette','camera','sound_style','narration_voice'])assert.equal(p[key],z[key],key);
 assert(p.direction.startsWith(z.direction),'Zack production rules remain inherited');
 const noCast=text.replace(/Miso: Adult orange tabby[^\n]+/,'None').replace(/Miso/g,'cat');
@@ -54,4 +55,4 @@ assert.equal(familyResult.cast.length,3,'cat-family imports must preserve every 
 assert.deepEqual(familyResult.cast.map(c=>c.name),['Miso','Luna','Kittens']);
 assert.equal(I.prepare({...family,preset:'3d-zack-style'},'9:16').cast.length,3,'shared Zack importer must allow topic-required cast');
 assert.equal(I.prepare({...family,preset:'intimacy-health-3d'},'9:16').cast.length,3,'health importer must preserve topic-required cast too');
-console.log('PASS: cats preset preserves Zack visual DNA, ten pillars, Milo identity and 70 title seeds, feline cast, strict importer pacing, native/audio-first badge prompts and master catalog. No live API calls.');
+console.log('PASS: cats preset preserves Zack visual DNA, eleven pillars, Milo identity and 75 title seeds, feline cast, strict importer pacing, native/audio-first badge prompts and master catalog. No live API calls.');

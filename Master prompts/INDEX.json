@@ -1,5 +1,11 @@
 [
   {
+    "id": "dogs-behavior-3d",
+    "label": "Dogs Behavior - Zack Animation",
+    "file": "dogs-behavior-3d.txt",
+    "route": "DIRECT IMPORT"
+  },
+  {
     "id": "cats-behavior-3d",
     "label": "Cats Behavior — Zack Animation",
     "file": "cats-behavior-3d.txt",

@@ -32,6 +32,11 @@ function compactControls(action) {
     const scope = panel || document;
     const ratio = [...scope.querySelectorAll('button[role="radio"]')]
         .find(el => visible(el) && label(el) === wantedRatio);
+    const ratioPicker = [...scope.querySelectorAll('button[aria-label^="Aspect ratio:"]')].find(visible);
+    const currentRatio = (ratioPicker?.getAttribute('aria-label') || '')
+        .match(/^Aspect ratio:\s*(\d+:\d+)(?=\s|$)/i)?.[1];
+    const ratioOption = [...document.querySelectorAll('[role="menuitemradio"]')]
+        .find(el => visible(el) && (label(el) === wantedRatio || label(el).startsWith(wantedRatio + ' ')));
     const outputCountRadios = [...scope.querySelectorAll('flow-toggles[aria-label="Output count"] button[role="radio"]')]
         .filter(visible);
     const outputCountOne = outputCountRadios.find(el => label(el).toLowerCase() === 'x1');
@@ -52,7 +57,8 @@ function compactControls(action) {
     const summary = trigger || candidates[0];
     if (action === 'state') return {
         image: !!image && image.getAttribute('aria-checked') === 'true',
-        ratio: !!ratio && ratio.getAttribute('aria-checked') === 'true',
+        ratio: ratioPicker ? currentRatio === wantedRatio : !!ratio && ratio.getAttribute('aria-checked') === 'true',
+        ratioDropdown: !!ratioPicker,
         model: text(picker),
         outputCount: selectedOutputCount ? label(selectedOutputCount).toLowerCase()
             : /(?:^|\s)x1(?:\s|$)/i.test(text(summary)) ? 'x1' : '',
@@ -65,7 +71,8 @@ function compactControls(action) {
     let target;
     if (action === 'open') target = trigger;
     if (action === 'image') target = image;
-    if (action === 'ratio') target = ratio;
+    if (action === 'ratio') target = ratioPicker ? ratioOption : ratio;
+    if (action === 'ratio-menu') target = ratioPicker;
     if (action === 'count') target = outputCountOne;
     if (action === 'model') target = picker;
     if (action === 'pro') {
@@ -104,16 +111,25 @@ async function configureReferenceImages(page, say = () => {}, aspect = IMAGE_RAT
         if (!(await state()).open) { say(`Reference settings: composer did not retain open state; reacquiring control (${attempt+1}/3). State: ${JSON.stringify(await state())}`); await page.keyboard.press('Escape'); await sleep(200); }
     }
     if (!(await state()).open) throw new Error('Reference image settings: compact settings did not open after three verified attempts. Nothing submitted.');
-    await click('image');
+    if (!(await state()).image) await click('image');
     await until(async () => (await state()).image, 'Image mode did not become selected');
-    await click('ratio');
-    await until(async () => (await state()).ratio, `${aspect} did not become selected`);
+    const ratioState = await state();
+    if (!ratioState.ratio) {
+        if (ratioState.ratioDropdown) {
+            const existingOption = await page.evaluate(compactControls, {action:'ratio',ratio:aspect});
+            if (!existingOption) await click('ratio-menu');
+        }
+        await click('ratio');
+        await until(async () => (await state()).ratio, `${aspect} did not become selected`);
+    }
     if ((await state()).outputCount !== 'x1') {
         await click('count');
         await until(async () => (await state()).outputCount === 'x1', 'Output count did not become x1');
     }
-    await click('model');
-    await click('pro');
+    if ((await state()).model.toLowerCase().replace(/[^a-z0-9]/g, '') !== 'nanobananapro') {
+        await click('model');
+        await click('pro');
+    }
     await until(async () => {
         const s = await state();
         return s.image && s.ratio && s.outputCount === 'x1'
@@ -145,7 +161,7 @@ async function configureReferenceImages(page, say = () => {}, aspect = IMAGE_RAT
     await until(async () => {
         const s = await state();
         return s.outputCount === 'x1' && /nano\s+banana\s+pro/i.test(s.summary)
-            && (aspect === '16:9' ? s.summaryLandscape : true);
+            && (aspect !== '16:9' || ratioState.ratioDropdown || s.summaryLandscape);
     }, `settings summary did not confirm Nano Banana Pro, ${aspect} and x1`);
     say(`Reference settings verified: Image / ${aspect} / Nano Banana Pro / x1.`);
 }

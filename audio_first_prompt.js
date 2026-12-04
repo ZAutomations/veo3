@@ -8,6 +8,7 @@ function scene(story,index,{seconds=story.scene_seconds,aspect=story.aspect_rati
  return [`AUDIO FIRST: Generate ONE ${seconds}-second background-only video for scene ${index+1}. Format ${aspect}.`,
  require('./cats_behavior_contract').forStory(story),
  require('./cats_behavior_contract').forScene(story,s),
+ require('./dogs_behavior_contract').forScene(story,s),
  geotok?require('./geotok_camera'):'',
  geotok&&index===0?"Start the opening zoom from much farther away and zoom in faster toward the featured area.":'',
  `STYLE: ${story.style||''}. PALETTE: ${story.palette||''}`,

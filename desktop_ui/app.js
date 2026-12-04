@@ -242,7 +242,7 @@ function bindManualJobs(){
 }
 function renderPrompts(){
  $('main').innerHTML=heading('Master prompts','Choose a preset and copy its saved master prompt into ChatGPT.','PROMPT LIBRARY')+
- `<form id="view-form">${panel('Select preset','Choose story writing or channel creation for this preset.','01',presetPicker('Preset','masterPreset')+field('Master prompt type','masterPurpose',forms.prompts?.masterPurpose||'story',{items:[{id:'story',name:'Story writing'},{id:'channel',name:'Channel creation — YouTube / TikTok / Facebook'}]}))}
+ `<form id="view-form">${panel('Select preset','Choose story writing or channel creation for this preset.','01',`<div class="master-preset-fields">${presetPicker('Preset','masterPreset')+field('Master prompt type','masterPurpose',forms.prompts?.masterPurpose||'story',{items:[{id:'story',name:'Story writing'},{id:'channel',name:'Channel creation — YouTube / TikTok / Facebook'}]})}</div>`)}
  ${panel('Master prompt','Copy the selected prompt into ChatGPT. Channel creation starts with name ideas.','02',`<div class="buttons"><button type="button" id="copy-master-prompt" class="button primary" disabled>Copy prompt</button><span id="master-prompt-status" role="status">Loading…</span></div><textarea id="master-prompt-text" readonly aria-label="Preset master prompt" spellcheck="false"></textarea>`)}</form>`;
 }
 async function loadMasterPrompt(){
