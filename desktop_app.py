@@ -1079,6 +1079,10 @@ class Job:
 
     def reference_environment(self):
         env = os.environ.copy()
+        if self.project_account_email:
+            env['VEO_RESUME_ACCOUNT_EMAIL'] = self.project_account_email
+        else:
+            env.pop('VEO_RESUME_ACCOUNT_EMAIL', None)
         if self.lane=='writer' and self.payload.get('manualResolution'):
             env['VEO_MANUAL_RESOLUTION']=manual_batch_resolution(self.payload)
         else:
@@ -1122,6 +1126,7 @@ class Job:
                     timeout=120,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 for line in (checked.stdout+checked.stderr).splitlines():self.log(line)
                 if checked.returncode:raise RuntimeError('FLOW_REVIEW_REQUIRED: Could not restore the assigned queue account. No alternate account selected.')
+        skipped_final_stories = set()
         for index in range(self.operation_index, len(self.operations)):
             import audio_first
             self.operations[index]=audio_first.rebind_package_paths(self.operations[index])
@@ -1143,6 +1148,13 @@ class Job:
                     self.current_story = story
                     self.current_project_url = ''
                     self.project_account_email = ''
+                if self.action == 'generate_queue' and self.payload.get('queueAudioMode', 'native') == 'native':
+                    final = native_queue_final(story)
+                    if final:
+                        if final not in skipped_final_stories:
+                            self.log('STORY QUEUE: final video already saved; skipping generation and finishing for ' + final.name)
+                            skipped_final_stories.add(final)
+                        continue
                 self.log('STORY QUEUE: starting ' + str(story))
                 if self.action=='manual_jobs':
                     row=next((r for r in self.payload.get('_manualEntries',[]) if r['story']==story),None)
@@ -1754,6 +1766,24 @@ def mcp_workflow_instruction(body: dict):
                    + json.dumps(args, indent=2, ensure_ascii=False)
                    + '\nUse the saved story text exactly as written. Do not rewrite or regenerate stories.')
     return {'arguments': args, 'instruction': instruction}
+
+
+def native_queue_final(story_file):
+    """Return the title-matched final export for a native queue item, if present."""
+    if not story_file:
+        return None
+    path = Path(story_file)
+    if not path.is_file():
+        return None
+    story = read_json(path)
+    if not isinstance(story, dict) or not story.get('title') or not story.get('scenes') or story.get('audio_first'):
+        return None
+    from story_output import story_video_path
+    final = story_video_path(path)
+    try:
+        return final if final.is_file() and final.stat().st_size > 0 else None
+    except OSError:
+        return None
 
 
 def story_completion(path, story, manifest):

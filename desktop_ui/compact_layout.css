@@ -173,15 +173,16 @@ button.button.primary:hover:not(:disabled){
 }
 
 .master-preset-fields {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(120px, auto) minmax(166px, auto) max-content minmax(240px, 1fr);
-  align-items: end;
-  gap: 8px;
-  max-width: 100%;
-  overflow-x: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
   padding: 2px 2px 8px;
 }
-.master-preset-fields > .field { min-width: 0; }
+.master-preset-fields > .field { flex: 0 1 150px; min-width: 0; }
+.master-preset-fields > .field:has(#masterPreset) { order: -2; flex: 1 1 220px; }
+.master-preset-fields > .field:has(#masterPurpose) { order: -1; flex: 0 1 165px; }
+.master-preset-fields > .field:has(button) { flex: 0 1 auto; }
 .master-preset-fields select { width: 100%; }
 .master-preset-fields button { white-space: nowrap; }
 

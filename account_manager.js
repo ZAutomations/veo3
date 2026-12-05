@@ -261,6 +261,19 @@ async function launchBrowser(acc, port, options = {}) {
     return false;
 }
 
+// Reopen only the last recorded automation profile, without closing Chrome
+// processes or changing the assigned account.
+async function reopenRecordedBrowser(port, expectedLabel, expectedEmail) {
+    if (await cdpAlive(port)) return true;
+    const store = load();
+    const acc = store.accounts[store.current];
+    if (!acc || !store.browser || store.browser !== acc.label || acc.restricted || acc.blocked
+        || (expectedLabel && expectedLabel !== acc.label)
+        || (expectedEmail && String(acc.email || '').trim().toLowerCase() !== expectedEmail.toLowerCase())
+        || !fs.existsSync(path.join(profileDir(acc), 'Default'))) return false;
+    return launchBrowser(acc, port, { waitMs: 35000 });
+}
+
 // The full switch: close whatever automation browser is running, start the
 // requested account's profile, wait for CDP. Returns true when the port is
 // live. When `force` is false and the port already answers, nothing is
@@ -351,6 +364,6 @@ module.exports = {
     ACCOUNTS_FILE, PROFILES_ROOT,
     load, save, add, remove, findAccount, currentAccount, setCurrent, reorderStore, moveAccount,
     nextAvailable, countClip, resetCounter, setPaused, setMaxClips,
-    profileDir, cdpAlive, switchBrowser, launchBrowser, killAutomationChromes, signInBrowser,
+    profileDir, cdpAlive, switchBrowser, launchBrowser, reopenRecordedBrowser, killAutomationChromes, signInBrowser,
     ensureMonthly, monthKey,
 };

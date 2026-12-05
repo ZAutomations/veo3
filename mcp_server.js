@@ -619,6 +619,14 @@ async function doRunAgent(a) {
             } finally { await browser.disconnect(); }
         }
         const { runAgentBatches } = require('./agent_batches');
+        const accounts = require('./account_manager');
+        const port = Number(a.cdp || 9222);
+        const label = accounts.load().browser;
+        const reopen = () => accounts.reopenRecordedBrowser(port, label, process.env.VEO_RESUME_ACCOUNT_EMAIL);
+        if (a.project_url && !await accounts.cdpAlive(port)) {
+            log('Flow automation browser is offline. Reopening its recorded profile for the saved project...');
+            if (!await reopen()) return {ok:false, text:'RECOVERY_REVIEW_REQUIRED: Flow automation browser could not reopen its recorded profile. Open the saved account browser, then use Retry / Continue.'};
+        }
         if (savedCouple && !a.no_upload_refs) {
             const refs = await doGenerateRefs({ ...a, story: storyJson });
             if (!refs.ok) return refs;
@@ -626,7 +634,7 @@ async function doRunAgent(a) {
         }
         return runAgentBatches(a, storyJson,
             (scriptOrArgs, args, opts) => typeof scriptOrArgs === 'string'
-                ? runNode(scriptOrArgs, args, opts) : doRunAgent(scriptOrArgs), log);
+                ? runNode(scriptOrArgs, args, opts) : doRunAgent(scriptOrArgs), log, reopen);
     }
     const promptFile = a._prompt_file || path.join(storyDirOf(storyJson), 'agent_prompt.txt');
     if (!fs.existsSync(promptFile)) {

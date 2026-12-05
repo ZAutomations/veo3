@@ -101,7 +101,7 @@ async function prepareAgentBatches(a, storyJson, state, run, log = () => {}) {
 
 // Persist intent BEFORE launching Flow. An interrupted/uncertain submission is
 // retried through failed-media controls only, never by replaying its prompt.
-async function runAgentBatches(a, storyJson, run, log) {
+async function runAgentBatches(a, storyJson, run, log, reopenBrowser) {
     const requestedSize = a.clip_batch_size === undefined ? 5 : Number(a.clip_batch_size);
     if (!Number.isSafeInteger(requestedSize) || requestedSize < 1) return {ok:false,text:'Prompts per batch must be a positive whole number.'};
     const source = fs.readFileSync(storyJson, 'utf8');
@@ -142,6 +142,17 @@ async function runAgentBatches(a, storyJson, run, log) {
             '--cdp',String(a.cdp||9222),'--out',stateFile+'.duration.json'];
         let audit=await run('agent_duration_check.js',auditArgs,{timeoutMs:240000});
         let detail=audit.err||audit.out||'No verified duration result.';
+        if (audit.code !== 0 && reopenBrowser && /Failed to fetch browser webSocket URL|ECONNREFUSED/i.test(detail)) {
+            log('Flow browser disconnected during duration verification. Reconnecting and retrying the audit only; no clip prompts are replayed.');
+            try {
+                if (await reopenBrowser()) {
+                    audit = await run('agent_duration_check.js', auditArgs, {timeoutMs:240000});
+                    detail = audit.err || audit.out || 'No verified duration result.';
+                }
+            } catch (error) {
+                detail = 'Could not reopen the assigned Flow browser: ' + error.message;
+            }
+        }
         // Missing preview metadata is transient, never proof of a short clip.
         // Reopen a fresh audit page once; do not replay generation or relax identity.
         if(audit.code!==0 && /CLIP_DURATION_UNVERIFIED:/.test(detail)
