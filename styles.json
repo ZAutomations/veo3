@@ -751,6 +751,47 @@
             "Why Choose a Washable Setup for a Mother Dog and Puppies?",
             "Why Might an Older Dog Prefer a Low-Entry Bed?"
           ]
+        },
+        {
+          "id": "recent-canine-science",
+          "label": "Recent Canine Science & Viral YouTube Searches",
+          "focus": "Use primary studies to distinguish observed behavior, proposed explanations, and established findings. Treat virality as an editorial angle unless supported by search data.",
+          "titles": [
+            "Inside the Awake Dog Brain: How Dogs Tell Fear From Anger",
+            "Are \"Talking\" Dogs Actually Speaking? Inside the 260,000-Button Study",
+            "Brainwave Sync: The Moment a Dog's Mind Locks Onto Yours",
+            "The Oxytocin Loop: Why Dogs Stare Into Your Eyes",
+            "Do Dogs Know When You're Trying to Help Them?",
+            "How Dogs Secretly Choose Their Favorite Person",
+            "Why Your Dog Follows You Everywhere (Even Into the Bathroom)",
+            "The Truth Behind \"Weird\" Dog Habits: Head Tilts, Sighs, and Zoomies",
+            "Do Dogs Actually Feel Guilt, or Are They Reading Your Face?",
+            "What Happens Inside a Dog's Mind When You Leave the House?"
+          ]
+        },
+        {
+          "id": "historical-dog-psychology",
+          "label": "Landmark Historical Dog Psychology Experiments",
+          "focus": "Show the historical setup, observation, and limits. Present the Siberian study as a fox selection experiment, with implications for domestication framed as hypotheses.",
+          "titles": [
+            "Pavlov's Accidental Discovery (St. Petersburg, 1890s)",
+            "The 1959 Siberian Fox Experiment: How Wolves Became Dogs",
+            "The Budapest Breakthrough: Inside the World's Largest Dog Mind Lab",
+            "The Dog Who Knew 1,022 Words: The Case of Chaser",
+            "Training Dogs for MRI Scanners: The Experiment That Opened the Canine Mind"
+          ]
+        },
+        {
+          "id": "mysterious-dog-behaviors",
+          "label": "Unexplained & Mysterious Dog Behaviors",
+          "focus": "Investigate the claim and show what the evidence supports. Distinguish owner reports from validated prediction and specific trained detection tasks from general canine ability.",
+          "titles": [
+            "Can Dogs Predict Earthquakes? Inside the 2011 Japan Evidence",
+            "The Hidden Compass: Do Dogs Sense Earth's Magnetic Field?",
+            "Smelling the Invisible: How Dogs Detect Cancer, Seizures, and Stress",
+            "Why Dogs Stare at Empty Walls and Bark at \"Nothing\"",
+            "Can Dogs Sense Grief and Death?"
+          ]
         }
       ]
     },
