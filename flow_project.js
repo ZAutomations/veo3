@@ -20,7 +20,23 @@ async function selectAgentPage(browser, projectUrl) {
     });
     // After a reboot there may be no Flow tab. A supplied project URL gives us
     // a destination, so create a tab for that URL instead of rejecting the run.
-    const page = (projectUrl && flowTabs.find(p => p.url() === projectUrl))
+    const matches = projectUrl ? flowTabs.filter(p => {
+        try { return normalizeProjectUrl(p.url()) === normalizeProjectUrl(projectUrl); }
+        catch (_) { return false; }
+    }) : [];
+    let selected = matches.find(p => p.url() === projectUrl) || matches[0];
+    if (matches.length > 1) {
+        for (const tab of matches) {
+            try {
+                if (await tab.evaluate(() => document.visibilityState === 'visible' &&
+                    !!document.querySelector('.agent-panel-prompt-box, flow-agent-panel .ProseMirror, button[aria-label="Flow Agent"][aria-pressed="true"]'))) {
+                    selected = tab;
+                    break;
+                }
+            } catch (_) { /* a tab may close while selecting */ }
+        }
+    }
+    const page = selected
         || flowTabs.find(p => /\/project\//i.test(p.url()))
         || flowTabs[0]
         || (projectUrl ? await browser.newPage() : null);

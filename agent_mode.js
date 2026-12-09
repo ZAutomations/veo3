@@ -386,9 +386,9 @@ function snapshotFn() {
 
     return {
         url: location.href,
-        agentOn: !!document.querySelector('button[aria-label="Flow Agent"][aria-pressed="true"]')
+        agentOn: !!document.querySelector('button[aria-label="Flow Agent" i][aria-pressed="true"]')
             || !!(chip && /checked/.test(cls(chip)))
-            || [...document.querySelectorAll('.agent-panel-prompt-box, .agent-panel-wrapper')]
+            || [...document.querySelectorAll('.agent-panel-prompt-box, .agent-panel-wrapper, flow-agent-panel .ProseMirror')]
                 .some(vis),
         chipClass: chip ? cls(chip) : null,
         instructionsBtn: !!document.querySelector('button[aria-label="Agent instructions"]'),
@@ -966,7 +966,7 @@ async function uploadRefThroughPicker(page, box, file) {
     // ---- 1. Agent Mode must run on the project home, NOT in the editor -----
     // An explicit project wins: go straight to it, so one film per project is
     // deterministic rather than "wherever the browser was left".
-    if (PROJECT_URL && page.url() !== PROJECT_URL) {
+    if (PROJECT_URL && (()=>{ try { return normalizeProjectUrl(page.url()) !== PROJECT_URL; } catch (_) { return true; } })()) {
         log(`Opening this film's project: ${PROJECT_URL}`);
         await page.goto(PROJECT_URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
         await wait(5000);
@@ -1017,17 +1017,31 @@ async function uploadRefThroughPicker(page, box, file) {
     // ---- 3. Turn the Agent chip ON if needed -------------------------------
     if (!s.agentOn) {
         log('Turning Agent Mode ON...');
-        const ok = await page.evaluate(() => {
-            const chip = document.querySelector('button[aria-label="Flow Agent"]')
-                      || document.querySelector('button.agent-mode-chip')
-                      || document.querySelector('flow-agent-mode-toggle-chip button');
-            if (!chip) return false;
-            chip.click();
-            return true;
-        });
-        if (!ok) { console.error('Agent chip not found - is the prompt box visible?'); await browser.disconnect(); process.exit(1); }
+        async function agentControl(click) {
+            const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
+            if ([...document.querySelectorAll('.agent-panel-prompt-box, .agent-panel-wrapper, flow-agent-panel .ProseMirror')].some(visible)) return 'active';
+            const controls = [...document.querySelectorAll('button, [role="button"]')].filter(el => visible(el) &&
+                !el.disabled && el.getAttribute('aria-disabled') !== 'true' &&
+                (el.matches('button.agent-mode-chip, flow-agent-mode-toggle-chip button') ||
+                [el.getAttribute('aria-label'), el.getAttribute('title'), el.textContent].some(label =>
+                    /^(?:turn (?:on|off) |enable |disable )?(?:flow agent|agent mode)$/i.test((label || '').trim()))));
+            if (controls.length !== 1) return '';
+            const control = controls[0];
+            if (control.getAttribute('aria-pressed') === 'true' || control.getAttribute('aria-checked') === 'true') return 'active';
+            if (click) control.click();
+            return 'toggle';
+        }
+        try {
+            await page.waitForFunction(agentControl, {timeout:10000}, false);
+        } catch (error) {
+            if(error.name!=='TimeoutError')throw error;
+            throw Error('RECOVERY_REVIEW_REQUIRED: FLOW_AGENT_UNAVAILABLE: Agent Mode is not available in the automation tab for this project. Open the same project in the connected Chrome profile and confirm Agent is visible. No generation submitted.');
+        }
+        if (!await page.evaluate(agentControl,true)) throw Error('RECOVERY_REVIEW_REQUIRED: Flow Agent control changed before activation. No generation submitted.');
         await wait(2500);
         s = await snap('agent-on');
+        if (!s.agentOn && await page.evaluate(agentControl,false)==='active') s.agentOn=true;
+
         log(`Agent Mode now ${s.agentOn ? 'ON' : 'STILL OFF (clicked, but class did not change)'}`);
     }
 

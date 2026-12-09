@@ -1625,7 +1625,7 @@ class Veo3LauncherGUI:
                 ("Join clips", self.join_ingredients_clips), ("Stop", self.kill_engine)]):
             ttk.Button(actions, text=label, command=command, style="Accent.TButton").grid(
                 row=index // 3, column=index % 3, sticky="ew", padx=(0, 8), pady=5)
-        ttk.Label(f, text="Phase 1: project home > Image / 16:9 / Nano Banana Pro > generate > rename.\n"
+        ttk.Label(f, text="Phase 1: project home > Image / 16:9 / Nano Banana 3 > generate > rename.\n"
                   "Clip 1: Ingredients mode with Veo 3.1 Lite or Fast. Extend always uses Veo 3.1 Lite.\n"
                   "Flow does not allow image ingredients inside Extend; later clips inherit the previous clip.\n"
                   "Resume: set From to 2 or higher; the current project opens in Edit and extends its newest clip.\n"

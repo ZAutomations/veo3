@@ -8,7 +8,7 @@ function node(label,click){return {getBoundingClientRect:visible,disabled:false,
 const imageButton=node('Image',()=>image=true);imageButton.getAttribute=()=>String(image);
 const ratioButton=node('16:9',()=>ratio=true);ratioButton.getAttribute=()=>String(ratio);
 const modelButton=node(()=>model,()=>{});
-const pro=node('Nano Banana Pro',()=>model='Nano Banana Pro');pro.closest=s=>s.includes('Select model family')?null:pro;
+const pro=node('Nano Banana 3',()=>model='Nano Banana 3');pro.closest=s=>s.includes('Select model family')?null:pro;
 const panel={querySelectorAll:s=>s.includes('Select model')?[modelButton]:s==='button[role="radio"]'?[imageButton,ratioButton]:[]};
 imageButton.closest=()=>opened?panel:null;
 const summary=node(()=>`${image?'Image':'Video'} ${model} x1`,()=>{clicks++;if(dropFirstOpen){dropFirstOpen=false;return;}opened=true;});
@@ -36,7 +36,7 @@ const page={evaluate:async(fn,arg)=>fn(arg),keyboard:{press:async()=>opened=fals
   obscuredTrigger=mixedLayout;dropFirstOpen=true;
   opened=false;image=false;ratio=false;model='Omni 1.2 Flash';
   await configureReferenceImages(page);
-  assert(image&&ratio&&model==='Nano Banana Pro'&&!opened);
+  assert(image&&ratio&&model==='Nano Banana 3'&&!opened);
  }
  assert.equal(clicks,4,'each discarded first click is retried once; an open panel is never toggled');
  let menuOpen=false,currentAspect='9:16',ratioClicks=0;
@@ -48,7 +48,7 @@ const page={evaluate:async(fn,arg)=>fn(arg),keyboard:{press:async()=>opened=fals
   :selector==='button[role="radio"]'?[imageButton]:previousPanelQuery(selector);
  const previousDocumentQuery=document.querySelectorAll;
  document.querySelectorAll=selector=>selector==='[role="menuitemradio"]'?(menuOpen?[option]:[]):previousDocumentQuery(selector);
- opened=true;image=true;ratio=false;model='Nano Banana Pro';
+ opened=true;image=true;ratio=false;model='Nano Banana 3';
  await configureReferenceImages(page);
  assert.equal(currentAspect,'16:9');
  assert.equal(ratioClicks,2);

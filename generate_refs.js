@@ -9,7 +9,7 @@
  *
  * For each entry in the story's refs.json:
  *   1. Agent Mode OFF (a plain prompt makes an image; Agent Mode makes clips)
- *   2. select Image / 16:9 / Nano Banana Pro in the compact settings summary
+ *   2. select Image / 16:9 / Nano Banana 3 in the compact settings summary
  *   3. paste the sheet/plate prompt into the Flow prompt box
  *   4. click Start generation
  *   5. wait for a completed image; unusual activity waits 60s, max 2 retries
@@ -149,7 +149,7 @@ async function countTiles(page) {
 // Returns null when the chip is not on the page at all (not a project page).
 async function agentOn(page) {
     return await page.evaluate(() => {
-        const toggle = document.querySelector('button[aria-label="Flow Agent"]');
+        const toggle = document.querySelector('button[aria-label="Flow Agent" i]');
         if (toggle && toggle.getBoundingClientRect().width) return toggle.getAttribute('aria-pressed') === 'true';
         const host = document.querySelector('flow-agent-mode-toggle-chip');
         if (!host) return null;
@@ -173,7 +173,7 @@ async function setAgent(page, want) {
     if (now === want) return { ok: true, changed: false, why: 'already there' };
     const clicked = await page.evaluate(() => {
         const host = document.querySelector('flow-agent-mode-toggle-chip');
-        const b = document.querySelector('button[aria-label="Flow Agent"]')
+        const b = document.querySelector('button[aria-label="Flow Agent" i]')
             || host && (host.querySelector('button.agent-mode-chip') || host.querySelector('button'));
         if (!b) return false;
         b.click();

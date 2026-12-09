@@ -1,6 +1,6 @@
 // The compact Flow controls used ONLY for reference sheets. The film's video
 // model still belongs to agent_mode.js and its generation-default settings.
-const IMAGE_MODEL = 'Nano Banana Pro';
+const IMAGE_MODEL = 'Nano Banana 3';
 const IMAGE_RATIO = '16:9';
 const ACTIVITY_WAIT_MS = 60000;
 const ACTIVITY_RETRIES = 2;
@@ -25,6 +25,7 @@ function compactControls(action) {
         return (copy.textContent || '').replace(/\s+/g, ' ').trim();
     };
     const key = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const models = ['nanobanana3'];
     const radios = [...document.querySelectorAll('button[role="radio"]')].filter(visible);
     const label = el => text(el.querySelector('.toggle-text') || el);
     const image = radios.find(el => /^image$/i.test(label(el)));
@@ -53,7 +54,10 @@ function compactControls(action) {
         const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
         return !!hit && (hit === el || el.contains(hit));
     };
-    const trigger = candidates.find(hitTest);
+    const reachable = candidates.filter(hitTest);
+    const blockingDialog = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(visible);
+    const trigger = reachable.length === 1 ? reachable[0]
+        : !reachable.length && candidates.length === 1 && !blockingDialog ? candidates[0] : null;
     const summary = trigger || candidates[0];
     if (action === 'state') return {
         image: !!image && image.getAttribute('aria-checked') === 'true',
@@ -75,11 +79,17 @@ function compactControls(action) {
     if (action === 'ratio-menu') target = ratioPicker;
     if (action === 'count') target = outputCountOne;
     if (action === 'model') target = picker;
-    if (action === 'pro') {
-        target = [...document.querySelectorAll('.cdk-overlay-pane span.label, [role="menuitem"], [role="option"]')]
-            .find(el => visible(el) && !el.closest('button[aria-label="Select model family"]')
-                && key(text(el)) === 'nanobananapro');
-        if (target) target = target.closest('button, [role="menuitem"], [role="option"]') || target;
+    if (action === 'reference-model') {
+        const options = [...document.querySelectorAll('.cdk-overlay-pane span.label, [role="menuitem"], [role="option"]')]
+            .filter(el => visible(el) && !el.closest('button[aria-label="Select model family"]'));
+        for (const model of models) {
+            const option = options.find(el => key(text(el)) === model);
+            if (!option) continue;
+            const button = option.closest('button, [role="menuitem"], [role="option"]') || option;
+            if (button.disabled || button.getAttribute('aria-disabled') === 'true') continue;
+            target = button;
+            break;
+        }
     }
     if (!visible(target) || target.disabled || target.getAttribute('aria-disabled') === 'true') return null;
     const r = target.getBoundingClientRect();
@@ -99,8 +109,7 @@ async function configureReferenceImages(page, say = () => {}, aspect = IMAGE_RAT
     };
     const click = async action => {
         let point;
-        await until(async () => !!(point = await page.evaluate(compactControls, {action,activate:action!=='open',ratio:aspect})), `cannot find ${action} control`);
-        if(action==='open') await page.mouse.click(point.x,point.y);
+        await until(async () => !!(point = await page.evaluate(compactControls, {action,activate:true,ratio:aspect})), `cannot find ${action} control`);
     };
     // A fresh project's composer can remount just after Agent is turned off.
     // Re-open if that remount discarded the first click, before touching Image.
@@ -126,15 +135,17 @@ async function configureReferenceImages(page, say = () => {}, aspect = IMAGE_RAT
         await click('count');
         await until(async () => (await state()).outputCount === 'x1', 'Output count did not become x1');
     }
-    if ((await state()).model.toLowerCase().replace(/[^a-z0-9]/g, '') !== 'nanobananapro') {
-        await click('model');
-        await click('pro');
+    const referenceModel = text => text.match(/nano\s+banana\s+3\b/i)?.[0].toLowerCase();
+    if (!referenceModel((await state()).model)) {
+        const option = await page.evaluate(compactControls, { action: 'reference-model', ratio: aspect });
+        if (!option) await click('model');
+        await click('reference-model');
     }
     await until(async () => {
         const s = await state();
-        return s.image && s.ratio && s.outputCount === 'x1'
-            && s.model.toLowerCase().replace(/[^a-z0-9]/g, '') === 'nanobananapro';
-    }, `Image / ${aspect} / Nano Banana Pro / x1 could not be verified`);
+        return s.image && s.ratio && s.outputCount === 'x1' && !!referenceModel(s.model);
+    }, `Image / ${aspect} / Nano Banana 3 / x1 could not be verified`);
+    const selectedModel = referenceModel((await state()).model);
     // This compact popover applies immediately; it has no full-drawer Save.
     // Escape closes the compact menu on the current Flow layout. Do not click
     // the summary again here: on some builds that immediately reopens the menu
@@ -160,10 +171,10 @@ async function configureReferenceImages(page, say = () => {}, aspect = IMAGE_RAT
     await until(async () => !(await state()).open, 'compact settings popover stayed open over the prompt composer');
     await until(async () => {
         const s = await state();
-        return s.outputCount === 'x1' && /nano\s+banana\s+pro/i.test(s.summary)
+        return s.outputCount === 'x1' && referenceModel(s.summary) === selectedModel
             && (aspect !== '16:9' || ratioState.ratioDropdown || s.summaryLandscape);
-    }, `settings summary did not confirm Nano Banana Pro, ${aspect} and x1`);
-    say(`Reference settings verified: Image / ${aspect} / Nano Banana Pro / x1.`);
+    }, `settings summary did not confirm ${selectedModel}, ${aspect} and x1`);
+    say(`Reference settings verified: Image / ${aspect} / ${IMAGE_MODEL} / x1.`);
 }
 
 // A failed tile can have More options too. Count only completed image media,
