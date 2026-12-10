@@ -52,24 +52,14 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(BASE_DIR, "veo3_flow_new_ui.js")
 AGENT_ENGINE = os.path.join(BASE_DIR, "agent_mode.js")
 
-# The video models Flow offers under Settings > Video generation default. This
-# list only fills the dropdown - whatever is in the box is passed through as
-# typed, so a model Flow ships later can be entered by hand without waiting for
-# this list to learn about it. "Flow" means leave the project's own setting alone.
-#
-# Read off a live Flow menu by probe_models.js on 2026-09-22. Note "Veo 3.1 -
-# Lite" and "Veo 3.1 - Lite [Lower Priority]" are two separate entries that
-# differ only by the bracket, which is why the picker matches on the full loose
-# name rather than a prefix.
-VIDEO_MODELS = [
-    "Flow",
-    "Omni 1.1 Flash",
-    "Omni 1.2 Flash",
-    "Veo 3.1 - Lite",
-    "Veo 3.1 - Fast",
-    "Veo 3.1 - Quality",
-    "Veo 3.1 - Lite [Lower Priority]",
-]
+VIDEO_MODELS = ["Omni 1.2 Flash", "Veo 3.1 - Lite"]
+
+
+def saved_video_model(value):
+    if value == "Veo 3.1 - Lite [Lower Priority]":
+        return "Veo 3.1 - Lite"
+    return value if value in VIDEO_MODELS else VIDEO_MODELS[0]
+
 PROMPT_BUILDER = os.path.join(BASE_DIR, "story_to_agent_prompt.js")
 STYLES_TOOL = os.path.join(BASE_DIR, "styles.js")
 STYLES_FILE = os.path.join(BASE_DIR, "styles.json")
@@ -1366,7 +1356,7 @@ class Veo3LauncherGUI:
         controls = ttk.LabelFrame(f, text="Single Clip Omni video and output settings")
         controls.grid(row=9, column=0, columnspan=4, sticky="ew", padx=14, pady=10)
         controls.columnconfigure(1, weight=1)
-        self.omni_ing_video_model_var = tk.StringVar(value=self.settings.get("omni_ing_video_model", "Omni 1.2 Flash"))
+        self.omni_ing_video_model_var = tk.StringVar(value=saved_video_model(self.settings.get("omni_ing_video_model", "Omni 1.2 Flash")))
         self.omni_ing_aspect_var = tk.StringVar(value=self.settings.get("omni_ing_aspect", "9:16"))
         self.omni_ing_new_project_var = tk.BooleanVar(value=self.settings.get("omni_ing_new_project", False))
         self.omni_ing_download_var = tk.BooleanVar(value=self.settings.get("omni_ing_download", True))
@@ -1600,7 +1590,7 @@ class Veo3LauncherGUI:
         controls = ttk.LabelFrame(f, text="Ingredients video and output settings")
         controls.grid(row=9, column=0, columnspan=4, sticky="ew", padx=14, pady=10)
         controls.columnconfigure(1, weight=1)
-        self.ing_video_model_var = tk.StringVar(value=self.settings.get("ing_video_model", "Flow"))
+        self.ing_video_model_var = tk.StringVar(value=saved_video_model(self.settings.get("ing_video_model", "Flow")))
         self.ing_aspect_var = tk.StringVar(value=self.settings.get("ing_aspect", "Flow"))
         self.ing_new_project_var = tk.BooleanVar(value=self.settings.get("ing_new_project", False))
         self.ing_download_var = tk.BooleanVar(value=self.settings.get("ing_download", True))
@@ -3594,7 +3584,7 @@ class Veo3LauncherGUI:
         line1c = tk.Frame(f, bg=SURFACE)
         line1c.grid(row=r, column=0, columnspan=3, sticky="w", padx=14, pady=5)
         ttk.Label(line1c, text="Video model:").pack(side="left")
-        self.mcp_video_model_var = tk.StringVar(value=self.settings.get("mcp_video_model", "Flow"))
+        self.mcp_video_model_var = tk.StringVar(value=saved_video_model(self.settings.get("mcp_video_model", "Flow")))
         ttk.Combobox(line1c, textvariable=self.mcp_video_model_var, width=30,
                      values=VIDEO_MODELS).pack(side="left", padx=(6, 4))
         ttk.Label(line1c, text="Omni resolution:").pack(side="left", padx=(8, 0))

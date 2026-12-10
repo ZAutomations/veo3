@@ -132,7 +132,9 @@ const PROJECT_URL = typeof flag('--project-url') === 'string' ? normalizeProject
 // The video model this project must generate with ("Veo 3.1 - Fast",
 // "Omni 1.2 Flash", ...). Empty leaves Flow's own setting alone, which is what
 // every run did before this existed.
-const VIDEO_MODEL = typeof flag('--video-model') === 'string' ? flag('--video-model').trim() : '';
+const savedVideoModel = typeof flag('--video-model') === 'string' ? flag('--video-model').trim() : '';
+const VIDEO_MODEL = /^omni 1\.1 flash$/i.test(savedVideoModel) ? 'Omni 1.2 Flash' : savedVideoModel;
+if (VIDEO_MODEL !== savedVideoModel) log('Saved Omni 1.1 Flash selection migrated to Omni 1.2 Flash.');
 
 // A full story is thousands of characters with line breaks - Windows cannot pass
 // that through --prompt "..." without mangling it. --file reads the story from a

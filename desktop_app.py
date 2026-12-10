@@ -64,7 +64,7 @@ PRESET_FAVORITES = ROOT / 'desktop_preset_favorites.json'
 WRITER_STATE = ROOT / 'desktop_writer_settings.json'
 STANDALONE_STATES = {'writer': WRITER_STATE, 'dubbing': ROOT / 'desktop_dubbing_settings.json'}
 TOKEN = secrets.token_urlsafe(32)
-MODELS = ['Flow', 'Omni 1.1 Flash', 'Omni 1.2 Flash', 'Veo 3.1 - Lite', 'Veo 3.1 - Fast', 'Veo 3.1 - Quality', 'Veo 3.1 - Lite [Lower Priority]']
+MODELS = ['Omni 1.2 Flash', 'Veo 3.1 - Lite']
 lock = threading.RLock()
 _json_write_lock = threading.RLock()
 
@@ -243,6 +243,10 @@ def global_workflow_settings(values=None):
         value=integer(cfg[key],low,high,key)
         if isinstance(cfg[key],bool) or float(cfg[key])!=value:raise ValueError(f'{key} must be a whole number.')
         cfg[key]=value
+    if cfg.get('videoModel') == 'Veo 3.1 - Lite [Lower Priority]':
+        cfg['videoModel'] = 'Veo 3.1 - Lite'
+    elif cfg['videoModel'] in ('Flow', 'Omni 1.1 Flash', 'Veo 3.1 - Fast', 'Veo 3.1 - Quality'):
+        cfg['videoModel'] = GLOBAL_WORKFLOW_DEFAULTS['videoModel']
     for key,choices in [('videoModel',MODELS),('videoAspect',('Flow','9:16','16:9','1:1')),('videoResolution',('Flow','360p','720p')),('videoDownloadVersion',('original','upscaled'))]:
         if cfg[key] not in choices:raise ValueError(f'Invalid global {key}.')
     if cfg['videoSeconds'] not in (4,6,8,10):raise ValueError('Clip seconds must be 4, 6, 8 or 10.')

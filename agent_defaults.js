@@ -2,7 +2,7 @@
 function defaultsControl({action='state',kind='video',value=''}={}) {
  const visible=e=>{if(!e)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&!e.closest('[aria-hidden="true"],[inert]');};
  const text=e=>{if(!e)return '';const c=e.cloneNode(true);c.querySelectorAll('mat-icon').forEach(i=>i.remove());return (c.textContent||'').replace(/\s+/g,' ').trim();};
- const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^veo31litelowerpriority$/, 'veo31lite');
  const unified=[...document.querySelectorAll('flow-unified-settings-view')].filter(visible);
  const defaults=[...document.querySelectorAll('flow-generation-defaults-view')].filter(visible);
  const root=unified.length===1?unified[0]:defaults.length===1?defaults[0]:null;
@@ -54,7 +54,7 @@ async function applyUnifiedDefaults(page,{videoModel='',aspect='Flow',resolution
  const confirmation=(await read()).confirmation;
  await click('video');await waitFor(async()=>(await read()).stage==='video','Video defaults did not open');
  const desiredModel=videoModel&&!/^(flow|auto|default|none)$/i.test(videoModel)?videoModel:'';
- const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^veo31litelowerpriority$/, 'veo31lite');
  if(desiredModel){await click('model',desiredModel);await waitFor(async()=>key((await read()).model)===key(desiredModel),'selected model did not apply');}
  if(aspect!=='Flow'){await click('ratio',aspect);await waitFor(async()=>(await read()).ratio===aspect,'selected ratio did not apply');}
  await click('count');await waitFor(async()=>(await read()).count==='x1','output count did not become x1');
