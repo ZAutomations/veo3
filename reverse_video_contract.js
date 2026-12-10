@@ -26,13 +26,13 @@ function masterPrompt(p,{interactive=true}={}){
  let packaged=text.replace(P.END,workflow+'\n\n'+P.END);
  if(funny) {
   packaged=packaged.replace('clip length (4 / 6 / 8 / 10 seconds); ', '')
-    .replace('show 3–4 topic pillars derived from this preset', 'show exactly the five Funny Dogs pillars defined in STYLE DNA')
+    .replace('show 3–4 topic pillars derived from this preset', 'show exactly the six Funny Dogs pillars defined in STYLE DNA')
     .replace('The selected count and duration override all default examples and fixed counts below.', 'The selected clip count overrides the default count. Each clip is locked at 10 seconds.')
     .replace('Ask the user for clip duration if missing; accepted durations are 4, 6, 8 or 10 seconds.', 'Do not ask for clip duration. Each clip is exactly 10 seconds.')
     .replace('which must be 4, 6, 8 or 10', 'which must be exactly 10')
     .replace('Dog: "<dialogue>"','Owner: "<dialogue>"')
     .replace('Dog: "spoken words"; Owner: "spoken words"', 'Owner: "spoken words", or declared Vet/Guest');
-  packaged='FUNNY DOGS: the preset-specific 10-second, 2–3 human turn and five-pillar rules take precedence over shared instructions.\n\n'+packaged;
+  packaged='FUNNY DOGS: the preset-specific 10-second, 2–3 human turn and six-pillar rules take precedence over shared instructions.\n\n'+packaged;
  }
  if(funny) packaged=packaged.trimEnd()+'\n\n'+`FUNNY DOGS — FINAL PRESET-SPECIFIC PRIORITY LOCK
 
@@ -50,7 +50,7 @@ These rules override conflicting universal, multilingual, graphic, thumbnail, ca
 - Use natural dog-eye-level smartphone footage. Any camera move must be motivated by the action.
 - Use one photorealistic comedy thumbnail with a large, sharply readable dog face and the strongest genuine reaction from one clip. Show one clear trigger prop and a relevant human reaction if the clip includes it. Use a bold two- or three-line headline in heavy rounded sans serif, white opening words and electric-yellow payoff words, with thick black outlines and a saturated red paint-stroke backing. Place the headline above or beside the dog within safe margins. Keep the full approved headline legible, with the dog’s eyes and trigger prop unobstructed. Use one headline only; avoid extra text, captions, logos or watermarks. Small yellow reaction marks may accent the expression. Match the chosen dog and use localized text for multilingual versions.
 - FUNNY DOGS COMPILATION LOCK: Choose one concrete comedy premise for the entire video. Every 10-second clip is a self-contained alternate take on that same premise with a different dog. In each Start state specify a distinct breed or mix, coat, size and silhouette; keep that dog consistent within its clip. Establish the topic-specific trigger in the first two seconds, show a distinct physical reaction, and land a readable payoff before the cut. Vary the comic reaction without drifting into another topic. Reset props and action for each clip. No ongoing plot, callbacks, shared dog identity or cliffhangers. Use the dog described in the current clip, and never attach a shared dog identity image. A thumbnail depicts one dog from its selected clip.
-- Use exactly the five original Funny Dogs content pillars defined above.
+- Use exactly the six Funny Dogs content pillars defined above.
 - In the story header before Characters:, add Thumbnail headline: with the exact words to render, and Thumbnail instructions: with the selected clip, dog appearance, visible reaction, trigger prop, composition and line breaks. Keep both fields outside the timed clips. The thumbnail importer applies the preset typography to this story-specific brief.
 - Preserve the existing ready-import grammar and Complete Story Package V3.`+'\n';
  if(p.id==='reference-youbuildit-3d-animation') {
