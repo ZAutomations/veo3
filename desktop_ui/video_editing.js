@@ -101,6 +101,17 @@ async function loadEditingPreview(){
  finally{if($('load-editing-preview'))$('load-editing-preview').disabled=false;}
 }
 function bindVideoEditing(){
+ const cleanup=$('edit-cleanup_after_edit');
+ cleanup.onchange=async()=>{
+  const checked=cleanup.checked;
+  cleanup.disabled=true;
+  try{
+   const result=await api('video-editing/settings',{cleanup_after_edit:checked});
+   editingData.settings.cleanup_after_edit=result.settings.cleanup_after_edit;
+   toast(checked?'Automatic storage cleanup enabled.':'Automatic storage cleanup disabled.');
+  }catch(e){cleanup.checked=editingData.settings.cleanup_after_edit;toast(e.message,true);}
+  finally{cleanup.disabled=false;}
+ };
  $('choose-custom-bgm').onclick=async()=>{const file=await nativeBridge('choose_file','audio');if(file){setEditingValue('custom_bgm_source','manual');setEditingValue('custom_bgm_file',file);queueEditingPreview();}};
  $('clear-custom-bgm').onclick=()=>{setEditingValue('custom_bgm_file','');queueEditingPreview();};
  $('editingTransitionsEnabled').onchange=()=>{$('editing-save-status').textContent=`Dissolve ${$('editingTransitionsEnabled').checked?'ON':'OFF'} · Save editing settings to apply to automatic jobs.`;remember();};
@@ -118,7 +129,7 @@ function bindVideoEditing(){
  $('choose-editing-video').onclick=async()=>{try{const path=await nativeBridge('choose_file','video');if(path){$('editingVideo').value=path;editingSession=null;remember();}}catch(e){toast(e.message,true);}};
  $('load-editing-story').onclick=async()=>{try{const data=await api('video-editing/source',{story:$('editingStory').value});$('editingVideo').value=data.video;editingSession=null;remember();toast('Combined video loaded.');}catch(e){toast(e.message,true);}};
  $('play-editing-preview').onclick=async()=>{if(!editingSession)return;const b=$('play-editing-preview');b.disabled=true;try{const result=await api('video-editing/play',{session:editingSession.session,time:Number($('editingPreviewTime').value),settings:collectEditing()});if(current!=='editing')return;const v=$('editing-preview-video');v.src=result.url;v.classList.remove('hidden');$('editing-preview-image').classList.add('hidden');$('editing-preview-placeholder').classList.add('hidden');await v.play();}catch(e){toast(e.message,true);}finally{if($('play-editing-preview'))$('play-editing-preview').disabled=false;}};
- $('save-video-editing').onclick=async()=>{try{const result=await api('video-editing/settings',collectEditing());editingData.settings=result.settings;$('editing-save-status').textContent='Saved. New generation/join jobs will use these settings.';remember();toast('Video Editing settings saved.');}catch(e){toast(e.message,true);}};
+ $('save-video-editing').onclick=async()=>{try{const cfg=collectEditing();delete cfg.cleanup_after_edit;const result=await api('video-editing/settings',cfg);editingData.settings=result.settings;$('editing-save-status').textContent='Saved. New generation/join jobs will use these settings.';remember();toast('Video Editing settings saved.');}catch(e){toast(e.message,true);}};
  $('render-video-editing').onclick=()=>runAction('edit_video',{view:'editing',video:$('editingVideo').value,editingSettings:collectEditing()});
  $('stop-video-editing').onclick=async()=>{const job=knownJobs.find(j=>j.lane==='editing'&&j.status==='running');if(job)await api(`jobs/${job.id}/stop`,{});else toast('No editing job is running.');};
  $('view-form').onsubmit=e=>e.preventDefault();refreshEditingButtons();

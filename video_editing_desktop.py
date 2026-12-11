@@ -102,7 +102,7 @@ def install(app, token, save_json):
 
     @app.post('/api/video-editing/settings')
     def save_settings(payload:dict):
-        try:cfg=editor.settings(payload)
+        try:cfg=editor.settings({**editor.settings(), **payload})
         except (ValueError,TypeError) as e:raise HTTPException(400,str(e))
         save_json(editor.SETTINGS,cfg);return dict(ok=True,settings=cfg)
 

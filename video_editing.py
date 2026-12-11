@@ -932,7 +932,7 @@ def edit(source,values=None,report=None,output=None,story_file=None):
         keep_intervals=segments,transition_boundaries=[t/float(cfg['editing_speed']) for t in mapped],speed=cfg['editing_speed'],duration=result['duration']),indent=2),encoding='utf-8')
     sync_video_thumbnail(source,final)
     publish_story_exports(source,final)
-    if cfg['cleanup_after_edit']:
+    if cfg['cleanup_after_edit'] and automatic_cleanup_enabled():
         from story_artifact_cleanup import clean_after_edit
         try:
             count = clean_after_edit(source, final, ROOT / 'stories')
@@ -942,6 +942,15 @@ def edit(source,values=None,report=None,output=None,story_file=None):
             log(f'Storage cleanup incomplete: {error}. Final video saved.')
     log(f'EDITED_VIDEO: {final}')
     return final
+
+
+def automatic_cleanup_enabled():
+    # A job snapshot cannot authorize cleanup after the user switches it off.
+    try:
+        saved = json.loads(SETTINGS.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        return False
+    return isinstance(saved, dict) and saved.get('cleanup_after_edit') is True
 
 
 def main():
