@@ -18,6 +18,125 @@
   ],
   "styles": [
     {
+      "id": "reference-wiseness",
+      "name": "Wiseness",
+      "style": "High-contrast vertical short-form narrative drama with live-action digital clarity. Rich royal blue and dark neutral palette, crisp studio-grade speech, animated word-by-word text overlays, and cinematic lighting transition from cool fluorescent public spaces to warm luxury vehicle cabins.",
+      "direction": "Pacing must move swiftly from high-friction obstacle to a calm psychological pivot. Maintain rigid character continuity with the female protagonist in blue and older mentor in grey suit. Frame action clearly for mobile vertical view (9:16). CURRENT EVENTS / REPUTATIONAL RISK â€” FACTUAL AUTHORING AND BOUNDED RECOVERY\nTreat election outcomes, allegations, current wars and claims about public figures as sourced reporting, not unquestioned assertions. Distinguish polling, media projections, certified results and actual dates of taking office. Include the source and as-of date for consequential reporting; do not invent sources, dates, seat totals, quotes or accusations. Avoid categorical personal-blame or wrongdoing language unsupported by evidence. Describe institutional powers precisely: winning legislative seats does not itself remove a president or immediately transfer congressional control. Do not present illustrative maps/diagrams as official results, real footage or broadcaster output; use attribution without copied branding. Verified fact, attributed allegation and analysis remain distinct.\nIf Flow explicitly refuses a scene for reputational risk or misrepresenting current events, first audit its exact scene ID, displayed refusal, original narration, visuals, available sources and attached references. Preserve completed/active clips. When a genuinely compliant revision is possible, revise only the failed scene into accurate illustrative civic/institutional explanation: relevant buildings, maps, process boxes and qualified source-dated callouts, with no invented personal portrayal or accusation. Correct projection-versus-certification and effective-date ambiguity using verified evidence, preserving the educational meaning. For example, when source-supported, distinguish an attributed projection for the next Congress from its future term-start date and continuing presidential powers. This example is a pattern, not a reusable news fact or fixed date.\nKeep original scene ID, duration, aspect, visual style, matching references, narrator and sound cues. Preserve approved narration unless truthful factual qualification is needed. If source evidence is missing or fixing the claim would materially change the story, stop for review rather than inventing a fact or silently turning news into a hypothetical. Do not disguise the same prohibited claim with synonyms, omit attribution to conceal it, or separate audio/visuals to bypass a restriction. Submit at most one substantive compliant revision for that failed scene, confirm its actual result, and stop for review if refused again. Never replay a full batch, completed clip or active generation. Instructions reduce avoidable factual ambiguity; they cannot guarantee acceptance.\nPROMINENT PEOPLE â€” HIGH PRIORITY DOCUMENTARY COMPLIANCE\nPreserve verified real names, roles, dates and approved factual narration. A real named politician, president, celebrity, historical leader or commander does not automatically require any generated human representation. Do not automatically generate portraits, dummy/faceless busts, lookalikes, impersonations or cloned voices for real prominent people. Identify them when useful with an exact short name/role label beside a relevant map location, institutional symbol, government building, timeline or source-supported document, with a restrained popup SFX. Generic anonymous institutional workers may appear only where the scene actually needs them, never as disguised representations of a named leader. Fictional original recurring characters retain their own preset designs.\nUse authentic licensed/authorized imagery only through a supported workflow and subject to provider permissions; never claim licensing or footage access without evidence. No aliases, coded descriptions or fictional labels to conceal a prohibited likeness. No fake speeches, quotations, interviews, private meetings or archival evidence. Keep one assigned documentary narrator; never imitate the real person's voice.\nBuild each scene's visual plan from its own narration and actual shot requirements. Include only necessary places, objects, actions and references; do not inject every story-wide public figure or location into every clip. Preserve exact supported labels, quantities, qualifiers, duration, aspect, shot order and scene ID. Never invent zero values. Visual and narration separation is optional only when the actual workflow supports it; do not silently remove native narration.\nFor an explicit prominent-person policy refusal, identify the exact failed scene and displayed reason, audit completed and active scene IDs, and inspect its actual prompt and attached references. Make at most one substantive compliant revision using genuinely event-focused documentary visuals in place of unnecessary likeness/voice requests. Preserve verified facts and narration unless a substantive issue requires review. Submit only that failed scene; verify safe relevant references. If refused again or the underlying subject cannot be made compliant, stop for manual review. Never bypass moderation, disguise a likeness or replay completed/generating scenes. These rules override automatic portrait/bust decoration. They reduce avoidable conflicts; they do not guarantee provider approval.\nSHARED PRODUCTION AND RECOVERY: Keep each topic concretely visible, with a specific first-three-second hook and a complete payoff. Retain analyzed character identities, clothing, materials and topic-driven locations. Use motivated camera departure/travel/arrival only where spatially coherent; retain locked cameras and deliberate cuts when the style requires them. When graphics belong to the analyzed style or user request, specify the exact target, local timing, animated icon/badge/arrow/ring, tracking and fade within its Shot/Effect; never rely on a global graphics sentence or contradict it with Effect: None. Do not force graphics into a style that excludes them. Music follows the analyzed audio DNA and scene mood, quietly beneath speech; preserve no-music and silent modes. Before retrying audit requested scene IDs, ready assets, active generations, missing scenes and exact errors. Preserve completed and generating clips. For an identified policy failure only, apply a bounded substantive compliant visual revision, never conceal prohibited likenesses or bypass filters; repeated refusal stops for review. Reuse and verify required matching character/location reference images and established voice using project asset tools; never duplicate references or substitute an irrelevant location. Preserve scene IDs, approved facts, appropriate spoken lines and video settings. Do not claim attachment or generation success without verifying actual tool results.",
+      "camera": "Dynamic vertical framing using clean eye-level shots, crisp static two-shots for dialogue, slow backward tracking for movement, and static interior cabin angles.",
+      "sound_style": "Front-focused crisp voiceover/dialogue, realistic foley clicks and footsteps, subtle tension bass swells evolving into warm inspirational piano chords during philosophical resolution.",
+      "ready_script_mode": "dialogue",
+      "reference_cast": [
+        {
+          "name": "Isaiah",
+          "type": "human",
+          "gender": "male",
+          "description": "Distinguished older Black man in his late 50s with neatly braided grey hair, trimmed grey beard, wearing a tailored dark grey suit jacket, black shirt, and luxury wristwatch. Calm, wise posture."
+        },
+        {
+          "name": "YoungWoman",
+          "type": "human",
+          "gender": "female",
+          "description": "Stylish young Black woman in her 20s with long braided hair, wearing a vibrant royal blue one-shoulder satin dress and gold hoop earrings. Expressive body language."
+        }
+      ],
+      "aspect_ratio": "9:16",
+      "default_clips": 6,
+      "scene_seconds": 10,
+      "analysis_dna": {
+        "locked": [
+          "9:16 vertical orientation",
+          "Young woman in royal blue dress and older gentleman Isaiah in grey suit dynamic",
+          "Conflict -> Strategic Leverage Twist -> Luxury Car Book Gift structure",
+          "Animated bottom-center word-pulse subtitles"
+        ],
+        "controlled": [
+          "Public setting for initial conflict beat",
+          "Tension to resolution musical progression",
+          "Handheld subtle movement in public spaces vs static cabin interior"
+        ],
+        "free": [
+          "Specific logistical problem (e.g. valet, hotel booking, administrative error)",
+          "Exact text of the book handed over",
+          "Incidental secondary actor identity"
+        ],
+        "avoid": [
+          "Generic studio logos or non-original branded watermarks",
+          "Complex CGI visual effects",
+          "Shaky unmotivated camera blur",
+          "Overly aggressive or cartoonish audio cues"
+        ],
+        "creative_formula": [
+          "Beat 1: Instant obstacle occurs to Young Woman",
+          "Beat 2: Standard complaints fail; stakes escalate",
+          "Beat 3: Isaiah steps in and applies self-interest leverage",
+          "Beat 4: Immediate compliance from adversary",
+          "Beat 5: Transition to luxury vehicle interior",
+          "Beat 6: Isaiah gifts book and delivers key psychological aphorism"
+        ],
+        "topic_adaptation": [
+          "Apply identical framing and dialogue pacing when adapting to new narrative scenarios like hotel check-in refusals, parking tickets, or restaurant reservation disputes."
+        ],
+        "evidence_map": [
+          "Source 1: 00:00-00:45",
+          "Source 2: 00:00-00:53",
+          "Source 3: 00:00-00:50"
+        ],
+        "delivery_rules": [
+          {
+            "kind": "visual",
+            "priority": "locked",
+            "when": "Protagonist experiences initial conflict trigger",
+            "instruction": "Cut to tight Close-Up of protagonist's wide-eyed expression of frustration within first 3 seconds.",
+            "source": 1,
+            "start": 4.75,
+            "end": 7.5
+          },
+          {
+            "kind": "speech",
+            "priority": "locked",
+            "when": "Mentor steps into frame to take control of situation",
+            "instruction": "Deliver calm, authoritative statement contrasting protagonist's panicked tone.",
+            "source": 1,
+            "start": 11,
+            "end": 16
+          },
+          {
+            "kind": "music",
+            "priority": "controlled",
+            "when": "Transition from public conflict space to luxury car interior",
+            "instruction": "Resolve background synth tension drone into a warm, inspirational piano pad progression.",
+            "source": 1,
+            "start": 23.25,
+            "end": 29.25
+          },
+          {
+            "kind": "visual",
+            "priority": "locked",
+            "when": "Final lesson beat inside luxury vehicle",
+            "instruction": "Medium two-shot of mentor handing physical book across console to protagonist.",
+            "source": 1,
+            "start": 40.75,
+            "end": 45.3
+          }
+        ]
+      },
+      "label": "Wiseness",
+      "derived_video_preset": true,
+      "cast_types": [
+        "human"
+      ],
+      "cast_count": 2,
+      "narration_scope": "dialogue",
+      "narrated": false,
+      "silent_cast": false,
+      "whisk": "High-contrast vertical short-form narrative drama with live-action digital clarity. Rich royal blue and dark neutral palette, crisp studio-grade speech, animated word-by-word text overlays, and cinematic lighting transition from cool fluorescent public spaces to warm luxury vehicle cabins.",
+      "location_medium": "High-contrast vertical short-form narrative drama with live-action digital clarity. Rich royal blue and dark neutral palette, crisp studio-grade speech, animated word-by-word text overlays, and cinematic lighting transition from cool fluorescent public spaces to warm luxury vehicle cabins.",
+      "seconds": 10,
+      "duration": 60,
+      "default_clip_count": 6,
+      "default_duration": 60
+    },
+    {
       "id": "reference-emotional-fantasy-drama",
       "name": "Emotional Fantasy Darama",
       "style": "Photorealistic 3D CGI cinematic render, volumetric underwater caustics, soft particle atmospheric depth, contrasting dramatic daylight and vivid purple-gold bioluminescence, rich specular highlights on wet surfaces.",

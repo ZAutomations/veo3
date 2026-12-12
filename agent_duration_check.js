@@ -171,9 +171,18 @@ async function check(browser,{storyFile,project,from=1,to,seconds,report,log=con
  to=Number(to||story.scenes.length);from=Number(from);seconds=Number(seconds||story.scene_seconds||8);
  if(![4,6,8,10].includes(seconds)||from<1||to<from||to>story.scenes.length)throw Error('RECOVERY_REVIEW_REQUIRED: Invalid duration-audit range/settings.');
  await require('./automation_browser').prepareBackground(browser,log);
- const page=await browser.newPage();
- try{
-  await page.goto(project,{waitUntil:'domcontentloaded',timeout:120000});
+ const {selectAgentPage,assertProjectAccess,normalizeProjectUrl}=require('./flow_project');
+ const {page}=await selectAgentPage(browser,project);
+ if(!page)throw Error('RECOVERY_REVIEW_REQUIRED: No Flow project tab available for duration verification.');
+ {
+  let activeProject;
+  try{activeProject=normalizeProjectUrl(page.url());}catch{}
+  if(activeProject!==project||!new URL(page.url()).pathname.match(/^\/project\/[^/]+\/?$/)){
+   await page.goto(project,{waitUntil:'domcontentloaded',timeout:120000});
+  }else{
+   await page.reload({waitUntil:'domcontentloaded',timeout:120000});
+  }
+  assertProjectAccess(page.url(),project);
   const silentVisual=require('./silent_scene_identity').isSilent(story);
   const jobs=story.scenes.slice(from-1,to).map((_,i)=>require('./agent_scene_ids').sourceJob(story,from+i,silentVisual));
   const inspected=await require('./single_clip_omni_recovery').inspectProject({browser,page,projectUrl:project},jobs,{}, {page,log,wheelAtMediaEnd:true});
@@ -191,20 +200,18 @@ async function check(browser,{storyFile,project,from=1,to,seconds,report,log=con
   const record={project,storyFile:path.resolve(storyFile),expectedSeconds:seconds,from,to,checkedAt:new Date().toISOString(),rows,sourceVerified:true};
   try{
    const naming=await verifyDurationBeforeNaming(rows,seconds,async()=>{
-    const titlePage=(await browser.pages()).find(p=>p!==page&&p.url().split('?')[0]===project.split('?')[0])||page;
-    try{return await require('./agent_video_names').ensure(titlePage,story,targets,inspected.tiles,{log});}
-    catch(error){
-     if(titlePage===page||!/Verified video source is not mounted/.test(error.message))throw error;
-     log('Existing tab has different media URLs; verifying titles in the source-inspection tab.');
-     return require('./agent_video_names').ensure(page,story,targets,inspected.tiles,{log});
+    if(!new URL(page.url()).pathname.match(/^\/project\/[^/]+\/?$/)){
+     await page.goto(project,{waitUntil:'domcontentloaded',timeout:30000});
+     assertProjectAccess(page.url(),project);
     }
+    return require('./agent_video_names').ensure(page,story,targets,inspected.tiles,{log});
    },{log});
    Object.assign(record,naming,{ok:true});
   }catch(error){record.ok=false;if(report)fs.writeFileSync(report,JSON.stringify(record,null,2));throw error;}
   if(report)fs.writeFileSync(report,JSON.stringify(record,null,2));
   log(`DURATION VERIFIED: scenes ${from}-${to}, expected ${seconds}s; actual ${rows.map(r=>r.duration.toFixed(2)+'s').join(', ')}. Batch may advance.`);
   return record;
- }finally{await page.close().catch(()=>{});}
+ }
 }
 if(require.main===module){
  const val=n=>{const i=process.argv.indexOf(n);return i<0?undefined:process.argv[i+1];};

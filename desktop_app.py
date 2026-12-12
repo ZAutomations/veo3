@@ -1810,7 +1810,10 @@ def story_completion(path, story, manifest):
     if not final.is_file():  # recognize projects joined by older tool versions
         final = path.parent / 'clips_final.mp4'
     completed_final = final.is_file() and final.stat().st_size > 0
-    manual_done = read_json(path.parent / 'story_library_status.json').get('already_done') is True
+    archived_done = path.is_relative_to(ROOT / 'stories') and any(
+        part.casefold() == 'done' for part in path.relative_to(ROOT / 'stories').parts[:-1]
+    )
+    manual_done = archived_done or read_json(path.parent / 'story_library_status.json').get('already_done') is True
     import generation_only
     handoff=generation_only.load(path)
     pending=bool(handoff and handoff.get('status') in ('generated','finishing'))

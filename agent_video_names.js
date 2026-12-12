@@ -94,31 +94,29 @@ function persistedTitles(tiles,planned){
  });
 }
 async function verifyPersisted(page,planned,{sleep=wait,snapshot=media.snapshot,attempts=4}={}){
- // Angular changes the local title before the remote save finishes. Keep that
- // tab alive; an independently loaded project must return every unique title.
+ // Angular can show a local name before the server saves it. Verify after
+ // reloading the same project tab so the optimistic DOM cannot satisfy this check.
  const url=page.url();
  if(!/^https:\/\/[^/]+\/project\//.test(url))throw Error('SCENE_NAMING_FAILED: Persistence verification needs a Flow project.');
- const probe=await page.browser().newPage();
- try{
-  for(let attempt=0;attempt<attempts;attempt++){
-   await probe.goto(url,{waitUntil:'networkidle2',timeout:45000});
-   await probe.waitForSelector('flow-video-tile',{timeout:15000});
-   await probe.evaluate(require('./flow_grid_scroll').installGridScroller);
+ for(let attempt=0;attempt<attempts;attempt++){
+   await page.reload({waitUntil:'domcontentloaded',timeout:45000});
+   require('./flow_project').assertProjectAccess(page.url(),url);
+   await page.waitForSelector('flow-video-tile',{timeout:15000});
+   await page.evaluate(require('./flow_grid_scroll').installGridScroller);
    const found=new Map();
-   await probe.evaluate(bg.scrollToPosition,0);
+   await page.evaluate(bg.scrollToPosition,0);
    for(let round=0;round<100;round++){
-    for(const tile of await snapshot(probe))found.set(tile.assetId||tile.key,tile);
+    for(const tile of await snapshot(page))found.set(tile.assetId||tile.key,tile);
     if(persistedTitles([...found.values()],planned))return;
-    const m=await probe.evaluate(bg.metrics);
+    const m=await page.evaluate(bg.metrics);
     if(m.top>=m.scroll-m.client-2)break;
-    await probe.evaluate(bg.scrollToPosition,m.top+Math.max(120,Math.floor(m.client*0.7)));
+    await page.evaluate(bg.scrollToPosition,m.top+Math.max(120,Math.floor(m.client*0.7)));
     await sleep(250);
-    const after=await probe.evaluate(bg.metrics);if(after.top<=m.top+2)break;
+    const after=await page.evaluate(bg.metrics);if(after.top<=m.top+2)break;
    }
    await sleep(1000);
   }
-  throw Error('SCENE_NAMING_FAILED: Scene titles did not persist in an independently loaded project. Existing clips preserved; no generation repeated.');
- }finally{await probe.close().catch(()=>{});}
+  throw Error('SCENE_NAMING_FAILED: Scene titles did not persist after reloading the project tab. Existing clips preserved; no generation repeated.');
 }
 async function ensure(page,story,targets,inventory,{log=()=>{},verify=verifyPersisted,sleep=wait}={}){
  const planned=plan(story,targets,inventory),verified=[];let changed=false;
