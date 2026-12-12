@@ -799,7 +799,15 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     import preset_cta
     cta=preset_cta.find(source,ROOT) if cfg['preset_cta_enabled'] else None
     map_camera = package.get('preset_id') == 'map-animation-new'
-    music = resolve_custom_bgm(cfg, package.get('preset_id') or package.get('preset'), ROOT)
+    preset_id = package.get('preset_id') or package.get('preset')
+    fantasy_score = preset_id == 'reference-emotional-fantasy-drama'
+    if fantasy_score:
+        cfg.update(voiceover_mode='native', clipper_captions_enabled=False,
+                   silence_removal_enabled=False)
+        cfg.pop('_audio_first_story', None)
+        music = ROOT / 'assets' / 'emotional_fantasy_score.mp3'
+    else:
+        music = resolve_custom_bgm(cfg, preset_id, ROOT)
     if music:
         log(f'Custom BGM selected: {music.name}')
     elif cfg['custom_bgm_enabled'] and cfg['custom_bgm_source'] == 'preset':
@@ -920,7 +928,9 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     if music:
         thumbnail_seconds = (info['duration']-end_card_start)/float(cfg['editing_speed']) if end_card_start is not None else 0.
         current = mix_custom_bgm(current,work/'custom_bgm.mp4',music,cfg,
-                                 result['duration'],result['duration']-thumbnail_seconds,result['audio'])
+                                 result['duration'],
+                                 result['duration'] if fantasy_score else result['duration']-thumbnail_seconds,
+                                 result['audio'] and not fantasy_score)
         result = probe(current)
     if cta:
         thumbnail_seconds=(info['duration']-end_card_start)/float(cfg['editing_speed']) if end_card_start is not None else 0.
