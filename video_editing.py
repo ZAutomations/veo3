@@ -57,7 +57,7 @@ def schema():
     rows.extend([
         dict(key='custom_bgm_enabled',label='Enable Custom BGM',default=True,page='finishing',group='Custom BGM'),
         dict(key='custom_bgm_source',label='Music source',default='preset',choices=['preset','manual'],page='finishing',group='Custom BGM'),
-        dict(key='custom_bgm_file',label='Custom BGM WAV / MP3',default='',page='finishing',group='Custom BGM'),
+        dict(key='custom_bgm_file',label='Custom BGM WAV / MP3 / M4A',default='',page='finishing',group='Custom BGM'),
         dict(key='custom_bgm_volume',label='Music volume (%)',default=18,min=0,max=100,step=1,page='finishing',group='Custom BGM'),
         dict(key='custom_bgm_ducking',label='Lower music under foreground audio',default=True,page='finishing',group='Custom BGM'),
     ])
@@ -762,15 +762,15 @@ def resolve_custom_bgm(cfg, preset, root):
         if not value:
             return None
         file = Path(value).expanduser().resolve()
-        if not file.is_file() or file.suffix.lower() not in ('.wav', '.mp3'):
-            raise ValueError('Choose an existing WAV or MP3 for Custom BGM.')
+        if not file.is_file() or file.suffix.lower() not in ('.wav', '.mp3', '.m4a'):
+            raise ValueError('Choose an existing WAV, MP3 or M4A for Custom BGM.')
         return file
 
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', preset or ''):
         return None
     from preset_reference_folders import asset_names
     library = (Path(root) / 'Preset References').resolve()
-    for candidate in asset_names(library, preset, 'BGM', ('.wav', '.mp3')):
+    for candidate in asset_names(library, preset, 'BGM', ('.wav', '.mp3', '.m4a')):
         folder, file = candidate.parent.resolve(), candidate.resolve()
         if not folder.is_relative_to(library) or not file.is_relative_to(folder):
             raise ValueError('Preset BGM path is outside its reference folder.')
@@ -805,7 +805,9 @@ def edit(source,values=None,report=None,output=None,story_file=None):
         cfg.update(voiceover_mode='native', clipper_captions_enabled=False,
                    silence_removal_enabled=False)
         cfg.pop('_audio_first_story', None)
-        music = ROOT / 'assets' / 'emotional_fantasy_score.mp3'
+        music = resolve_custom_bgm(
+            {**cfg, 'custom_bgm_enabled': True, 'custom_bgm_source': 'preset'}, preset_id, ROOT
+        ) or ROOT / 'assets' / 'emotional_fantasy_score.mp3'
     else:
         music = resolve_custom_bgm(cfg, preset_id, ROOT)
     if music:
@@ -930,7 +932,7 @@ def edit(source,values=None,report=None,output=None,story_file=None):
         current = mix_custom_bgm(current,work/'custom_bgm.mp4',music,cfg,
                                  result['duration'],
                                  result['duration'] if fantasy_score else result['duration']-thumbnail_seconds,
-                                 result['audio'] and not fantasy_score)
+                                 result['audio'])
         result = probe(current)
     if cta:
         thumbnail_seconds=(info['duration']-end_card_start)/float(cfg['editing_speed']) if end_card_start is not None else 0.
