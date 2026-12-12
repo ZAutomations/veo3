@@ -18,6 +18,116 @@
   ],
   "styles": [
     {
+      "id": "reference-emotional-fantasy-drama",
+      "name": "Emotional Fantasy Darama",
+      "style": "Photorealistic 3D CGI cinematic render, volumetric underwater caustics, soft particle atmospheric depth, contrasting dramatic daylight and vivid purple-gold bioluminescence, rich specular highlights on wet surfaces.",
+      "direction": "Pacing transitions from high-tension survival chase to serene emotional fantasy. Characters communicate purely through expressive eyes, subtle body language, and non-verbal vocalizations. Maintain consistent screen direction during action beats and switch to smooth orbital camera moves during enchanted sanctuary beats. CURRENT EVENTS / REPUTATIONAL RISK â€” FACTUAL AUTHORING AND BOUNDED RECOVERY\nTreat election outcomes, allegations, current wars and claims about public figures as sourced reporting, not unquestioned assertions. Distinguish polling, media projections, certified results and actual dates of taking office. Include the source and as-of date for consequential reporting; do not invent sources, dates, seat totals, quotes or accusations. Avoid categorical personal-blame or wrongdoing language unsupported by evidence. Describe institutional powers precisely: winning legislative seats does not itself remove a president or immediately transfer congressional control. Do not present illustrative maps/diagrams as official results, real footage or broadcaster output; use attribution without copied branding. Verified fact, attributed allegation and analysis remain distinct.\nIf Flow explicitly refuses a scene for reputational risk or misrepresenting current events, first audit its exact scene ID, displayed refusal, original narration, visuals, available sources and attached references. Preserve completed/active clips. When a genuinely compliant revision is possible, revise only the failed scene into accurate illustrative civic/institutional explanation: relevant buildings, maps, process boxes and qualified source-dated callouts, with no invented personal portrayal or accusation. Correct projection-versus-certification and effective-date ambiguity using verified evidence, preserving the educational meaning. For example, when source-supported, distinguish an attributed projection for the next Congress from its future term-start date and continuing presidential powers. This example is a pattern, not a reusable news fact or fixed date.\nKeep original scene ID, duration, aspect, visual style, matching references, narrator and sound cues. Preserve approved narration unless truthful factual qualification is needed. If source evidence is missing or fixing the claim would materially change the story, stop for review rather than inventing a fact or silently turning news into a hypothetical. Do not disguise the same prohibited claim with synonyms, omit attribution to conceal it, or separate audio/visuals to bypass a restriction. Submit at most one substantive compliant revision for that failed scene, confirm its actual result, and stop for review if refused again. Never replay a full batch, completed clip or active generation. Instructions reduce avoidable factual ambiguity; they cannot guarantee acceptance.\nPROMINENT PEOPLE â€” HIGH PRIORITY DOCUMENTARY COMPLIANCE\nPreserve verified real names, roles, dates and approved factual narration. A real named politician, president, celebrity, historical leader or commander does not automatically require any generated human representation. Do not automatically generate portraits, dummy/faceless busts, lookalikes, impersonations or cloned voices for real prominent people. Identify them when useful with an exact short name/role label beside a relevant map location, institutional symbol, government building, timeline or source-supported document, with a restrained popup SFX. Generic anonymous institutional workers may appear only where the scene actually needs them, never as disguised representations of a named leader. Fictional original recurring characters retain their own preset designs.\nUse authentic licensed/authorized imagery only through a supported workflow and subject to provider permissions; never claim licensing or footage access without evidence. No aliases, coded descriptions or fictional labels to conceal a prohibited likeness. No fake speeches, quotations, interviews, private meetings or archival evidence. Keep one assigned documentary narrator; never imitate the real person's voice.\nBuild each scene's visual plan from its own narration and actual shot requirements. Include only necessary places, objects, actions and references; do not inject every story-wide public figure or location into every clip. Preserve exact supported labels, quantities, qualifiers, duration, aspect, shot order and scene ID. Never invent zero values. Visual and narration separation is optional only when the actual workflow supports it; do not silently remove native narration.\nFor an explicit prominent-person policy refusal, identify the exact failed scene and displayed reason, audit completed and active scene IDs, and inspect its actual prompt and attached references. Make at most one substantive compliant revision using genuinely event-focused documentary visuals in place of unnecessary likeness/voice requests. Preserve verified facts and narration unless a substantive issue requires review. Submit only that failed scene; verify safe relevant references. If refused again or the underlying subject cannot be made compliant, stop for manual review. Never bypass moderation, disguise a likeness or replay completed/generating scenes. These rules override automatic portrait/bust decoration. They reduce avoidable conflicts; they do not guarantee provider approval.\nSHARED PRODUCTION AND RECOVERY: Keep each topic concretely visible, with a specific first-three-second hook and a complete payoff. Retain analyzed character identities, clothing, materials and topic-driven locations. Use motivated camera departure/travel/arrival only where spatially coherent; retain locked cameras and deliberate cuts when the style requires them. When graphics belong to the analyzed style or user request, specify the exact target, local timing, animated icon/badge/arrow/ring, tracking and fade within its Shot/Effect; never rely on a global graphics sentence or contradict it with Effect: None. Do not force graphics into a style that excludes them. Music follows the analyzed audio DNA and scene mood, quietly beneath speech; preserve no-music and silent modes. Before retrying audit requested scene IDs, ready assets, active generations, missing scenes and exact errors. Preserve completed and generating clips. For an identified policy failure only, apply a bounded substantive compliant visual revision, never conceal prohibited likenesses or bypass filters; repeated refusal stops for review. Reuse and verify required matching character/location reference images and established voice using project asset tools; never duplicate references or substitute an irrelevant location. Preserve scene IDs, approved facts, appropriate spoken lines and video settings. Do not claim attachment or generation success without verifying actual tool results.",
+      "camera": "Dynamic mix of low-angle water tracking, bird's-eye overhead dives, smooth 360-degree orbital crane shots around emotional pivots, and slow linear push-ins landing on detailed facial reactions.",
+      "sound_style": "Continuous melodic vocal soundtrack acting as narrative spine, heavy low-end aquatic sub-bass, crisp water foley (sloshing, splashes, deep cavern rumbles), and magical energy shimmer SFX.",
+      "ready_script_mode": "narrated_visual",
+      "reference_cast": [
+        {
+          "name": "Siren",
+          "type": "human",
+          "gender": "female",
+          "description": "Enchanting underwater fantasy figure with glowing violet eyes, iridescent scale-dusted cheekbones, ornate shell and pearl hair accessories, and continuous bioluminescent purple rim lighting."
+        },
+        {
+          "name": "Wanderer",
+          "type": "human",
+          "gender": "male",
+          "description": "Athletic male explorer with dark shoulder-length wet hair, neatly trimmed beard, light hazel eyes, wearing a dark blue and black technical suit."
+        }
+      ],
+      "aspect_ratio": "9:16",
+      "default_clips": 8,
+      "scene_seconds": 8,
+      "analysis_dna": {
+        "locked": [
+          "Photorealistic 3D CGI texture and lighting model",
+          "Continuous non-verbal vocal melody driving emotional beats",
+          "Dual lighting setup: harsh surface daylight transitioning to vibrant magical bioluminescence",
+          "No spoken character dialogue; gesture and facial expression focused"
+        ],
+        "controlled": [
+          "Pacing contrast: 2-3 second action cuts shifting to 6-8 second lingering sanctuary takes",
+          "Camera grammar: aerial dive -> tracking chase -> slow orbital push-in -> close reaction",
+          "Palette shift from cold oceanic blue to warm magenta, pink, and gold"
+        ],
+        "free": [
+          "Specific aquatic flora and fauna types",
+          "Exact character clothing details adapted to specific story theme",
+          "Environmental props and background rock structures"
+        ],
+        "avoid": [
+          "Direct spoken dialogue or lip-sync audio",
+          "Flat daylight lighting without directional contrast or particle glow",
+          "Abrupt dynamic camera stops without motion deceleration",
+          "Graphic violence or unrefined non-magical gore"
+        ],
+        "creative_formula": [
+          "Hook with immediate confrontation or discovery",
+          "Escalate into overwhelming scale or peril",
+          "Pivot via unexpected magical healing or rescue",
+          "Payoff with gentle emotional bonding and mutual relief"
+        ],
+        "topic_adaptation": [
+          "Adapt underwater grotto elements into glowing forest glades, cavernous crystal shrines, or bioluminescent sci-fi bays depending on prompt context.",
+          "Preserve the emotional trajectory of high tension resolving into serene wonder regardless of physical setting."
+        ],
+        "evidence_map": [
+          "Source 1 [00:00 - 00:07]: Medium close-up encounter establishing glowing eye motif",
+          "Source 1 [00:26 - 01:19]: Aerial to interior POV shift during creature encounter",
+          "Source 1 [03:02 - 04:48]: Slow orbital crane tracking through bioluminescent grotto",
+          "Source 1 [06:20 - 06:33]: Linear push-in on glowing palm healing sequence"
+        ],
+        "delivery_rules": [
+          {
+            "kind": "visual",
+            "priority": "locked",
+            "when": "Subject flees threat",
+            "instruction": "Maintain consistent leftward screen direction tracking shot across multiple cut angles.",
+            "source": 1,
+            "start": 7,
+            "end": 26
+          },
+          {
+            "kind": "visual",
+            "priority": "controlled",
+            "when": "Character revives or awakens",
+            "instruction": "Start with extreme close-up on fluttering eyes, rack focus to observer character in shot-reverse-shot.",
+            "source": 1,
+            "start": 400,
+            "end": 465
+          },
+          {
+            "kind": "sfx",
+            "priority": "controlled",
+            "when": "Entity expresses protective dominance",
+            "instruction": "Layer sharp high-frequency screech/hiss sound design over brief musical pause.",
+            "source": 1,
+            "start": 366,
+            "end": 370
+          }
+        ]
+      },
+      "label": "Emotional Fantasy Darama",
+      "derived_video_preset": true,
+      "cast_types": [
+        "human"
+      ],
+      "cast_count": 2,
+      "narration_scope": "all",
+      "narrated": true,
+      "silent_cast": true,
+      "whisk": "Photorealistic 3D CGI cinematic render, volumetric underwater caustics, soft particle atmospheric depth, contrasting dramatic daylight and vivid purple-gold bioluminescence, rich specular highlights on wet surfaces.",
+      "location_medium": "Photorealistic 3D CGI cinematic render, volumetric underwater caustics, soft particle atmospheric depth, contrasting dramatic daylight and vivid purple-gold bioluminescence, rich specular highlights on wet surfaces.",
+      "seconds": 8,
+      "duration": 64,
+      "default_clip_count": 8,
+      "default_duration": 64
+    },
+    {
       "id": "reference-geotok-3d-map-animation",
       "name": "GEOTOK 3DMapAnimation",
       "style": "Full-bleed vivid satellite relief with deep electric cobalt seas, bright turquoise coastal shallows, rich emerald and jade vegetation, warm amber and ochre dry terrain, and crisp ivory snow with cool blue shadows. Maintain recognizable real geography and readable relief. Keep this terrain palette consistent across wide views, rapid zooms, local holds and pullbacks, even away from highlighted targets. Ground the story in recognizable coastlines and relief. A saturated perimeter and translucent tint isolate the subject. Layer bold editorial graphics above it: simple flat glyphs, illustrative avatars, occasional dimensional object, thick contrasting text edge and discrete shadow. Keep the geographic silhouette readable.",
