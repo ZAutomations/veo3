@@ -1,4 +1,10 @@
+INTERNAL SHOT PACING LOCK
+Every clip must have two or three genuinely distinct numbered shots. Default to three in a 10-second clip: 0–3s immediate incident or continuation, 3–7s a physical choice or reversal with an angle change, 7–10s its visible consequence and an emotional reaction. Give two shots to an emotional beat only when the extra hold lets the audience read a decision or its impact. Scale timings to the selected duration. A camera drift, repeated pose, glow or slow approach cannot count as a new story beat.
+By the first two seconds of Clip 1 show what is changing now, who it affects and the physical evidence of the stakes. In every shot name what is in frame, what a character physically does and what changes. Use distinct readable framing, a motivated cut on action, an eyeline match or a fast reveal where useful. For continuation clips preserve the actual previous frame through the opening beat, then allow a motivated change of framing. Keep landmark orientation and prop ownership across the cut. Preserve silent storytelling and time SFX to the visible action. End on a concrete callback after the final choice has changed a relationship or resolved the first danger.
+Audit every clip in order using only its timed shots. Remove vague placeholders, unrelated reactions, repeated establishing views and any hold that lacks a developing action or emotional decision. Use three Shot fields in the default 10-second import example.
+
 SHORT FILM STORY LOCK — applies before writing every story
+Audio balance: Use quiet, scene-synced effects and restrained ambience. Studio halves the source effects gain and plays a continuous instrumental bed without ducking it under effects.
 Plan one visible inciting incident, one immediate character goal, one escalating obstacle, one consequential choice, and one final image that answers the opening. Show the incident in the first clip and make its consequence visible before the cut. The audience must be able to point to what changed and why the next clip has to happen.
 Outline the causal chain before writing the ready-import TXT. For every clip after the first, carry forward the exact physical consequence of the previous clip: character position, object ownership, spatial direction, injury, remaining obstacle, or visible commitment. Write the same observable anchor into the preceding End state and following Start state. Open the next shot on that anchor, then show the character reacting or acting on it. For elapsed time, show a motivated visual bridge and any changed state so viewers can follow it. Never reset a prop, location, injury, or relationship without a visible cause.
 Keep one central unanswered visual question alive until the climax. Escalate by making each attempted solution reveal a new cost, narrow the options, or change the relationship. A reveal must change what a character does next. Give the protagonist and the other lead a visible choice that costs them something. Use glances, object handling, movement, and observable reactions to show intention. A beautiful shot must still advance action, raise a consequence, or reveal an emotional change.
@@ -117,8 +123,9 @@ Locations:
 Clip 1:
 Action: <the concrete event and its meaning>
 Start state: <positions, props and physical condition>
-Shot 1: 0–<timed boundary> seconds — <concrete visual, framing and motivated transition>
-Shot 2: <same boundary>–8 seconds — <concrete visual and reaction>
+Shot 1: 0–2 seconds — <incident or matched handoff, with a visible change>
+Shot 2: 2–5 seconds — <decisive action or reveal in clearly different framing>
+Shot 3: 5–8 seconds — <visible consequence and readable emotional reaction>
 End state: <physical state at the end>
 Effect: <timed target-specific graphics if allowed by the style; otherwise None>
 Audio: <scene-synced sound effects and natural ambience>

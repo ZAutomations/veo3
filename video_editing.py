@@ -737,6 +737,8 @@ def mix_custom_bgm(source, target, music, cfg, duration, story_end, has_audio):
     )
     if has_audio:
         foreground = '[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad'
+        if cfg.get("_fantasy_sfx_half"):
+            foreground += ",volume=0.5"
         if cfg['custom_bgm_ducking']:
             filters = (foreground + ',asplit[main][control];' + music_filter + ',asplit[steady][dynamic];'
                        '[steady]volume=0.7[floor];'
@@ -802,6 +804,8 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     preset_id = package.get('preset_id') or package.get('preset')
     fantasy_score = preset_id == 'reference-emotional-fantasy-drama'
     if fantasy_score:
+        cfg["_fantasy_sfx_half"] = True
+        cfg["custom_bgm_ducking"] = False
         cfg.update(voiceover_mode='native', clipper_captions_enabled=False,
                    silence_removal_enabled=False)
         cfg.pop('_audio_first_story', None)

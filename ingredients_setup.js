@@ -50,14 +50,87 @@ function videoControl({ action, ratio }) {
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 }
 
-async function prepareVideo(page, { model = 'Flow', ratio = 'Flow', log = () => {} } = {}) {
+// Read back the selected duration before submitting a paid generation.
+async function setClipSeconds(page, seconds, openSettings = false) {
+    const state = action => page.evaluate(({ seconds, action }) => {
+        const visible = el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+        const label = el => (el.querySelector('.toggle-text')?.textContent || el.innerText || '').trim();
+        const match = value => new RegExp('^' + seconds + '\\s*(?:s|sec(?:onds?)?)$', 'i').test(value);
+        const radios = [...document.querySelectorAll('button[role="radio"]')].filter(visible);
+        const radio = radios.find(el => match(label(el)));
+        if (radio) {
+            if (radio.getAttribute('aria-checked') === 'true') return true;
+            if (action) radio.click();
+            return false;
+        }
+        const picker = [...document.querySelectorAll('button[aria-label]')].filter(visible)
+            .find(el => /duration|generation length/i.test(el.getAttribute('aria-label')));
+        if (!picker) return false;
+        const selected = picker.getAttribute('aria-label').match(/(\d+)\s*(?:s|sec(?:onds?)?)\b/i);
+        if (selected && Number(selected[1]) === seconds) return true;
+        if (!action) return false;
+        const entry = [...document.querySelectorAll('[role="menuitemradio"], [role="menuitem"], [role="option"]')]
+            .filter(visible).find(el => match(label(el)));
+        if (entry) entry.click();
+        else picker.click();
+        return false;
+    }, { seconds, action });
+    if (openSettings && !await state(false)) {
+        await page.evaluate(() => {
+            if ([...document.querySelectorAll('input[aria-label="Extend Length"]')].some(el => el.getBoundingClientRect().width)) return;
+            const buttons = [...document.querySelectorAll('button[aria-label="Settings trigger"]')]
+                .filter(el => el.getBoundingClientRect().width > 0 && !el.disabled);
+            if (buttons.length === 1) buttons[0].click();
+        });
+    }
+    const sliderSelector = openSettings
+        ? 'input[type="range"][aria-label="Extend Length"]'
+        : 'input[type="range"][aria-label="Length"]';
+    const activeLength = () => page.evaluate(selector => {
+        const sliders = [...document.querySelectorAll(selector)].filter(el => el.getBoundingClientRect().width);
+        const summaries = [...document.querySelectorAll('button[aria-label="Settings trigger"]')]
+            .filter(el => el.getBoundingClientRect().width && /\b\d+s\b/i.test(el.innerText));
+        if (sliders.length !== 1 || summaries.length !== 1) return null;
+        const match = summaries[0].innerText.match(/\b(\d+)s\b/i);
+        return match ? Number(match[1]) : null;
+    }, sliderSelector);
+    if (openSettings) {
+        await page.waitForSelector(sliderSelector, { visible: true, timeout: 3000 }).then(
+            handle => handle.dispose(), () => null
+        );
+    }
+    const current = await activeLength();
+    if (current !== null) {
+        const slider = await page.waitForSelector(sliderSelector, { visible: true, timeout: 3000 });
+        try {
+            await slider.focus();
+            for (let step = 0; step < Math.abs(seconds - current); step++) {
+                await page.keyboard.press(seconds > current ? 'ArrowRight' : 'ArrowLeft');
+            }
+        } finally {
+            await slider.dispose();
+        }
+    }
+    for (let attempt = 0; attempt < 4; attempt++) {
+        if (await activeLength() === seconds || await state(true)) {
+            if (openSettings) await page.evaluate(selector => {
+                if (![...document.querySelectorAll(selector)].some(el => el.getBoundingClientRect().width)) return;
+                const trigger = [...document.querySelectorAll('button[aria-label="Settings trigger"]')]
+                    .find(el => el.getBoundingClientRect().width);
+                trigger?.click();
+            }, sliderSelector);
+            return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 350));
+    }
+    throw Error('Flow did not confirm ' + seconds + ' seconds in the active composer. Nothing submitted.');
+}
+
+async function prepareVideo(page, { model = 'Flow', ratio = 'Flow', seconds, log = () => {} } = {}) {
     if (!['Flow', '16:9', '9:16', '1:1'].includes(ratio)) throw Error('Unsupported Ingredients video ratio: ' + ratio);
     // This engine creates clip 1 with Ingredients and scenes 2+ with Extend.
-    // Flow currently supports that chain only when the first clip is a Veo 3.1
-    // Lite/Fast generation. Quality has no Ingredients support and Gemini Omni
-    // cannot be extended yet.
-    if (model !== 'Flow' && !/^Veo 3\.1 - (?:Lite|Fast)(?:\s|$)/i.test(model)) {
-        throw Error(`Video model "${model}" is incompatible with the Ingredients + Extend pipeline. Use Veo 3.1 - Lite or Veo 3.1 - Fast.`);
+    if (model !== 'Flow' && !/^(?:Veo 3\.1 - (?:Lite|Fast)(?:\s|$)|(?:Gemini\s+)?Omni\s+(?:1\.2\s+Flash|Flash\s+1\.2)$)/i.test(model)) {
+        throw Error(`Video model "${model}" is incompatible with the Ingredients + Extend pipeline. Use Omni 1.2 Flash, Veo 3.1 - Lite, or Veo 3.1 - Fast.`);
     }
     // Ingredients generation runs with Agent Mode off. Configure the compact
     // project prompt settings directly: Video -> Ingredients -> ratio -> model.
@@ -188,13 +261,14 @@ async function prepareVideo(page, { model = 'Flow', ratio = 'Flow', log = () => 
             ratio: ratio === 'Flow' || checked(ratio), x1: checked('x1') };
     }, { model, ratio });
     if (!verified.ok) throw Error('Compact Ingredients video settings did not verify: ' + JSON.stringify(verified));
-    if (!/^Veo 3\.1 - (?:Lite|Fast)(?:\s|$)/i.test(verified.model)) {
-        throw Error(`Flow currently selected "${verified.model}". Ingredients + Extend requires Veo 3.1 - Lite or Veo 3.1 - Fast.`);
+    if (!/^(?:Veo 3\.1 - (?:Lite|Fast)(?:\s|$)|(?:Gemini\s+)?Omni\s+(?:1\.2\s+Flash|Flash\s+1\.2)$)/i.test(verified.model)) {
+        throw Error(`Flow currently selected "${verified.model}". Ingredients + Extend requires Omni 1.2 Flash, Veo 3.1 - Lite, or Veo 3.1 - Fast.`);
     }
 
+    if (seconds) await setClipSeconds(page, seconds);
     await page.keyboard.press('Escape');
     log(`Ingredients video settings ready: Video / Ingredients / ${verified.model} / ${ratio} / x1; Agent Mode off.`);
     log('Clip 1 uses image ingredients; later Extend clips inherit continuity from the preceding clip (Flow does not allow ingredient chips in Extend).');
 }
 
-module.exports = { prepareReferences, prepareVideo, videoControl };
+module.exports = { prepareReferences, prepareVideo, setClipSeconds, videoControl };

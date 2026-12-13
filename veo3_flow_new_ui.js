@@ -304,7 +304,8 @@ class Veo3FlowNewUI {
         this._editorSeen = false;
         // Flow requires Veo 3.1 Lite for Extend. The first Ingredients clip may
         // use Lite or Fast, but that choice must not leak into this setting.
-        this.extendModel = opts.extendModel || CONFIG.EXTEND_MODEL;
+        this.extendModel = opts.extendModel || (/^(?:Gemini\s+)?Omni\s+(?:1\.2\s+Flash|Flash\s+1\.2)$/i.test(opts.videoModel || '')
+            ? opts.videoModel : CONFIG.EXTEND_MODEL);
         this.okScenes = []; // scene numbers that exist on the timeline
         this.sequenceSuspect = false; // set when a clip may have landed out of order
 
@@ -475,6 +476,7 @@ class Veo3FlowNewUI {
         }
         this.scenes = data.scenes;
         this.story = data;
+        this.sceneSeconds = Number(data.scene_seconds || CONFIG.SCENE_SECONDS);
         this.characterReferences = data.character_references || data.characterReferences || {};
         // Scenes 2+ are made by arming Extend, which carries the previous clip's
         // last frame forward. The prompt typed there should say what happens
@@ -501,7 +503,10 @@ class Veo3FlowNewUI {
         // strong instruction to redesign the people. Derive continuation-only
         // prompts automatically and preserve any hand-written entries already
         // present in the file.
-        try {
+        if (data.preset_id === 'reference-emotional-fantasy-drama') {
+            this.extendPrompts = require('./extend_prompts').writeFantasyExtendPrompts(this.jsonFilePath, data);
+            log(`   Ingredients: loaded ${Object.keys(this.extendPrompts).length} structured continuation prompt(s).`);
+        } else try {
             const { deriveExtendPrompts } = require('./extend_prompts.js');
             const derived = deriveExtendPrompts(data, data.scenes.length);
             if (derived.ok) {
@@ -669,6 +674,7 @@ class Veo3FlowNewUI {
     }
 
     buildIdentityLockedExtendPrompt(scene, prompt) {
+        if (this.story?.preset_id === 'reference-emotional-fantasy-drama') return prompt;
         const directed = require('./dialogue_shot_plan').shotPlan(this.story, scene, { extend: true });
         if (directed) return 'STRICT CONTINUITY: preserve the preceding clip\'s character identities and setting.\n' + directed.prompt;
         const required = this.refsFor(scene);
@@ -858,6 +864,9 @@ class Veo3FlowNewUI {
     // composer remains authoritative in that state.
     extendArmedJs() {
         return (() => {
+            const modernPrompt = document.querySelector('[contenteditable="true"][aria-label="What happens next?"]');
+            const exit = document.querySelector('button[aria-label="Exit extend mode"]');
+            if (modernPrompt?.getBoundingClientRect().width && exit?.getBoundingClientRect().width) return true;
             const ph = document.querySelector('.prosemirror-placeholder');
             if (ph && /What happens next/i.test(ph.textContent || '')) return true;
             const pm = document.querySelector('.ProseMirror');
@@ -1348,7 +1357,7 @@ async uploadRefViaSendKeys(filePath) {
     }
 
     // ── scene 1 (project grid, text-to-video) ─────────────────────
-    async prepareScene1(scene) {
+    async prepareScene1(scene, handoff) {
         banner(`🎬 SCENE 1 SETUP: ${scene.scene_title || 'Scene 1'}`);
         if(this.skipRefs){
             // Reuse the project images, but attach them to the NEW clip-1
@@ -1359,7 +1368,7 @@ async uploadRefViaSendKeys(filePath) {
         // prompt box must be the "What do you want to create?" one
         if (this.opts.videoModel || this.opts.aspect || this._refsGenerated) {
             await require('./ingredients_setup').prepareVideo(this.page, {
-                model: this.opts.videoModel || 'Flow', ratio: this.opts.aspect || 'Flow', log,
+                model: this.opts.videoModel || 'Flow', ratio: this.opts.aspect || 'Flow', seconds: this.sceneSeconds === 10 ? 10 : undefined, log,
             });
         }
         if (!this._refsGenerated && !this.opts.noUploadRefs) await this.uploadStoryRefs(scene);
@@ -1376,6 +1385,14 @@ async uploadRefViaSendKeys(filePath) {
             const attached = await this.selectRefsForScene(scene, 1);
             if (!this.skipRefs && required.length && !attached) {
                 throw Error('scene 1: not all required ingredients were attached; generation was not started');
+            }
+        }
+        if (handoff?.frame) {
+            const before = await this.ingredientChipState();
+            const selected = await this.uploadRef(handoff.frame);
+            const after = await this.ingredientChipState();
+            if (!selected || after.disabled || after.count !== before.count + 1) {
+                throw Error('RECOVERY_REVIEW_REQUIRED: Last frame attachment could not be verified. Nothing submitted.');
             }
         }
         // Capture the prompt's actual reference-chip count before adding voice.
@@ -1400,6 +1417,7 @@ async uploadRefViaSendKeys(filePath) {
         log('');
         const firstClipBefore=await require('./ingredients_first_clip').snapshot(this.page);
         if (this.opts.autoStart) {
+            if (handoff) handoff.beforeSubmit(firstClipBefore);
             await this.clickStartGeneration();
             await this.autoApproveCredits();
             log('Batch: first-clip generation submitted and confirmed.');
@@ -1436,7 +1454,7 @@ async uploadRefViaSendKeys(filePath) {
             if (st.__error) continue;
             const completedFirst=await require('./ingredients_first_clip').snapshot(this.page);
             const readyFirst=require('./ingredients_first_clip').newlyCompleted(completedFirst,firstClipBefore);
-            if(readyFirst){await require('./ingredients_first_clip').openCompleted(this,readyFirst,{log});return;}
+            if(readyFirst){if(handoff)handoff.onCompleted(readyFirst);await require('./ingredients_first_clip').openCompleted(this,readyFirst,{log});return;}
             if (st.creditsOut || await this.checkCreditsOut()) throw new Error('CREDITS_EXHAUSTED');
             if (st.approve) await this.autoApproveCredits();
             if (st.failed) throw new Error('Scene 1 generation FAILED in browser');
@@ -1634,7 +1652,7 @@ async uploadRefViaSendKeys(filePath) {
                 // which model suffix appears. Prefer the configured model, then
                 // fall back to any Veo extend entry so a plan change can't stall.
                 const items = [...ov.querySelectorAll('button, [role=menuitem], a, [role=option]')]
-                    .filter(x => /extend/i.test(x.innerText || '') && /veo/i.test(x.innerText || ''));
+                    .filter(x => /extend/i.test(x.innerText || '') && /(?:veo|omni|keyboard_double_arrow_right)/i.test(x.innerText || ''));
                 if (!items.length) {
                     // Dump what the menu DOES hold - far more useful than a bare
                     // "no item" when a plan or a label changes underneath us.
@@ -1647,12 +1665,16 @@ async uploadRefViaSendKeys(filePath) {
                     const l = el.querySelector('.label');
                     return ((l ? l.textContent : el.innerText) || '').trim();
                 };
-                const key = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-                const pref = items.find(x => key(labelOf(x).replace(/^extend\s*\(/i, '').replace(/\)$/, '')) === key(wantModel));
-                if (!pref && strictModel) return { state: 'model-unavailable', offered: items.map(labelOf) };
-                const item = pref || items[0];
+                const key = value => value.toLowerCase()
+                    .replace(/(?:gemini\s+)?omni\s+(?:flash\s+1\.2|1\.2\s+flash)|omni\s+extend/gi, 'omni12flash')
+                    .replace(/[^a-z0-9]/g, '');
+                const pref = items.find(x => key(labelOf(x).replace(/^extend\s*\(/i, '').replace(/\)$/, '')) === key(wantModel) || (/omni/i.test(wantModel) && /^omni\s+extend$/i.test(labelOf(x))));
+                const omniEntry = /omni/i.test(wantModel) && items.length === 1
+                    && /^Extend$/i.test(labelOf(items[0]).replace('keyboard_double_arrow_right', '').trim()) ? items[0] : null;
+                if (!pref && !omniEntry && strictModel) return { state: 'model-unavailable', offered: items.map(labelOf) };
+                const item = pref || omniEntry || items[0];
                 item.click();
-                return { state: 'clicked', model: labelOf(item).slice(0, 70), preferred: !!pref,
+                return { state: 'clicked', model: labelOf(item).slice(0, 70), preferred: !!(pref || omniEntry),
                          available: items.map(x => labelOf(x).slice(0, 70)) };
             }, this.extendModel, this.sel, !!this.opts.videoModel && this.opts.videoModel !== 'Flow');
             if (picked && picked.state === 'model-unavailable') {
@@ -1804,7 +1826,58 @@ async uploadRefViaSendKeys(filePath) {
     // timeline. It can remain there after a real generated clip is appended,
     // so it is neither a pending job nor a completion signal. Count only video
     // clips for resume validation and generation completion.
+    omniContinuationCheckpoint(next) {
+        if (!/omni/i.test(this.extendModel || '')) return null;
+        const url = this.page.url().split('?')[0];
+        const project = url.match(/\/project\/([a-f0-9-]+)\/edit\/[a-f0-9-]+$/i);
+        if (!project) return null;
+        const file = path.join(this.storyDir, 'omni_extend_' + project[1] + '.json');
+        if (next) {
+            const temp = file + '.' + process.pid + '.tmp';
+            fs.writeFileSync(temp, JSON.stringify({ ...next, url, clipSeconds: this.sceneSeconds }) + '\n');
+            fs.renameSync(temp, file);
+        }
+        if (!fs.existsSync(file)) return null;
+        const checkpoint = JSON.parse(fs.readFileSync(file, 'utf8'));
+        return checkpoint.url === url && checkpoint.clipSeconds === this.sceneSeconds ? checkpoint : null;
+    }
+
+    async inspectOmniCombined() {
+        if (!/omni/i.test(this.extendModel || '')) return null;
+        const snapshot = await this.evalJs(() => {
+            const visible = el => el.getBoundingClientRect().width > 0;
+            const videos = [...document.querySelectorAll('video')].filter(visible);
+            const clips = [...document.querySelectorAll('.timeline-contents .clip')]
+                .filter(el => !el.classList.contains('extend-composing'));
+            if (videos.length !== 1 || clips.length !== 1) return null;
+            const busy = [...document.querySelectorAll('button')].some(button =>
+                visible(button) && /^stop(?: generation)?$/i.test(button.getAttribute('aria-label') || ''));
+            return { seconds: videos[0].duration, text: document.body.innerText, busy };
+        });
+        if (!snapshot || !Number.isFinite(snapshot.seconds)) return null;
+        const count = Math.round(snapshot.seconds / this.sceneSeconds);
+        if (count < 2 || Math.abs(snapshot.seconds - count * this.sceneSeconds) > 0.45) return null;
+        if (snapshot.busy) return null;
+        const scene = this.scenes[count - 1];
+        const checkpoint = this.omniContinuationCheckpoint();
+        const verifiedSubmission = checkpoint?.scene === count
+            && checkpoint.previous === count - 1
+            && checkpoint.endState === scene?.end_state;
+        const normalize = text => String(text || '').replace(/\s+/g, ' ').trim();
+        const ending = normalize(scene?.end_state);
+        const confirmed = ending && normalize(snapshot.text).includes('CLOSING FRAME: ' + ending);
+        if (!confirmed && !verifiedSubmission) {
+            throw Error(`RECOVERY_REVIEW_REQUIRED: Omni asset is ${snapshot.seconds.toFixed(2)}s but the displayed prompt does not confirm Scene ${count}. Open the last correctly extended version before retrying. No scene was repeated.`);
+        }
+        if (verifiedSubmission && !checkpoint.completed) {
+            this.omniContinuationCheckpoint({ ...checkpoint, completed: true });
+        }
+        return { count, seconds: snapshot.seconds };
+    }
+
     async countCompletedClips() {
+        const combined = await this.inspectOmniCombined();
+        if (combined) return combined.count;
         const n = await this.evalJs((sel) => [...document.querySelectorAll(sel)]
             .filter(c => !c.classList.contains('extend-composing') &&
                 !c.querySelector('.extend-placeholder-text')).length, this.sel.clipsSelector);
@@ -1817,7 +1890,7 @@ async uploadRefViaSendKeys(filePath) {
         // duration alone is not completion. Combine the slot lifecycle, the
         // Stop control and the minimum wait before moving to the next scene.
         const minWaitMs = CONFIG.minClipWaitMs;   // never proceed before this
-        const target = prevSeconds + CONFIG.SCENE_SECONDS - 1;
+        const target = prevSeconds + this.sceneSeconds - 1;
         const deadline = Date.now() + CONFIG.maxGenerationMs;
 
         log(`   Waiting ${Math.round(minWaitMs / 1000)}s minimum for scene ${sceneNum} clip to generate...`);
@@ -1858,7 +1931,12 @@ async uploadRefViaSendKeys(filePath) {
             if (st && st.approve) await this.autoApproveCredits();
             if (st && st.failed) { failedEarly = true; break; }
             if (st && st.generating) sawGenerating = true;
-            const completed = await this.countCompletedClips();
+            const combined = !st?.generating && await this.inspectOmniCombined();
+            if (combined?.count === sceneNum) {
+                log(`   Verified combined Omni asset through scene ${sceneNum} (${combined.seconds.toFixed(2)}s).`);
+                return combined.seconds;
+            }
+            const completed = st?.generating ? completedBefore : await this.countCompletedClips();
             const generationStopped = !sawGenerating || !st || !st.generating;
             // The insertion control can remain after generation. The only safe
             // completion signal is a new real clip plus generation stopping.
@@ -2007,12 +2085,24 @@ async uploadRefViaSendKeys(filePath) {
 async doExtendScene(scene, sceneNum) {
         const completedAtEntry = await this.countCompletedClips();
         const expectedBefore = sceneNum - 1;
+        const pending = this.omniContinuationCheckpoint();
+        if (pending && !pending.completed && pending.scene >= sceneNum) {
+            throw Error(`RECOVERY_REVIEW_REQUIRED: Omni Scene ${pending.scene} already has a submitted continuation checkpoint. Wait for its result before retrying; no duplicate was submitted.`);
+        }
         if (completedAtEntry !== expectedBefore) {
             throw new Error(`scene ${sceneNum}: timeline has ${completedAtEntry} completed clips; expected ${expectedBefore}. ` +
                 'Stopping before another prompt is added.');
         }
         const baseSelected = await this.clickNewestCompletedClip();
         if (!baseSelected) throw new Error(`scene ${sceneNum}: could not select completed clip ${expectedBefore}`);
+        if (await this.inspectOmniCombined()) {
+            log('   Refreshing the verified combined Omni asset before opening Extend.');
+            await this.page.reload({ waitUntil: 'domcontentloaded' });
+            await this.ensureEditor();
+            if (await this.countCompletedClips() !== expectedBefore || !await this.clickNewestCompletedClip()) {
+                throw Error('RECOVERY_REVIEW_REQUIRED: Could not verify the combined asset after refresh. Nothing submitted.');
+            }
+        }
         const totalBefore = await this.countClips();
         const pendingBefore = await this.countEmptySlots();
         if (pendingBefore > 1) {
@@ -2024,7 +2114,7 @@ async doExtendScene(scene, sceneNum) {
         // reuses the existing slot instead of stacking another one.
         this.clipsBeforeExtend = completedAtEntry;
         const rawPrev = await this.getTimelineSeconds();
-        const prev = this.clipsBeforeExtend * CONFIG.SCENE_SECONDS;
+        const prev = this.clipsBeforeExtend * this.sceneSeconds;
         log(`   📏 Timeline before: ${rawPrev}s shown; ${this.clipsBeforeExtend} completed clip(s) (${prev}s)`);
         if (pendingBefore === 1) {
             log('   ♻️  Reusing the unfinished "Prompt to extend" slot from the previous attempt.');
@@ -2037,7 +2127,12 @@ async doExtendScene(scene, sceneNum) {
         // Old Flow exposed a child marker; current Flow exposes a whole
         // .clip.extend-composing node. Accept either the detected pending slot
         // or one newly-added structural clip. Reject only when neither changed.
-        if (slotsAfterArm === 0 && this.clipsAfterArm <= this.clipsBeforeExtend) {
+        const modernExtend = await this.evalJs(() => {
+            const visible = selector => [...document.querySelectorAll(selector)].some(el => el.getBoundingClientRect().width);
+            return visible('[contenteditable="true"][aria-label="What happens next?"]')
+                && visible('button[aria-label="Exit extend mode"]');
+        });
+        if (slotsAfterArm === 0 && this.clipsAfterArm <= this.clipsBeforeExtend && modernExtend !== true) {
             throw new Error('no empty slot was reserved after arming - extend did not engage');
         }
         // Ingredients/References-to-Video and Extend are separate Flow modes.
@@ -2045,6 +2140,7 @@ async doExtendScene(scene, sceneNum) {
         // newly attached image or voice ingredient chips. Clear any chip left
         // by an older failed run before writing/submitting this continuation.
         await this.removeIngredientChipsFromExtend();
+        if (this.sceneSeconds === 10) await require('./ingredients_setup').setClipSeconds(this.page, 10, true);
         // Continuation prompt if one was derived for this scene, else the
         // scene's own prompt. The derived one exists precisely because the
         // scene's own prompt re-establishes the film rather than continuing it.
@@ -2053,6 +2149,7 @@ async doExtendScene(scene, sceneNum) {
         const lockedPrompt = this.buildIdentityLockedExtendPrompt(scene, extendText || scene.veo3_prompt);
         await this.typePrompt(lockedPrompt);
         log(`   🧩 Extend scene ${sceneNum}: using the preceding clip for character, place and voice continuity`);
+        this.omniContinuationCheckpoint({ scene: sceneNum, previous: expectedBefore, endState: scene.end_state });
         await this.clickStartGeneration();
         await this.autoApproveCredits();
         const now = await this.waitForExtendComplete(sceneNum, prev, this.clipsBeforeExtend);
@@ -2328,11 +2425,11 @@ async doExtendScene(scene, sceneNum) {
         // HERE, so it sits at 0s, not 64s.
         this.okScenes.forEach((n, i) => {
             const out = path.join(this.outputDir, `scene-${String(n).padStart(2, '0')}.mp4`);
-            const ss = i * CONFIG.SCENE_SECONDS;
+            const ss = i * this.sceneSeconds;
             try {
-                execFileSync('ffmpeg', ['-y', '-ss', String(ss), '-t', String(CONFIG.SCENE_SECONDS),
+                execFileSync('ffmpeg', ['-y', '-ss', String(ss), '-t', String(this.sceneSeconds),
                     '-i', fullFile, '-c:v', 'libx264', '-c:a', 'aac', out], { stdio: 'pipe', timeout: 300000 });
-                log(`   ✅ scene-${String(n).padStart(2, '0')}.mp4 (${ss}s - ${ss + CONFIG.SCENE_SECONDS}s)`);
+                log(`   ✅ scene-${String(n).padStart(2, '0')}.mp4 (${ss}s - ${ss + this.sceneSeconds}s)`);
                 results.push(out);
             } catch (e) {
                 log(`   ❌ ffmpeg failed for scene ${n}: ${String(e.message).slice(0, 120)}`);
@@ -2369,7 +2466,7 @@ async doExtendScene(scene, sceneNum) {
             const msg = e.message || String(e);
             // A drained account cannot make the remaining scenes either -
             // bubble up so run() can export what exists and hand over.
-            if (/CREDITS_EXHAUSTED/.test(msg)) throw e;
+            if (/CREDITS_EXHAUSTED|RECOVERY_REVIEW_REQUIRED/.test(msg)) throw e;
             log(`\n   SCENE ${sceneNum} attempt failed: ${msg}`);
             // Rethrow and let processSceneWithRetry decide whether this was
             // the last attempt. Recording the failure here would leave a note
@@ -2465,6 +2562,10 @@ ${'='.repeat(70)}
         await this.loadScenes();
         await this.initializeFailedPromptsLog();
         require('./ingredients_resume_start').checkModel(this.opts);
+        if (!this.opts.refsOnly && !this.opts.exportOnly
+            && this.sceneSeconds !== 8 && !(this.sceneSeconds === 10 && /omni/i.test(this.opts.videoModel || ''))) {
+            throw Error('Ingredients requires an 8-second story or a 10-second story with Omni Flash 1.2.');
+        }
         await this.connect();
 
         if (this.genRefs || this.opts.newProject || this.freshProject) {
@@ -2474,6 +2575,11 @@ ${'='.repeat(70)}
         if (this.opts.refsOnly) {
             log('Phase 1 complete. No video clips were submitted.');
             await this.browser.disconnect();
+            return;
+        }
+        if (this.opts.lastFrameIngredients) {
+            try { await require('./ingredients_last_frame').run(this, log); }
+            finally { await this.browser.disconnect(); }
             return;
         }
         if (this.opts.exportOnly) {
@@ -2572,6 +2678,7 @@ function parseArgs(argv) {
         else if (a === '--new-project') opts.newProject = true;
         else if (a === '--video-model') opts.videoModel = argv[++i];
         else if (a === '--aspect') opts.aspect = argv[++i];
+        else if (a === '--last-frame-ingredients') opts.lastFrameIngredients = true;
         else if (a === '--no-download') opts.download = false;
         else if (a === '--join') opts.join = true;
         else if (a === '--export-only') opts.exportOnly = true;

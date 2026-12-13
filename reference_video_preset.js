@@ -117,7 +117,20 @@ function build(p,cast,meta,scenes,{title,aspect,seconds}){
  scenes:scenes.map((c,i)=>({_scene_number:i+1,_scene_title:c.scene_title||`Clip ${i+1}`,scene_builder_action:'text_to_video',extend_from_last_frame:false,script_line:c.narration||c.script_line||'',dialogue:c.dialogue||[],characters:cast.map(c=>c.name),start_state:c.start_state,end_state:c.end_state,shots:c.shots||[],effect:c.effect||'',sound_context:c.sound||c.sound_context||'',narrative_context:c.action||c.narrative_context||(c.shots||[]).map(s=>s.visual).join(' ')}))};
  story.scenes.forEach((s,i)=>s.veo3_prompt=scene(story,i,{seconds}));return story;
 }
-function prepare(W,p,source,aspect){p=require('./reverse_video_contract').validatePreset(p);validate(source,p);const cast=p.reference_cast.map(c=>({...c,sheet_prompt:`${p.style}. Character reference turnaround, consistent identity, neutral background, no labels: ${c.description}`}));
+function prepare(W,p,source,aspect){
+ if(p.id==='reference-emotional-fantasy-drama'){
+  const reference_cast=source.characters.slice(0,2).map(character=>{
+   const known=p.reference_cast.find(entry=>entry.name.toLowerCase()===character.name.toLowerCase());
+   const leadDescription=character.description.split(/[,.]/,1)[0];
+   const identity=character.name+' '+leadDescription;
+   const type=/\b(stone guardian|golem|statue)\b/i.test(identity)?'object'
+    : /\b(dragon|animal|wolf|bear|bird|fox|horse|whale)\b/i.test(identity)?'animal':'human';
+   return {name:character.name,description:character.description,
+    type:known?.type||type,gender:known?.gender||'unspecified'};
+  });
+  p={...p,reference_cast};
+ }
+ p=require('./reverse_video_contract').validatePreset(p);validate(source,p);const cast=p.reference_cast.map(c=>({...c,sheet_prompt:`${p.style}. Character reference turnaround, consistent identity, neutral background, no labels: ${c.description}`}));
  const locations=(source.locations.length?source.locations:[{name:'Location',description:source.setting}]).map(l=>({...l,name:l.name.replace(/[^A-Za-z0-9_]/g,'')}));
  if(locations.some(l=>!l.name||cast.some(c=>c.name.toLowerCase()===l.name.toLowerCase()))||new Set(locations.map(l=>l.name.toLowerCase())).size!==locations.length)throw Error('Location reference names must be unique and different from character names.');
  const story=build(p,cast,{locations,description:source.title},source.clips.map(c=>({...c,scene_title:c.title})),{title:source.title,aspect,seconds:source.seconds});story.script_import=true;const pace=paceFor(p,source.seconds);return {W,p,cast,story,warnings:source.clips.filter(c=>c.narration).flatMap(c=>{const count=require('./narration_pace').countWords(c.narration);return count<pace.min||count>pace.max?[`Clip ${c.number}: ${count} narration words for ${source.seconds}s; reference-matched target ${pace.min}-${pace.max}, hard ceiling ${pace.hard}.`]:[];})};

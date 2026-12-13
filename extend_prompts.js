@@ -118,10 +118,59 @@ const stripCamera = (t) => String(t || '').replace(/\s*The camera is [^.]*\.\s*$
 // be the re-establishing text, and subtracting it would be guesswork.
 const MIN_BLOCK = 100;
 
+function fantasyContinuation(story, scene) {
+    const cast = story.reference_preset?.reference_cast || [];
+    const identities = cast.map(character => {
+        const role = character.name === 'Siren' ? 'female mermaid with a tail throughout'
+            : character.name === 'Wanderer' ? 'male human diver throughout' : '';
+        return character.name + (role ? ' (' + role + ')' : '') + ': ' + character.description;
+    });
+    return [
+        'Continue from the exact last frame. Hold the same camera, positions, faces, bodies and contact points through the opening beat.',
+        'Keep each identity bound to its own body. Never swap faces, bodies, clothing, hands or roles. Never transform or duplicate a character.',
+        ...identities,
+        'OPENING FRAME: ' + scene.start_state,
+        ...(scene.shots || []).map(shot => shot.start_seconds + '–' + shot.end_seconds + 's: ' + shot.visual),
+        'CLOSING FRAME: ' + scene.end_state,
+        'Audio: ' + (scene.sound_context || 'gentle natural ambience') + '. No dialogue, narration, singing or music.',
+    ].join('\n');
+}
+
+function writeFantasyExtendPrompts(storyFile, story) {
+    if (story.preset_id !== 'reference-emotional-fantasy-drama') return null;
+    const result = story.scenes.length < 2
+        ? { ok: true, prompts: {} }
+        : deriveExtendPrompts(story);
+    if (!result.ok) throw Error('Ingredients continuation: ' + result.reason);
+    const target = path.join(path.dirname(storyFile), 'extend_prompts.json');
+    const content = JSON.stringify({
+        derivedFrom: path.basename(storyFile),
+        note: 'Generated from the current story for Ingredients. Clip 1 uses its establishing prompt.',
+        prompts: result.prompts,
+    }, null, 2) + '\n';
+    if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== content) {
+        const temp = target + '.' + process.pid + '.tmp';
+        fs.writeFileSync(temp, content);
+        fs.renameSync(temp, target);
+    }
+    return result.prompts;
+}
+
 // Scenes 2..N as extend prompts, or a refusal saying why not.
 function deriveExtendPrompts(story, toScene) {
     const scenes = (story && Array.isArray(story.scenes)) ? story.scenes : [];
     if (scenes.length < 2) return { ok: false, reason: 'the story has fewer than two scenes' };
+    if (story.preset_id === 'reference-emotional-fantasy-drama') {
+        const prompts = {};
+        for (let i = 1; i < scenes.length && (!toScene || i + 1 <= toScene); i++) {
+            const scene = scenes[i];
+            if (!scene.start_state || !scene.end_state || !scene.shots?.length) {
+                return { ok: false, reason: `scene ${i + 1} needs timed shots and start/end states` };
+            }
+            prompts[i + 1] = fantasyContinuation(story, scene);
+        }
+        return { ok: true, prompts, block: '', skipped: [] };
+    }
     // Structured visual stories already separate action from style. Do not
     // try subtracting a common prefix from their standalone prompt headers.
     if (require('./heartwarming_cat').applies(story)) {
@@ -252,5 +301,5 @@ if (require.main === module) main();
 
 module.exports = {
     CONTINUE_LINE, sceneBody, audioPart, sharedPrefix, wholeSentences, stripCamera,
-    deriveExtendPrompts,
+    deriveExtendPrompts, writeFantasyExtendPrompts,
 };

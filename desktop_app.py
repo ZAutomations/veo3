@@ -550,8 +550,8 @@ def plan_action(action, p):
         if long_lines:
             details = ', '.join(f'clip {i}: {count} words' for i, count in long_lines)
             raise ValueError(f'Narration exceeds the shared pace ceiling at {seconds}s per clip ({details}; hard limit {max_words} words). Shorten the narration or choose a longer clip duration before generating.')
-    if action in ('generate', 'manual') and seconds == 10 and view != 'agent':
-        raise ValueError('10-second clips require Agent Mode with Omni 1.2 Flash. Ingredients/Extend and Single Clip Omni do not support 10-second clips.')
+    if action in ('generate', 'manual') and seconds == 10 and view not in ('agent', 'ingredients'):
+        raise ValueError('10-second clips require Agent Mode or Ingredients Mode with Omni 1.2 Flash.')
     if action in ('generate', 'manual') and seconds == 10 and not re.search(r'Omni.*Flash', model, re.I):
         raise ValueError('10-second clips require Omni 1.2 Flash. Select it in Shared video settings; Veo 3.1 Lite/Fast/Quality are limited to 8 seconds.')
     total = len(story['scenes'])
@@ -642,6 +642,8 @@ def plan_action(action, p):
                       '--video-model', model, '--aspect', aspect, *base)
         if p.get('_queueAccount') or active_account():
             cmd += ['--account', p.get('_queueAccount') or active_account()]
+        if p.get('lastFrameIngredients'):
+            cmd.append('--last-frame-ingredients')
         resume = first > 1 and action != 'refs'
         if resume and not project:
             raise ValueError('Resuming Ingredients requires the existing project URL.')

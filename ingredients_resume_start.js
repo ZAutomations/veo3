@@ -10,10 +10,23 @@ function gridState(){
   composer:!!document.querySelector('.ProseMirror,[contenteditable="true"],textarea'),
   loading:!!document.querySelector('flow-project-page mat-progress-spinner')};
 }
+async function resumeCount(engine, wait) {
+ if (/omni/i.test(engine.extendModel || '') && engine.omniContinuationCheckpoint()) {
+  // The timeline may mount before the selected video has a readable duration.
+  // A combined asset can look like one ordinary clip during that interval.
+  for (let attempt=0;attempt<10;attempt++) {
+   const combined=await engine.inspectOmniCombined();
+   if (combined) return combined.count;
+   await wait(500);
+  }
+  throw Error('RECOVERY_REVIEW_REQUIRED: The saved Omni continuation could not be matched to the open timeline. Open the editor containing the saved split and its short tail before retrying. Nothing submitted.');
+ }
+ return engine.countCompletedClips();
+}
 async function prepare(engine,{log=()=>{},wait=ms=>new Promise(r=>setTimeout(r,ms)),timeout=720000}={}){
  const pages=await engine.browser.pages();
  const editor=pages.find(p=>engine.isEditorUrl(p.url())&&(!engine.projectUrl||p.url().startsWith(engine.projectUrl+'/')));
- if(editor){engine.page=editor;await engine.ensureEditor();return engine.countCompletedClips();}
+ if(editor){engine.page=editor;await engine.ensureEditor();return resumeCount(engine,wait);}
  if(engine.projectUrl&&!engine.page.url().startsWith(engine.projectUrl))await engine.gotoProject();
  await engine.page.waitForSelector('flow-video-tile,flow-image-tile,.ProseMirror,textarea',{timeout:30000});
  const deadline=Date.now()+timeout;let last='';
@@ -30,7 +43,7 @@ async function prepare(engine,{log=()=>{},wait=ms=>new Promise(r=>setTimeout(r,m
    const tiles=await require('./ingredients_first_clip').snapshot(engine.page);
    const ready=tiles.filter(t=>t.ready&&!t.busy&&!t.failed);
    if(ready.length!==1)throw Error('RECOVERY_REVIEW_REQUIRED: The project has multiple video assets but no open timeline. Open the intended existing clip; no new clip submitted.');
-   await require('./ingredients_first_clip').openCompleted(engine,ready[0],{log,wait});return engine.countCompletedClips();
+   await require('./ingredients_first_clip').openCompleted(engine,ready[0],{log,wait});return resumeCount(engine,wait);
   }
   const status=`${state.videos} video(s), ${state.ready} completed`;
   if(status!==last){log('Waiting for the previously submitted first clip: '+status+'. No prompt repeated.');last=status;}
@@ -41,6 +54,6 @@ async function prepare(engine,{log=()=>{},wait=ms=>new Promise(r=>setTimeout(r,m
 function checkModel(opts){
  if(opts.refsOnly||opts.exportOnly)return;
  const model=opts.videoModel||'Flow';
- if(model!=='Flow'&&!/^Veo 3\.1 - (?:Lite|Fast)(?:\s|$)/i.test(model))throw Error(`RECOVERY_REVIEW_REQUIRED: Ingredients + Extend cannot use "${model}". Select Veo 3.1 - Lite or Veo 3.1 - Fast in Ingredients, keep this existing project, then click Generate clips. Reference images are preserved. Retry / Continue retains the old model selection.`);
+ if(model!=='Flow'&&!/^(?:Veo 3\.1 - (?:Lite|Fast)(?:\s|$)|(?:Gemini\s+)?Omni\s+(?:1\.2\s+Flash|Flash\s+1\.2)$)/i.test(model))throw Error(`RECOVERY_REVIEW_REQUIRED: Ingredients + Extend cannot use "${model}". Select Omni 1.2 Flash, Veo 3.1 - Lite, or Veo 3.1 - Fast in Ingredients, keep this existing project, then click Generate clips. Reference images are preserved. Retry / Continue retains the old model selection.`);
 }
 module.exports={gridState,prepare,checkModel};
