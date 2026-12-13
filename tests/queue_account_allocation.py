@@ -20,6 +20,10 @@ with tempfile.TemporaryDirectory() as tmp:
         if view=='agent':assert all(spec[1]['new_project'] for kind,spec in ops if kind=='mcp')
         with patch.object(app,'read_json',side_effect=read):_,off=app.plan_action('generate_queue',dict(payload,rotateQueueAccounts=False,_globalWorkflow=dict(rotateQueueAccounts=False)))
         assert not any(kind=='cli' and 'queue_account.js' in str(spec) for kind,spec in off)
+    with patch.object(app,'read_json',side_effect=read), patch.object(app,'native_queue_final',side_effect=lambda source: Path(source) if Path(source).name in {'story0.json','story1.json','story2.json'} else None):
+        _,ops=app.plan_action('generate_queue',dict(payload,view='agent'))
+    guards=[spec for kind,spec in ops if kind=='cli' and str(spec[1]).endswith('queue_account.js')]
+    assert [spec[spec.index('--label')+1] for spec in guards]==['A','A','B']
     store['accounts'][1]['paused']=True
     with patch.object(app,'read_json',side_effect=read):_,ops=app.plan_action('generate_queue',payload)
     guards=[spec for kind,spec in ops if kind=='cli' and str(spec[1]).endswith('queue_account.js')]

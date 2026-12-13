@@ -84,7 +84,7 @@ function scene(story,index,{aspect=story.aspect_ratio,seconds=8}={}){
   story.source_faithful_pacing&&seconds===10
    ?'SOURCE-FAITHFUL NARRATION: Read the exact supplied line naturally. Maximum 30 words. Use remaining time for the visual hold and ambient sound. Do not add, repeat or rush words.'
    :require('./narration_pace').lock(seconds),
-  story.preset_id==='map-animation-new'?require('./geography_background_prompt').cameraPlan(s,seconds,true)?.text||'':'',
+  require('./geography_background_prompt').cameraPlan(s,seconds,story.preset_id==='map-animation-new')?.text||'',
   visual(story,s),
   `NARRATION: One consistent off-screen narrator (${story.narrator_voice||'clear energetic documentary voice'}). Read exactly: ${JSON.stringify(s.script_line)}. No character dialogue.`,
   `SOUND: ${s.sound||'None'}. REQUIRED BADGE POPUP SFX: ${require('./geography_overlay_contract').cues(s,seconds).map(c=>`${c.time.toFixed(1)}s (align to "${c.phrase}"): distinct audible entry popup with perfectly round ${c.icon} medallion, spring bounce + multicolour neon rim; on its exit, audible short swoosh with ring contraction and shrink-out`).join('; ')||'Pair every round icon/badge/sign spring-bounce entrance with a distinct audible popup and every contracting shrink-out exit with a short audible swoosh.'} CALLOUT SFX CUES, distinct from the BGM: ${calloutSound(story,s)}. Make these short effects audible under, never over, narration; keep the supplied BGM identity and level.`,

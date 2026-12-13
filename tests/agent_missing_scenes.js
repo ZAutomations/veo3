@@ -61,7 +61,7 @@ const driver=fs.readFileSync(require.resolve('../agent_mode'),'utf8');assert(dri
   const baseline={conversationRows:[{role:'agent',text:'Old result'}],mediaTiles:{ready_video_tile:2,failed_video_tile:0,flow_video_tile:2,generating_video_tile:0}};
   r.markSubmitting(plan,{snapshot:baseline});
   assert(r.pendingSubmission(submissionFile,baseline),'unchanged state must remain protected');
-  const acknowledged={...baseline,conversationRows:[...baseline.conversationRows,{role:'agent',text:'I have submitted the missing scenes; they are queued.'}]};
+  const acknowledged={...baseline,conversationRows:[...baseline.conversationRows,{role:'user',text:'RECOVERY ONLY: Generate ONLY scenes 2, 3, 5 below'},{role:'agent',text:'I have submitted the missing scenes; they are queued.'}]};
   assert.equal(r.pendingSubmission(submissionFile,acknowledged),null);
   assert.equal(JSON.parse(fs.readFileSync(plan.receiptFile)).status,'confirmed');
   assert.deepEqual((await r.prepare(opts)).missing,[2,3,5],'confirmed response permits a fresh exact missing-scene audit');

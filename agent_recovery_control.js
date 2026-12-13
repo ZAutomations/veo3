@@ -45,9 +45,10 @@ function assertRecoverable(snapshot,submissionFile){
  if(refusal)throw Error('FLOW_REVIEW_REQUIRED: Flow explicitly refused the latest request: '+refusal+' Automatic retries stopped; revise the story to an allowed treatment or choose another story. Completed clips are preserved.');
 }
 function unresolvedRecoveryReview(receipt, mediaTiles, expectedClips) {
- if (receipt?.status !== 'submitting' || mediaTiles.project_scan_complete !== true
+ if (!['submitting','confirmed'].includes(receipt?.status) || mediaTiles.project_scan_complete !== true
      || mediaTiles.agent_busy || mediaTiles.generating_video_tile !== 0
      || !(expectedClips > 0 && mediaTiles.ready_video_tile < expectedClips)) return null;
+ if(receipt.status==='confirmed')return 'RECOVERY_REVIEW_REQUIRED: Flow acknowledged the recovery request, but the idle project still has missing clips. Inspect the Agent response and scene results before retrying. Existing clips are preserved.';
  return 'RECOVERY_REVIEW_REQUIRED: The saved scene recovery submission is unverified and the full project scan is idle with fewer ready clips than expected. Inspect the original Flow project and the saved recovery request before continuing.';
 }
 module.exports={latestRefusal,actionableRefusal,assertRecoverable,refusalText,unresolvedRecoveryReview};

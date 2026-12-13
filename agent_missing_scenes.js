@@ -56,7 +56,20 @@ async function inspectIdle(inspect,engine,jobs,wait,log=()=>{},limit=180){
   await wait(3000);
  }
 }
-async function prepare({engine,storyFile,submissionFile,text,inspect,wait,log=()=>{}}){
+function unobservedRetry(receipt,snapshot){
+ const mt=snapshot?.mediaTiles||{},rows=snapshot?.conversationRows;
+ if(receipt?.status!=='submitting'||receipt.attempt!==1||!Array.isArray(rows)
+    ||mt.project_scan_complete!==true||mt.agent_busy!==false||mt.generating_video_tile!==0||mt.failed_video_tile!==0
+    ||require('./agent_recovery_control').latestRefusal(snapshot))return false;
+ const same=[['ready_video_tile','priorReadyVideos'],['flow_video_tile','priorFlowVideos'],
+             ['failed_video_tile','priorFailedVideos'],['generating_video_tile','priorGeneratingVideos']]
+  .every(([actual,prior])=>Number.isInteger(receipt[prior])&&mt[actual]===receipt[prior]);
+ const agents=rows.filter(row=>row.role==='agent');
+ return same&&Number.isInteger(receipt.priorAgentCount)&&agents.length===receipt.priorAgentCount
+    &&(agents.at(-1)?.text||'')===(receipt.priorAgentText||'')
+    &&!rows.some(row=>row.role==='user'&&/RECOVERY ONLY: Generate ONLY scenes/i.test(String(row.text||'')));
+}
+async function prepare({engine,storyFile,submissionFile,text,inspect,wait,log=()=>{},verifyUnobserved}){
  const source=fs.readFileSync(storyFile,'utf8'),story=JSON.parse(source),intent=JSON.parse(fs.readFileSync(submissionFile,'utf8'));
  if(!Number.isInteger(intent.from)||!Number.isInteger(intent.to)||intent.from<1||intent.to<intent.from||intent.to>story.scenes.length)throw Error('RECOVERY_REVIEW_REQUIRED: Missing-scene checkpoint range is invalid. Nothing resubmitted.');
  if(crypto.createHash('sha256').update(source).digest('hex')!==intent.fingerprint)throw Error('Story fingerprint changed; missing-scene recovery stopped.');
@@ -68,7 +81,13 @@ async function prepare({engine,storyFile,submissionFile,text,inspect,wait,log=()
  if(JSON.stringify(first)!==JSON.stringify(second))throw Error('Project changed during missing-scene confirmation. Nothing resubmitted.');
  const receiptFile=submissionFile+'.missing.json';
  let receipt;try{receipt=JSON.parse(fs.readFileSync(receiptFile,'utf8'));}catch{}
- if(receipt?.status==='submitting'&&receipt.numbers.some(n=>second.missing.includes(n)))throw Error('RECOVERY_REVIEW_REQUIRED: Previous missing-scene submission is unconfirmed. Nothing repeated; inspect the Agent response before retrying.');
+ if(receipt?.status==='submitting'&&receipt.numbers.some(n=>second.missing.includes(n))){
+  const sameRange=JSON.stringify(receipt.numbers)===JSON.stringify(second.missing);
+  if(!sameRange||!verifyUnobserved||!unobservedRetry(receipt,await verifyUnobserved())){
+   throw Error('RECOVERY_REVIEW_REQUIRED: Previous missing-scene submission is unconfirmed. Nothing repeated; inspect the Agent response before retrying.');
+  }
+  log('Retry preflight: both project audits agree; the saved attempt still has no observed request or result. Retrying the verified missing scenes once.');
+ }
  const prompt=missingPrompt(text,second.missing);
  return {...second,from:intent.from,to:intent.to,prompt,receiptFile};
 }
@@ -91,9 +110,13 @@ function confirmObservedSubmission(submissionFile,snapshot){
  if(!submissionFile||!snapshot)return false;
  let receipt;try{receipt=JSON.parse(fs.readFileSync(submissionFile+'.missing.json','utf8'));}catch{return false;}
  if(receipt?.status!=='submitting')return receipt?.status==='confirmed';
- const agents=(snapshot.conversationRows||[]).filter(row=>row.role==='agent');
- const newAgents=agents.slice(Number(receipt.priorAgentCount)||0);
- const acknowledged=newAgents.some(row=>/\b(?:submitted|resubmitted|queued|generated|generating|created|started|refused|blocked|rejected|failed)\b/i.test(String(row.text||'')));
+ const rows=snapshot.conversationRows||[];
+ const cue='RECOVERY ONLY: Generate ONLY scenes '+receipt.numbers.join(', ')+' below';
+ const request=rows.findLastIndex(row=>row.role==='user'&&String(row.text||'').includes(cue));
+ // The panel can be closed at submit time and later repopulate old replies.
+ // An old Scene 1 acknowledgement must never confirm a Scene 2-6 request.
+ const response=request<0?null:rows[request+1];
+ const acknowledged=response?.role==='agent'&&/\b(?:submitted|resubmitted|queued|generated|generating|created|started|refused|blocked|rejected|failed)\b/i.test(String(response.text||''));
  const mt=snapshot.mediaTiles||{};
  const increased=(key,prior)=>Object.hasOwn(receipt,prior)&&Number(mt[key]||0)>Number(receipt[prior]||0);
  const tileChanged=increased('ready_video_tile','priorReadyVideos')
@@ -135,4 +158,4 @@ function recoveryOwnsRetries(submissionFile){
  // Once revised prompts own this batch, never click its old failed tiles too.
  return receipt;
 }
-module.exports={inspectIdle,sourceJobs,planMissing,missingPrompt,prepare,markSubmitting,confirmObservedSubmission,pendingSubmission,recoveryOwnsRetries};
+module.exports={unobservedRetry,inspectIdle,sourceJobs,planMissing,missingPrompt,prepare,markSubmitting,confirmObservedSubmission,pendingSubmission,recoveryOwnsRetries};

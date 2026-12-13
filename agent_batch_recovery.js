@@ -33,4 +33,12 @@ function submissionWatchdog(baseline=0, {idleMs=120000, now=Date.now}={}) {
     };
 }
 
-module.exports = { failedBeforeMedia, submissionWatchdog };
+function insufficientCredits(snapshot, now=Date.now()) {
+    const message = String(snapshot?.tail || '').match(/requires\s+(\d+)\s+credits?,\s*but you only have\s+(\d+)\s+credits? remaining(?:\s*\(refreshing ([^)]+)\))?/i);
+    if (!message || Number(message[2]) >= Number(message[1])) return '';
+    const refresh = message[3] && Date.parse(message[3]);
+    if (Number.isFinite(refresh) && now >= refresh) return '';
+    return `RECOVERY_REVIEW_REQUIRED: FLOW_INSUFFICIENT_CREDITS: Flow requires ${message[1]} credits; only ${message[2]} remain${message[3] ? ' (refresh: '+message[3]+')' : ''}. Wait for credits to refresh before resuming this project.`;
+}
+
+module.exports = { failedBeforeMedia, submissionWatchdog, insufficientCredits };

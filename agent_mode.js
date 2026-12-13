@@ -381,7 +381,8 @@ function snapshotFn() {
     };
     const policyRefusals = [...new Set(document.querySelectorAll(
         '.chat-error-card, [class*=error-tile], [class*=generation-error], [class*=media-error], [role=alert], .messages-list .message-row, [class*=message-row]'))]
-        .filter(vis).map(el => (el.innerText || el.textContent || '').trim())
+        .filter(el => vis(el) && !el.closest('.user-row, [class*=user-row]'))
+        .map(el => (el.innerText || el.textContent || '').trim())
         .filter(text => text && POLICY_REFUSAL.test(text)).map(text => text.slice(0, 650));
 
     const body = (document.body.innerText || '').replace(/\n{3,}/g, '\n\n');
@@ -609,7 +610,7 @@ async function inspectAgentRecoverySources(engine, jobs, sourceCache) {
     }
 }
 
-async function reviewFailedBatch(page, snapshot) {
+async function reviewFailedBatch(page, snapshot, {explicitRetry=false}={}) {
     // This helper is module-scoped, outside the generation IIFE; obtain the
     // attached browser from its Page instead of relying on an out-of-scope var.
     const browser=page.browser();
@@ -618,16 +619,22 @@ async function reviewFailedBatch(page, snapshot) {
         log('Retry preflight unavailable: story/checkpoint files were not supplied. No batch-level recovery prompt submitted.');
         return false;
     }
-    if(require('./agent_missing_scenes').pendingSubmission(submissionFile,snapshot)){
+    const missingScenes=require('./agent_missing_scenes');
+    const pending=missingScenes.pendingSubmission(submissionFile,snapshot);
+    const recoveryControl=require('./agent_recovery_control');
+    const unobserved=explicitRetry&&missingScenes.unobservedRetry(pending,snapshot);
+    if(pending&&!unobserved){
         log('A missing-scene/safety-review submission is already pending. Not sending a duplicate while its result is unconfirmed.');
         return false;
     }
-    const recoveryControl=require('./agent_recovery_control');
-    if(require('./agent_missing_scenes').recoveryOwnsRetries(submissionFile)){
+    if(missingScenes.recoveryOwnsRetries(submissionFile)&&!unobserved){
         recoveryControl.assertRecoverable(snapshot,submissionFile);
         return false;
     }
     const refusal=recoveryControl.latestRefusal(snapshot);
+    // An idle grid with missing clips belongs to normal scene recovery. That
+    // route verifies the composer, model, and reference/voice attachments.
+    if(!refusal&&snapshot.mediaTiles?.failed_video_tile===0)return false;
     if(refusal)log(`Policy refusal reason captured from Flow: ${refusal}`);
     const prominentRefusal = /policies? about generating prominent people/i.test(refusal);
     if(/third.party content providers/i.test(refusal)){
@@ -651,6 +658,7 @@ async function reviewFailedBatch(page, snapshot) {
     const plan=await require('./agent_missing_scenes').prepare({
         engine:{browser,page,projectUrl:page.url()},storyFile,submissionFile,text:sourceText,wait,log,
         inspect:(engine,jobs)=>inspectAgentRecoverySources(engine,jobs,cache),
+        verifyUnobserved:unobserved?()=>readProjectSnapshot(page,true):undefined,
     });
     if(!plan){log('Retry preflight: all scenes in the saved batch already have a verified ready asset. No retry submitted.');return false;}
     if (prominentRefusal && (plan.missing.length !== 1 || snapshot.mediaTiles?.failed_video_tile !== 1)) {
@@ -960,6 +968,10 @@ async function uploadRefThroughPicker(page, box, file) {
         // and scrolling the project here adds repeated work while the picker is open.
         const attachmentOnly = /^(mention\d+-(open|filtered|picked)|mentions-final|prompt-final)$/.test(label);
         const data = await readProjectSnapshot(page, /^(baseline|final|safe-retry-final|recovery-no-media-confirmed|batch-completed)$/.test(label), !attachmentOnly);
+        if(/^watch-|^submission-no-progress$/.test(label)){
+            const creditBlock=require('./agent_batch_recovery').insufficientCredits(data);
+            if(creditBlock)throw Error(creditBlock);
+        }
         const f = path.join(RUN_DIR, `${String(++snapN).padStart(2, '0')}_${label}.json`);
         fs.writeFileSync(f, JSON.stringify(data, null, 2));
         return data;
@@ -1107,6 +1119,8 @@ async function uploadRefThroughPicker(page, box, file) {
     let missingRecovery = null;
     let preflightComplete = false;
     if (RETRY_FAILED_ONLY) {
+        const creditBlock=require('./agent_batch_recovery').insufficientCredits(s);
+        if(creditBlock)throw Error(creditBlock);
         // An Agent request error is different from a failed video tile. Only
         // replay the exact pending request after two empty-media observations.
         const { failedBeforeMedia } = require('./agent_batch_recovery');
@@ -1123,8 +1137,7 @@ async function uploadRefThroughPicker(page, box, file) {
         log('The full story prompt will not be typed or submitted.');
         log('Flow conversation-level "Try again" is ignored because it repeats every clip.');
         const reviewSnapshot=await readProjectSnapshot(page,true);
-        if(!require('./agent_missing_scenes').pendingSubmission(submissionCheckpoint,s)
-                && await reviewFailedBatch(page,reviewSnapshot))await sweepFor(page,RETRY_WATCH,'failed-scene-review');
+        if(await reviewFailedBatch(page,reviewSnapshot,{explicitRetry:true}))await sweepFor(page,RETRY_WATCH,'failed-scene-review');
         const retried = await retryFailedMediaOnly(page, snap, 'safe-retry');
         const final = await snap('safe-retry-final');
         s = final;
@@ -1139,9 +1152,10 @@ async function uploadRefThroughPicker(page, box, file) {
         if (ownedReview) require('./agent_recovery_control').assertRecoverable(final,submissionCheckpoint);
         // A confirmed recovery can leave the original failed tile in the grid.
         // Require the existing scene-source verification before counting it complete.
+        const retryUnobserved = require('./agent_missing_scenes').unobservedRetry(ownedReview,final);
         const auditOwnedReview = ownedReview?.status === 'confirmed' && mt.project_scan_complete === true
             && EXPECTED_CLIPS > 0 && mt.ready_video_tile === EXPECTED_CLIPS;
-        if ((ownedReview ? auditOwnedReview : mt.failed_video_tile === 0) && mt.generating_video_tile === 0
+        if ((ownedReview ? auditOwnedReview || retryUnobserved : mt.failed_video_tile === 0) && mt.generating_video_tile === 0
                 && !mt.agent_busy && submissionCheckpoint && flag('--refs')) {
             log('Checking exact source prompts twice to recover only missing scenes, including when retry copies make the raw tile count exceed the story count.');
             const inspectionSources=new Map();
@@ -1149,9 +1163,10 @@ async function uploadRefThroughPicker(page, box, file) {
                 engine:{browser,page,projectUrl:page.url()}, storyFile:flag('--refs'),
                 submissionFile:submissionCheckpoint,text:SEND_TEXT,wait,
                 inspect:(engine,jobs)=>inspectAgentRecoverySources(engine,jobs,inspectionSources),
+                verifyUnobserved:retryUnobserved?()=>readProjectSnapshot(page,true):undefined,
             });
             if (missingRecovery) {
-                if (ownedReview) throw Error('FLOW_REVIEW_REQUIRED: The saved recovery still has missing scenes. Inspect the revised scene and its references before any further attempt.');
+                if (ownedReview&&!retryUnobserved) throw Error('FLOW_REVIEW_REQUIRED: The saved recovery still has missing scenes. Inspect the revised scene and its references before any further attempt.');
                 SEND_TEXT=missingRecovery.prompt;
                 MENTIONS=MT.distinctMentions(MT.extractMentions(SEND_TEXT,KNOWN_REF_NAMES));
                 if (!MENTIONS.length && KNOWN_REF_NAMES.length) MENTIONS=MT.distinctMentions(KNOWN_REF_NAMES);

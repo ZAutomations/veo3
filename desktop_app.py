@@ -370,6 +370,11 @@ def plan_action(action, p):
             if p.get('generationOnly'):raise ValueError('English now, dub later creates the completed English video. Turn off Generation only for this batch.')
             p=dict(p,download=True,join=True)
         if audio_mode not in ('native','audio_first','full_voiceover'): raise ValueError('Choose Native, Audio First or Full Voiceover First batch audio.')
+        if audio_mode == 'native':
+            # Finished selections must not consume slots in the account rotation.
+            resolved = [(source, story) for source, story in resolved if not native_queue_final(source)]
+            if not resolved:
+                raise ValueError('All selected stories already have final videos. Nothing started.')
         preparation=[];prepared_paths={}
         if audio_mode in ('audio_first','full_voiceover'):
             if p.get('view')!='agent': raise ValueError('Audio First batch generation uses Agent Mode.')

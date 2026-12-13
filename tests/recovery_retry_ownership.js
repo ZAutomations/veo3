@@ -16,7 +16,7 @@ try{
   {...savedScan,ready_video_tile:1},
  ]) assert.equal(unresolvedRecoveryReview(pending,scan,1),null);
  assert.equal(unresolvedRecoveryReview(null,savedScan,1),null);
- assert.equal(unresolvedRecoveryReview({...pending,status:'confirmed'},savedScan,1),null);
+ assert.match(unresolvedRecoveryReview({...pending,status:'confirmed'},savedScan,1),/acknowledged.*missing clips/);
  assert.equal(recovery.recoveryOwnsRetries(file),null);
  fs.writeFileSync(file,JSON.stringify({from:1,to:6}));
  for(const status of ['submitting','confirmed']){
