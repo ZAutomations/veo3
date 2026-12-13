@@ -737,8 +737,6 @@ def mix_custom_bgm(source, target, music, cfg, duration, story_end, has_audio):
     )
     if has_audio:
         foreground = '[0:a:0]aresample=48000,aformat=channel_layouts=stereo,apad'
-        if cfg.get("_fantasy_sfx_half"):
-            foreground += ",volume=0.5"
         if cfg['custom_bgm_ducking']:
             filters = (foreground + ',asplit[main][control];' + music_filter + ',asplit[steady][dynamic];'
                        '[steady]volume=0.7[floor];'
@@ -787,6 +785,10 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     from story_output import prepared_story_for_media
     binding=Path(story_file).resolve() if story_file else prepared_story_for_media(source)
     candidates=[binding] if binding else list(source.parent.glob('*_story.json'))
+    if not candidates and not binding:
+        root=next((parent.parent for parent in source.parents if parent.name=='last_frame_ingredients'),None)
+        if root:
+            candidates=list(root.glob('*_story.json'))
     if len(candidates)==1:
         package=json.loads(candidates[0].read_text(encoding='utf-8-sig'))
         if package.get('audio_first'):
@@ -804,7 +806,7 @@ def edit(source,values=None,report=None,output=None,story_file=None):
     preset_id = package.get('preset_id') or package.get('preset')
     fantasy_score = preset_id == 'reference-emotional-fantasy-drama'
     if fantasy_score:
-        cfg["_fantasy_sfx_half"] = True
+        cfg["_fantasy_clip_sfx_gain"] = 0.5
         cfg["custom_bgm_ducking"] = False
         cfg.update(voiceover_mode='native', clipper_captions_enabled=False,
                    silence_removal_enabled=False)
@@ -907,6 +909,12 @@ def edit(source,values=None,report=None,output=None,story_file=None):
         target=work/'crossfaded.mp4';overlap=crossfade_silence_segments(current,target,segments,cfg);current=target
         mapped=sorted(set(max(0,value-overlap*sum(cut<=value for cut in cut_times)) for value in mapped))
     silence_mapped=[max(0,cut-overlap*(i+1)) for i,cut in enumerate(cut_times)]
+    if fantasy_score and probe(current)['audio']:
+        reduced=work/'clip_sfx_half.mp4'
+        run(['ffmpeg','-v','error','-y','-i',current,'-map','0:v:0','-map','0:a:0',
+             '-c:v','copy','-af',f"volume={cfg['_fantasy_clip_sfx_gain']}",'-c:a','aac',reduced])
+        current=reduced
+        log('Native clip SFX and ambience set to 50% before adding transitions and preset music.')
     if cfg['editing_camera_enabled'] or selected_transitions(cfg):
         target=work/'camera_transitions.mp4';render_camera_transitions(current,target,mapped,cfg);current=target
     if cfg['editing_transitions_enabled']:

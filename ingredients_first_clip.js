@@ -1,10 +1,17 @@
 const media=require('./single_clip_omni_media');
-function newlyCompleted(tiles,before=[]){
+function newlyCompleted(tiles,before=[],sceneNumber=1,{reconcileReload=false}={}){
  const previousIds=new Set(before.map(t=>t.assetId).filter(Boolean));
- const fresh=tiles.filter(t=>t.assetId&&!previousIds.has(t.assetId));
- if(fresh.some(t=>t.failed))throw Error('RECOVERY_REVIEW_REQUIRED: The newly submitted first clip failed. Retry that existing clip; no duplicate was submitted.');
- const ready=fresh.filter(t=>t.ready&&!t.busy);
- if(ready.length>1)throw Error('RECOVERY_REVIEW_REQUIRED: Multiple new completed videos appeared for clip 1. No arbitrary clip selected.');
+ const previousKeys=new Set(before.map(t=>t.key).filter(Boolean));
+ const isPreviouslyVisible=tile=>previousIds.has(tile.assetId)||previousKeys.has(tile.key)
+  ||(reconcileReload&&tile.assetTitle&&before.some(old=>old.assetTitle===tile.assetTitle));
+ const fresh=tiles.filter(t=>!isPreviouslyVisible(t));
+ if(fresh.some(t=>t.failed)){
+  const failure=fresh.find(t=>t.failed);
+  const reason=failure.failureReason || failure.text?.match(/^This prompt might violate[^.]*\./i)?.[0];
+  throw Error(`RECOVERY_REVIEW_REQUIRED: Flow reported a failed request for scene ${sceneNumber}. ${reason||'Check its existing tile before retrying.'}`);
+ }
+ const ready=fresh.filter(t=>t.assetId&&t.ready&&!t.busy);
+ if(ready.length>1)throw Error(`RECOVERY_REVIEW_REQUIRED: Multiple new completed videos appeared for scene ${sceneNumber}. No arbitrary clip selected.`);
  return ready[0]||null;
 }
 function clickTile(target){

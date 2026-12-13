@@ -1,6 +1,23 @@
+const fs = require('fs');
+const path = require('path');
 const { normalizeProjectUrl } = require('./flow_project');
 const GR = require('./generate_refs');
 const { createProject } = require('./project_setup');
+
+function resumeFile(engine) {
+    return path.join(engine.storyDir, engine.opts.lastFrameIngredients ? 'last_frame_resume.json' : 'ingredients_resume.json');
+}
+
+function saveResume(engine, phase) {
+    if (!engine.projectUrl) return;
+    const file = resumeFile(engine);
+    const temp = file + '.' + process.pid + '.tmp';
+    fs.writeFileSync(temp, JSON.stringify({
+        story: path.basename(engine.jsonFilePath), project: engine.projectUrl,
+        account: engine.accountLabel || '', phase,
+    }, null, 2));
+    fs.renameSync(temp, file);
+}
 
 async function prepareReferences(engine, deps = {}) {
     const generate = deps.generateRefs || GR.generateRefs;
@@ -15,10 +32,11 @@ async function prepareReferences(engine, deps = {}) {
     }
     // /tool, /scene and /edit are editors. Sheets must be made on project home.
     engine.projectUrl = normalizeProjectUrl(engine.projectUrl);
+    saveResume(engine, engine.genRefs ? 'references' : 'clips');
+    log(`project_url: ${engine.projectUrl}`);
     await engine.page.goto(engine.projectUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await engine.waitForFlowShell();
     engine._projectPrepared = true;
-    log(`project_url: ${engine.projectUrl}`);
     if (!engine.genRefs) return;
     if (!engine.storyRefs.length) throw Error('No reference prompts found in refs.json. No clips were submitted.');
     const refs = require('./thumbnail_prompt').withFlowThumbnail(engine.storyRefs, engine.jsonFilePath);
@@ -29,6 +47,7 @@ async function prepareReferences(engine, deps = {}) {
             + (result.blocked ? ' Flow still reports unusual activity; retry after the restriction clears.' : '')
             + ' Clip generation stopped.');
     }
+    saveResume(engine, 'clips');
     engine._refsGenerated = true;
     log('Reference phase complete. Named image tiles are ready; Agent Mode remains off.');
 }
@@ -271,4 +290,4 @@ async function prepareVideo(page, { model = 'Flow', ratio = 'Flow', seconds, log
     log('Clip 1 uses image ingredients; later Extend clips inherit continuity from the preceding clip (Flow does not allow ingredient chips in Extend).');
 }
 
-module.exports = { prepareReferences, prepareVideo, setClipSeconds, videoControl };
+module.exports = { prepareReferences, prepareVideo, setClipSeconds, videoControl, resumeFile, saveResume };

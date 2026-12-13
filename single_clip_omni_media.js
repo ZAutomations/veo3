@@ -23,13 +23,16 @@ function tileSnapshot(){
   // preview URL. Retain both identities instead of discarding the raw one.
   const sources=[...tile.querySelectorAll('video,source,img')].flatMap(e=>[e.currentSrc||'',e.getAttribute('src')||'',e.getAttribute('poster')||'']).filter(Boolean);
   const assetId=(sources.join(' ').match(/\/video\/([^=?/#\s]+)/)||sources.join(' ').match(/\/(?:image|asb)\/([^=?/#\s]+)/)||[])[1]||'';
-  const failed=/audio generation failed|failed to generate|generation failed|you have not been charged|unusual activity|prompt might violate|reputational risk|misrepresent(?:ing|ation of)? current events|policies about generating|content policy|violates? (?:our |the )?(?:polic|guidelines)/i.test(text)
-   ||!!scope.querySelector('[class*="generation-error"]');
+  const statusLines=(scope.innerText||tile.innerText||'').split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&line.length<=350);
+  // Flow shows the full source prompt in some rows while a clip renders.
+  // Only status-shaped UI lines count; policy wording in that prompt is content.
+  const failureReason=statusLines.find(line=>/^(?:failed$|sorry,.*failed to generate|(?:audio |video )?generation failed|(?:audio |video )?failed to generate|this prompt might violate|your prompt (?:might |may )?violate|you have not been charged|(?:we(?:'ve| have) detected )?unusual activity)/i.test(line));
+  const failed=!!failureReason||!!scope.querySelector('[class*="generation-error"]');
   const videoSources=[...tile.querySelectorAll('video')].some(e=>!!(e.currentSrc||e.getAttribute('src')));
   const completedPreview=/play_circle|play_arrow/i.test(tile.textContent||'')
    ||!!tile.querySelector('img[aria-label="Generated video thumbnail"], [aria-label="Generated video thumbnail"]')
    ||videoSources;
-  const explicitBusy=/(?:^|\n)\s*(?:generating|generation in progress|queued|processing|creating|\d{1,3}%)(?:\.{0,3})?\s*(?:\n|$)/i.test(scope.innerText||scope.textContent||'');
+  const explicitBusy=statusLines.some(line=>/^(?:generating|generation in progress|queued|processing|creating|\d{1,3}%)(?:\.{0,3})$/i.test(line));
   // A video player can show a buffering spinner after generation completed.
   // That is not a generation queue; an explicit queue/progress message still wins.
   const busy=!failed&&(explicitBusy||(!completedPreview&&!!scope.querySelector('mat-progress-spinner,[role="progressbar"],[class*="spinner"]')));
@@ -45,7 +48,7 @@ function tileSnapshot(){
     ||[...node.querySelectorAll('flow-tile-hover-footer .footer-left[aria-label]')].find(own)?.getAttribute('aria-label')||'';
   };
   const assetTitle=titleOf(tile)||titleOf(scope);
-  return {key:store.keys.get(tile),assetId,assetIds,assetTitle,text,failed,busy,ready,x:r.x,y:r.y,width:r.width,height:r.height};
+  return {key:store.keys.get(tile),assetId,assetIds,assetTitle,text,failureReason,failed,busy,ready,x:r.x,y:r.y,width:r.width,height:r.height};
  });
 }
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');

@@ -42,6 +42,9 @@ async function run(engine, log) {
     }
     const project = require('./flow_project').normalizeProjectUrl(engine.projectUrl || engine.page.url());
     if (!project) stop('Open an existing Flow project or enable Create a new project.');
+    engine.projectUrl = project;
+    require('./ingredients_setup').saveResume(engine, 'clips');
+    log('project_url: ' + project);
     const projectId = project.split('/').at(-1);
     const folder = path.join(engine.storyDir, 'last_frame_ingredients', projectId);
     fs.mkdirSync(folder, { recursive: true });
@@ -75,11 +78,25 @@ async function run(engine, log) {
         if (engine.page.url() !== project) await engine.page.goto(project, { waitUntil: 'domcontentloaded' });
         await engine.page.waitForSelector('.ProseMirror,[contenteditable="true"]', { timeout: 30000 });
         if (checkpoint[n]) {
-            const tiles = await first.snapshot(engine.page);
-            const tile = checkpoint[n].tile
-                ? tiles.find(t => t.assetId === checkpoint[n].tile.assetId)
-                : first.newlyCompleted(tiles, checkpoint[n].before);
-            if (!tile?.ready || tile.busy || !tile.assetId) stop('The saved scene request is still unresolved. No duplicate was submitted.');
+            const receipt = checkpoint[n];
+            const deadline = Date.now() + 12 * 60 * 1000;
+            let tile;
+            while (true) {
+                const tiles = await first.snapshot(engine.page);
+                tile = receipt.tile
+                    ? tiles.find(t => t.assetId === receipt.tile.assetId)
+                    : first.newlyCompleted(tiles, receipt.before, n, { reconcileReload: true });
+                if (tile?.ready && !tile.busy && tile.assetId) break;
+                const pending = receipt.tile ? tile?.busy
+                    : tiles.some(t => t.busy && !receipt.before.some(old =>
+                        (old.assetId && old.assetId === t.assetId) || (old.assetTitle && old.assetTitle === t.assetTitle)));
+                if (!pending) {
+                    const saved = Array.from({ length: n - 1 }, (_, index) => videoPath(index + 1)).filter(f => fs.existsSync(f)).length;
+                    stop(`Scene ${n} has a saved submission, but Flow shows no matching playable or active video. ${saved} earlier clip(s) are saved. Check the original project for the missing scene.`);
+                }
+                if (Date.now() >= deadline) stop(`Scene ${n} is still generating in Flow. Retry will check that same request.`);
+                await new Promise(resolve => setTimeout(resolve, 2500));
+            }
             checkpoint[n].tile = tile;
             save();
             await first.openCompleted(engine, tile, { log });
@@ -89,7 +106,9 @@ async function run(engine, log) {
             if (n > 1) engine.refsFor = scene => originalRefs.call(engine, scene).filter(ref => ref.kind !== 'place').slice(0, 2);
             try {
                 engine.refsOnClip1 = true;
-                await engine.prepareScene1({ ...source, veo3_prompt: prompt }, {
+                const submittedPrompt = n === 1 ? prompt : require('./extend_prompts').immediateContinuation(prompts[n]);
+                await engine.prepareScene1({ ...source, veo3_prompt: submittedPrompt }, {
+                    sceneNumber: n,
                     frame: n > 1 ? framePath(n - 1) : null,
                     beforeSubmit(before) { checkpoint[n] = { hash, before }; save(); },
                     onCompleted(tile) { checkpoint[n].tile = tile; save(); },
@@ -104,7 +123,8 @@ async function run(engine, log) {
         const files = Array.from({ length: engine.toScene }, (_, index) => videoPath(index + 1));
         if (!files.every(f => fs.existsSync(f))) stop('The sequence is incomplete. Available clips are preserved.');
         execFileSync(process.execPath, [path.join(__dirname, 'join_clips.js'), folder, '--order',
-            files.map(f => path.basename(f)).join(','), '--out', path.join(folder, 'Joined.mp4')], { stdio: 'inherit' });
+            files.map(f => path.basename(f)).join(','), '--out', path.join(folder, 'Joined.mp4'),
+            '--story-json', engine.jsonFilePath], { stdio: 'inherit' });
     }
     log('Last-frame Ingredients clips: ' + folder);
 }

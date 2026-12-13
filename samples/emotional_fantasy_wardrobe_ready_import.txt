@@ -1,0 +1,1282 @@
+Story 1
+Title: The Forest Spirit Who Gave Up Immortality
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: An ancient woodland with glowing roots, ruined footbridge, healing spring and golden meadow. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Sylva: A graceful 24-year-old adult forest spirit with a fair complexion, understated European-inspired facial styling, moss-green braided hair, and a gold leaf crown. A high-neck opaque moss-and-bark embroidered floor-length dress, long sleeves, gloves and closed woodland boots cover her from neck down.
+Rowan: A 30-year-old adult wanderer with a light olive complexion, European-inspired features, wavy chestnut hair and a narrow beard. His long green traveling cloak, leather satchel and silver leaf brooch identify him.
+Locations:
+MainSetting: An ancient woodland with glowing roots, ruined footbridge, healing spring and golden meadow.
+
+Clip 1 — Conversation 1:
+Start state: Sylva touches her glowing leaf crown beside a giant tree while Rowan approaches.
+Action: Sylva shields Rowan.
+Shot 1: 0–3 seconds — Open immediately on the incident. Start tight on a dark mark spreading up Rowan’s wrist as his hand slips off a tree root. Sylva notices the mark and drops to catch his wrist.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. His arm bears a dark magical mark; she holds his wrist and sees it spreading.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rowan sits against the root with a spreading mark; Sylva holds his wrist. Make the newly changed position or prop readable for the next clip.
+End state: Rowan sits against the root with a spreading mark; Sylva holds his wrist.
+Effect: None
+Sound: Native synchronized SFX: thorn snap,leaf rustle,wind; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: Rowan sits against the root with a spreading mark; Sylva holds his wrist.
+Action: Sylva attempts healing.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on her glowing fingers above the mark; the darkness recedes momentarily.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. It returns as she withdraws; her crown loses one glowing leaf.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rowan's mark persists; Sylva's crown is missing one leaf. Make the newly changed position or prop readable for the next clip.
+End state: Rowan's mark persists; Sylva's crown is missing one leaf.
+Effect: None
+Sound: Native synchronized SFX: magic fizz,soft breath; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: Rowan's mark persists; Sylva's crown is missing one leaf.
+Action: Rowan points to the spring.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow his gaze to the distant healing spring beyond a broken footbridge.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Sylva helps him stand and supports his injured arm as they head toward it.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They stand at the broken bridge, Rowan supported by Sylva. Make the newly changed position or prop readable for the next clip.
+End state: They stand at the broken bridge, Rowan supported by Sylva.
+Effect: None
+Sound: Native synchronized SFX: footsteps,stream rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: They stand at the broken bridge, Rowan supported by Sylva.
+Action: The bridge cannot carry them.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Sylva tests a rotten plank; it falls into the stream.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She extends living roots across the gap, but the effort dims another crown leaf.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: A root bridge spans the gap; Sylva's crown is dimmer. Make the newly changed position or prop readable for the next clip.
+End state: A root bridge spans the gap; Sylva's crown is dimmer.
+Effect: None
+Sound: Native synchronized SFX: wood snap,root creak; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: A root bridge spans the gap; Sylva's crown is dimmer.
+Action: They cross the root bridge.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track left as Rowan leans on Sylva and carefully crosses.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The roots retract behind them, and Rowan's knees buckle at the far bank.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rowan kneels on the far bank; Sylva supports him. Make the newly changed position or prop readable for the next clip.
+End state: Rowan kneels on the far bank; Sylva supports him.
+Effect: None
+Sound: Native synchronized SFX: root strain,water rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: Rowan kneels on the far bank; Sylva supports him.
+Action: Sylva reaches the spring with him.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow their slow steps to the spring's glowing stone rim.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She pours spring water over the mark, which retreats then spreads again.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rowan rests beside the spring; the mark is still spreading. Make the newly changed position or prop readable for the next clip.
+End state: Rowan rests beside the spring; the mark is still spreading.
+Effect: None
+Sound: Native synchronized SFX: water pour,crystal hum; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: Rowan rests beside the spring; the mark is still spreading.
+Action: Sylva discovers the spring's heart.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Tilt from Rowan's arm to a leaf-shaped socket in the spring altar.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She holds her crown near it; the altar illuminates while her own glow fades.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Sylva holds her crown beside the altar; Rowan watches. Make the newly changed position or prop readable for the next clip.
+End state: Sylva holds her crown beside the altar; Rowan watches.
+Effect: None
+Sound: Native synchronized SFX: magical resonance,leaf flutter; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: Sylva holds her crown beside the altar; Rowan watches.
+Action: Rowan tries to stop her sacrifice.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on his hand gently stopping hers; he shakes his head.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Sylva takes his hand, places it against her heart, and removes the crown.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Sylva holds the removed crown; Rowan grips her free hand. Make the newly changed position or prop readable for the next clip.
+End state: Sylva holds the removed crown; Rowan grips her free hand.
+Effect: None
+Sound: Native synchronized SFX: fabric rustle,quiet stream; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: Sylva holds the removed crown; Rowan grips her free hand.
+Action: Sylva gives up her immortality.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. She lays the crown into the altar; its gold light flows toward Rowan's arm.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The mark disappears while Sylva's luminous skin becomes natural and her hair loses its glow.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rowan is healed; Sylva is mortal and weak beside the altar. Make the newly changed position or prop readable for the next clip.
+End state: Rowan is healed; Sylva is mortal and weak beside the altar.
+Effect: None
+Sound: Native synchronized SFX: energy swell,water chime; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: Rowan is healed; Sylva is mortal and weak beside the altar.
+Action: Rowan catches Sylva.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Her knees fold; Rowan catches her and lowers her onto moss.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She opens her eyes; he wraps his cloak around her shoulders.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Sylva rests in Rowan's cloak; Rowan kneels beside her. Make the newly changed position or prop readable for the next clip.
+End state: Sylva rests in Rowan's cloak; Rowan kneels beside her.
+Effect: None
+Sound: Native synchronized SFX: cloth rustle,soft breathing; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: Sylva rests in Rowan's cloak; Rowan kneels beside her.
+Action: Rowan returns her kindness.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. He removes his silver leaf brooch and fastens it to her cloak.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. He offers his hand and helps her rise toward a sunlit meadow.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Sylva wears the silver leaf brooch and holds Rowan's hand. Make the newly changed position or prop readable for the next clip.
+End state: Sylva wears the silver leaf brooch and holds Rowan's hand.
+Effect: None
+Sound: Native synchronized SFX: brooch click,grass rustle; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Sylva wears the silver leaf brooch and holds Rowan's hand.
+Action: The opening leaf image returns.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Match the opening close-up, now showing Sylva holding the silver leaf instead of her crown.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Pull back as she and Rowan walk hand in hand into the meadow under golden sunlight. Match the opening framing at the forest edge. Rowan now supports Sylva as they walk into daylight, with the silver leaf on her cloak where her sacrifice can be read.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Mortal Sylva and healed Rowan walk together into the meadow. Hold the final expression or gesture after it lands.
+End state: Mortal Sylva and healed Rowan walk together into the meadow.
+Effect: None
+Sound: Native synchronized SFX: birds,breeze,soft footsteps; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 2
+Title: The Ice Dragon and the Girl With a Lantern
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: A frozen mountain pass, ice cavern, narrow ledge, crystal heart chamber and sheltered valley. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Eira: A striking 23-year-old adult woman with a fair freckled complexion, European-inspired facial styling and a copper braid. High-neck opaque wool under a rust-red closed cloak, gloves, a full-length winter skirt and fur-lined boots. Her brass lantern remains visible.
+Rime: Adult ice dragon, pale blue scales, translucent horns, amber eyes, injured right wing.
+Locations:
+MainSetting: A frozen mountain pass, ice cavern, narrow ledge, crystal heart chamber and sheltered valley.
+
+Clip 1 — Conversation 1:
+Start state: Eira holds a brass lantern against the blizzard while Rime lies beneath ice.
+Action: Eira discovers the trapped dragon.
+Shot 1: 0–3 seconds — Open immediately on the incident. A slab of ice shifts and pins Rime’s right wing. Reveal Eira’s brass lantern swinging into frame as she stops in the snow.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She stops at a safe distance and lowers her lantern beside his snout.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rime's wing remains pinned; Eira kneels beside the lantern. Make the newly changed position or prop readable for the next clip.
+End state: Rime's wing remains pinned; Eira kneels beside the lantern.
+Effect: None
+Sound: Native synchronized SFX: ice crash,wind,dragon rumble; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: Rime's wing remains pinned; Eira kneels beside the lantern.
+Action: Rime hesitates to trust her.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on his wary amber eye as Eira shows empty palms.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She moves the lantern closer; he relaxes his jaw and lowers his head.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rime rests his head beside Eira's lantern. Make the newly changed position or prop readable for the next clip.
+End state: Rime rests his head beside Eira's lantern.
+Effect: None
+Sound: Native synchronized SFX: wind,soft dragon breath; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: Rime rests his head beside Eira's lantern.
+Action: Eira tries moving the ice.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track her hands pushing the slab; it barely moves.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She spots a metal rod half buried in snow and pulls it free.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Eira holds a metal rod beside the pinned wing. Make the newly changed position or prop readable for the next clip.
+End state: Eira holds a metal rod beside the pinned wing.
+Effect: None
+Sound: Native synchronized SFX: ice scrape,metal clink; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: Eira holds a metal rod beside the pinned wing.
+Action: Eira levers the slab away.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Frame the rod wedged below the slab; she presses down with both hands.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Rime pulls his wing free and folds it painfully against his side.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rime's wing is free but droops; Eira holds the rod. Make the newly changed position or prop readable for the next clip.
+End state: Rime's wing is free but droops; Eira holds the rod.
+Effect: None
+Sound: Native synchronized SFX: ice grind,dragon groan; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: Rime's wing is free but droops; Eira holds the rod.
+Action: They seek shelter.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track left as Rime limps alongside Eira toward a cavern entrance.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. A gust nearly extinguishes her lantern; Rime curls his good wing around her.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Both stand inside the cavern, lantern still lit, right wing drooping. Make the newly changed position or prop readable for the next clip.
+End state: Both stand inside the cavern, lantern still lit, right wing drooping.
+Effect: None
+Sound: Native synchronized SFX: wing rustle,wind howl; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: Both stand inside the cavern, lantern still lit, right wing drooping.
+Action: The cavern reveals a frozen heart crystal.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow the lantern light across frozen walls to a pulsing crystal cradle.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Rime touches the cradle with his snout; his wing flickers faintly with blue light.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rime faces the frozen crystal; Eira holds her lantern beside him. Make the newly changed position or prop readable for the next clip.
+End state: Rime faces the frozen crystal; Eira holds her lantern beside him.
+Effect: None
+Sound: Native synchronized SFX: crystal hum,ice drips; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: Rime faces the frozen crystal; Eira holds her lantern beside him.
+Action: The crystal needs warmth.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Eira holds the lantern near the cradle; frost melts only around its edge.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She opens the lantern and looks between its flame and Rime's injured wing.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Eira holds the open lit lantern beside the partially thawed crystal. Make the newly changed position or prop readable for the next clip.
+End state: Eira holds the open lit lantern beside the partially thawed crystal.
+Effect: None
+Sound: Native synchronized SFX: flame flicker,melting ice; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: Eira holds the open lit lantern beside the partially thawed crystal.
+Action: Eira gives up her flame.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on her hesitation; she tips the magical lantern flame into the cradle.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The lantern goes dark as golden light spreads through the crystal.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The lantern is dark; the crystal glows and Rime's wing straightens. Make the newly changed position or prop readable for the next clip.
+End state: The lantern is dark; the crystal glows and Rime's wing straightens.
+Effect: None
+Sound: Native synchronized SFX: magic swell,ice cracking; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: The lantern is dark; the crystal glows and Rime's wing straightens.
+Action: The cavern begins collapsing.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track ice fragments falling as Rime spreads his restored wings.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Eira stumbles on the ledge; he lowers his back beside her.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Eira grips Rime's lowered back at the unstable ledge. Make the newly changed position or prop readable for the next clip.
+End state: Eira grips Rime's lowered back at the unstable ledge.
+Effect: None
+Sound: Native synchronized SFX: ice rumble,wing beat; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: Eira grips Rime's lowered back at the unstable ledge.
+Action: Rime carries Eira to safety.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow left as Rime lifts off with Eira aboard, avoiding falling ice.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. They emerge into a sheltered valley and land on soft snow.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Rime and Eira are safe in the valley; her lantern is dark. Make the newly changed position or prop readable for the next clip.
+End state: Rime and Eira are safe in the valley; her lantern is dark.
+Effect: None
+Sound: Native synchronized SFX: wing rush,wind taper,snow impact; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: Rime and Eira are safe in the valley; her lantern is dark.
+Action: Rime returns the gift.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on Rime breathing a tiny blue magical flame into her open lantern.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Eira closes the glass door and holds the relit lantern toward his face.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Eira holds a blue-lit lantern beside Rime's amber eye. Make the newly changed position or prop readable for the next clip.
+End state: Eira holds a blue-lit lantern beside Rime's amber eye.
+Effect: None
+Sound: Native synchronized SFX: gentle energy crackle,glass latch; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Eira holds a blue-lit lantern beside Rime's amber eye.
+Action: The opening lantern image returns.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Match the opening lantern against snow, now sheltered beneath Rime's wing.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Hold as Eira rests her palm against his muzzle in calm dawn light. Echo the opening lantern beside the pinned wing. Now frame the same lantern beside Rime's freely folded, healed wing and hold Eira's relieved expression.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Eira and Rime share warmth in the valley, lantern glowing. Hold the final expression or gesture after it lands.
+End state: Eira and Rime share warmth in the valley, lantern glowing.
+Effect: None
+Sound: Native synchronized SFX: soft wind,dragon breathing; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 3
+Title: The Kingdom Hidden Inside a Giant Pearl
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: Pearl Reef: enormous oyster shell on turquoise seabed, glowing pearl; Pearl Kingdom: miniature magical coral city, pearl towers, gold canals, crystal throne chamber.. Portrait 9:16 photorealistic cinematic 3D CGI, original fantasy, dramatic directional lighting, violet and golden bioluminescence.
+Characters:
+Wanderer: A 30-year-old adult explorer with a fair complexion, European-inspired features, swept sandy-blond hair, gray eyes and a short square beard. Wears a sealed navy technical diving suit and breathing apparatus.
+Siren: A 25-year-old adult pearl guardian with a fair complexion, European-inspired facial styling, violet eyes, silver hair and a pearl crown. An opaque high-neck pearl brocade tunic with long sleeves, silver scale embroidery and gloves covers her neck down and meets her violet luminous tail.
+Locations:
+Pearl Reef: enormous oyster shell on turquoise seabed, glowing pearl
+Pearl Kingdom: miniature magical coral city, pearl towers, gold canals, crystal throne chamber.
+
+Clip 1 — Conversation 1:
+Start state: A giant oyster begins shutting on a glowing pearl; a tiny silhouette inside presses both palms to the pearl wall.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Open on the shell snapping toward the pearl as two tiny palms hit the inside wall.
+Shot 2: 3–6 seconds — Cut low as the diver rams a loose rock under the closing shell.
+Shot 3: 6–10 seconds — Push through the clear pearl to the guardian pointing at a canal whose light is dying.
+End state: The explorer wedges the oyster open and leans close; through the pearl he sees the guardian pointing at a fading canal.
+Effect: None
+Sound: Muted reef ambience and a shell scraping shut. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 2 — Conversation 2:
+Start state: The explorer wedges the oyster open and leans close; through the pearl he sees the guardian pointing at a fading canal.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Start on the dying canal through the pearl, then cut to the rock wedge grinding backward.
+Shot 2: 3–6 seconds — The guardian sweeps her hand across the pearl wall and a violet doorway opens.
+Shot 3: 6–10 seconds — The diver looks at the escaping wedge, then lunges toward the doorway just before the shell closes.
+End state: The guardian pulls open a violet passage while the wedge slips; the explorer chooses to enter before the shell closes.
+Effect: None
+Sound: A wedge taps the shell, with soft diving bubbles. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 3 — Conversation 3:
+Start state: The guardian pulls open a violet passage while the wedge slips; the explorer chooses to enter before the shell closes.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Start mid-lunge and track the diver through the doorway in one quick move.
+Shot 2: 3–6 seconds — Cut wide as he lands beside the guardian, revealing streets and canals below them.
+Shot 3: 6–10 seconds — Reverse to show the portal contracting to a seam behind his shoulder.
+End state: The explorer lands beside the guardian inside the pearl; behind them the violet passage contracts to a thin seam.
+Effect: None
+Sound: The wedge slips with a sharp clack and the portal ripples. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 4 — Conversation 4:
+Start state: The explorer lands beside the guardian inside the pearl; behind them the violet passage contracts to a thin seam.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the last glow from the portal to gold water at their feet.
+Shot 2: 3–6 seconds — Track low as the glow goes out upstream and darkness races toward their feet.
+Shot 3: 6–10 seconds — The guardian points straight up the empty canal toward the central fountain and starts running.
+End state: A gold canal beside their feet dries to darkness from the far end; the guardian traces it toward the central fountain.
+Effect: None
+Sound: A soft landing splash and a faint sound as the seam closes. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 5 — Conversation 5:
+Start state: A gold canal beside their feet dries to darkness from the far end; the guardian traces it toward the central fountain.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Follow the guardian upstream as the diver catches up beside the dry canal.
+Shot 2: 3–6 seconds — Cut overhead as the last lit side channel gutters out below an arched bridge.
+Shot 3: 6–10 seconds — Both step onto the bridge and commit to crossing toward the fountain.
+End state: They follow the dry canal to a bridge while beneath it another channel loses its last light.
+Effect: None
+Sound: Canal trickles taper into ambient quiet. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 6 — Conversation 6:
+Start state: They follow the dry canal to a bridge while beneath it another channel loses its last light.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Start on their first step across the bridge, then cut down to a fracture opening underfoot.
+Shot 2: 3–6 seconds — The bridge splits and the guardian drops below its rim.
+Shot 3: 6–10 seconds — The diver throws himself flat and catches her wrist over the dry canal.
+End state: The bridge snaps and leaves the guardian across a widening gap; the explorer catches her wrist above the dry channel.
+Effect: None
+Sound: Water drips beneath soft footfalls on the bridge. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 7 — Conversation 7:
+Start state: The bridge snaps and leaves the guardian across a widening gap; the explorer catches her wrist above the dry channel.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Start tight on the same wrist grip as fragments fall past them.
+Shot 2: 3–6 seconds — The guardian braces a foot against the wall, climbs, and pulls the diver across to her side.
+Shot 3: 6–10 seconds — She points down a narrow path beside the canal, and he follows her toward the blocked fountain.
+End state: The guardian pulls him onto her side and shows him a narrow way down the channel to the blocked fountain.
+Effect: None
+Sound: A bridge crack, falling fragments and a brief echo. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 8 — Conversation 8:
+Start state: The guardian pulls him onto her side and shows him a narrow way down the channel to the blocked fountain.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Follow both off the path into a wide view of the fountain and blocked outlet.
+Shot 2: 3–6 seconds — Cut to the guardian bracing the failing water gate with both hands.
+Shot 3: 6–10 seconds — The diver grips the jagged crystal at the outlet as the gate shudders.
+End state: At the fountain the explorer takes hold of the jagged crystal while the guardian braces the failing water gate.
+Effect: None
+Sound: Damp footsteps and dripping water in the channel. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 9 — Conversation 9:
+Start state: At the fountain the explorer takes hold of the jagged crystal while the guardian braces the failing water gate.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Open on his hands gripping the same crystal while the guardian braces the gate.
+Shot 2: 3–6 seconds — The diver rocks the crystal loose and hauls it aside as the guardian releases the gate.
+Shot 3: 6–10 seconds — Cut low as gold water bursts through the cleared outlet and lights their faces.
+End state: The explorer lifts the crystal and passes its weight away from the fountain as the guardian releases the gate; the gold water returns.
+Effect: None
+Sound: Fingers scrape crystal while the water gate groans under pressure. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 10 — Conversation 10:
+Start state: The explorer lifts the crystal and passes its weight away from the fountain as the guardian releases the gate; the gold water returns.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Track the first gold current down the same canal they followed.
+Shot 2: 3–6 seconds — Cut wider as windows light in sequence and a violet opening widens beside the water.
+Shot 3: 6–10 seconds — The guardian sees the opening and reaches for her pearl pendant as the diver turns toward her.
+End state: Gold water travels along the exact canal they followed, lighting windows and widening a violet passage home.
+Effect: None
+Sound: Crystal grinds loose and water rushes through the released gate. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 11 — Conversation 11:
+Start state: Gold water travels along the exact canal they followed, lighting windows and widening a violet passage home.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Start on her hand at the pendant, then cut close as she places it in the diver’s palm.
+Shot 2: 3–6 seconds — The violet opening narrows; she braces both sides long enough for him to swim through.
+Shot 3: 6–10 seconds — Follow him into familiar blue water outside the oyster, pendant held tight.
+End state: The guardian places a small pearl pendant in his hand and holds the passage long enough for him to return.
+Effect: None
+Sound: Running water and soft shimmers along the canal. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 12 — Conversation 12:
+Start state: The guardian places a small pearl pendant in his hand and holds the passage long enough for him to return.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Open on the diver outside the oyster with the pendant still in his hand.
+Shot 2: 3–6 seconds — He opens his palm and its small light answers the steady light inside the pearl.
+Shot 3: 6–10 seconds — Match the opening palm silhouette as the guardian raises one open hand from inside, then hold the returned gesture to finish.
+End state: Outside the oyster, the explorer raises the pendant; inside the now-steady pearl, the guardian answers with an open palm.
+Effect: None
+Sound: A restrained portal ripple as the pendant changes hands. Keep effects restrained and below the continuous score in the final mix.
+
+Story 4
+Title: The Mermaid Trapped Beneath the Frozen Ocean
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: Frozen Shelf: jagged blue ice ceiling, fractured pressure ridges, narrow breathing opening; Crystal Grotto: submerged violet crystals, gold luminous anemones, sealed ice arch.. Portrait 9:16 photorealistic cinematic 3D CGI, original fantasy, dramatic directional lighting, violet and golden bioluminescence.
+Characters:
+Siren: A 22-year-old adult mermaid with a fair complexion, European-inspired facial styling, blue-gray eyes, dark brown hair and a pearl crown. Opaque high-neck silver-blue scale brocade tunic, sleeves and gloves blend into her violet finned tail.
+Wanderer: A 30-year-old adult deep-water explorer with a light complexion, European-inspired features, close-cropped ash-brown hair, hazel eyes and stubble. Wears a closed black insulated diving suit with navy panels and breathing apparatus.
+Locations:
+Frozen Shelf: jagged blue ice ceiling, fractured pressure ridges, narrow breathing opening
+Crystal Grotto: submerged violet crystals, gold luminous anemones, sealed ice arch.
+
+Clip 1 — Conversation 1:
+Start state: The explorer grips a guide rope at the last open breathing hole; a violet palm strikes the ice from beneath.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Open immediately on the incident. Open on a violet palm striking the ice under the diver’s hand. The only breathing hole and the guide rope are both visible as the palm slides away.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The mermaid's palm slips from the ice, leaving a fading violet trail beside the explorer's taut guide rope.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The mermaid's palm slips from the ice, leaving a fading violet trail beside the explorer's taut guide rope. Make the newly changed position or prop readable for the next clip.
+End state: The mermaid's palm slips from the ice, leaving a fading violet trail beside the explorer's taut guide rope.
+Effect: None
+Sound: Muffled water and a short thud when the palm contacts the ice. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 2 — Conversation 2:
+Start state: The mermaid's palm slips from the ice, leaving a fading violet trail beside the explorer's taut guide rope.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The mermaid's palm slips from the ice, leaving a fading violet trail beside the explorer's taut guide rope. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The explorer follows the violet trail into a side passage; behind him the breathing hole shuts under sliding ice.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The explorer follows the violet trail into a side passage; behind him the breathing hole shuts under sliding ice. Make the newly changed position or prop readable for the next clip.
+End state: The explorer follows the violet trail into a side passage; behind him the breathing hole shuts under sliding ice.
+Effect: None
+Sound: Soft diving bubbles and a low scrape as the ice closes the opening. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 3 — Conversation 3:
+Start state: The explorer follows the violet trail into a side passage; behind him the breathing hole shuts under sliding ice.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The explorer follows the violet trail into a side passage; behind him the breathing hole shuts under sliding ice. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The mermaid points from the blocked passage toward a frosted crystal gate, keeping one hand against a fractured support.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The mermaid points from the blocked passage toward a frosted crystal gate, keeping one hand against a fractured support. Make the newly changed position or prop readable for the next clip.
+End state: The mermaid points from the blocked passage toward a frosted crystal gate, keeping one hand against a fractured support.
+Effect: None
+Sound: Submerged ambience and a restrained crack from the fractured support. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 4 — Conversation 4:
+Start state: The mermaid points from the blocked passage toward a frosted crystal gate, keeping one hand against a fractured support.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The mermaid points from the blocked passage toward a frosted crystal gate, keeping one hand against a fractured support. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: A falling shard wedges the mermaid's tail against the support; the explorer catches the loose end of his rope.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: A falling shard wedges the mermaid's tail against the support; the explorer catches the loose end of his rope. Make the newly changed position or prop readable for the next clip.
+End state: A falling shard wedges the mermaid's tail against the support; the explorer catches the loose end of his rope.
+Effect: None
+Sound: Sharp ice crack followed by a muffled shard impact. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 5 — Conversation 5:
+Start state: A falling shard wedges the mermaid's tail against the support; the explorer catches the loose end of his rope.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: A falling shard wedges the mermaid's tail against the support; the explorer catches the loose end of his rope. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The explorer loops the rope around the shard and pulls her free; her open hand reveals a gold shell.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The explorer loops the rope around the shard and pulls her free; her open hand reveals a gold shell. Make the newly changed position or prop readable for the next clip.
+End state: The explorer loops the rope around the shard and pulls her free; her open hand reveals a gold shell.
+Effect: None
+Sound: Rope fibers creak under load and the shard scrapes free. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 6 — Conversation 6:
+Start state: The explorer loops the rope around the shard and pulls her free; her open hand reveals a gold shell.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The explorer loops the rope around the shard and pulls her free; her open hand reveals a gold shell. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: They press the shell into a matching recess on the gate; gold light runs into the seams before the mechanism jams.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They press the shell into a matching recess on the gate; gold light runs into the seams before the mechanism jams. Make the newly changed position or prop readable for the next clip.
+End state: They press the shell into a matching recess on the gate; gold light runs into the seams before the mechanism jams.
+Effect: None
+Sound: A soft shell click at the recess and a low shimmer that stops at the jam. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 7 — Conversation 7:
+Start state: They press the shell into a matching recess on the gate; gold light runs into the seams before the mechanism jams.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: They press the shell into a matching recess on the gate; gold light runs into the seams before the mechanism jams. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The mermaid braces the gate against cracking ice while the explorer anchors his rope to exposed rock.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The mermaid braces the gate against cracking ice while the explorer anchors his rope to exposed rock. Make the newly changed position or prop readable for the next clip.
+End state: The mermaid braces the gate against cracking ice while the explorer anchors his rope to exposed rock.
+Effect: None
+Sound: Ice creaks and rope brushes the exposed rock. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 8 — Conversation 8:
+Start state: The mermaid braces the gate against cracking ice while the explorer anchors his rope to exposed rock.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The mermaid braces the gate against cracking ice while the explorer anchors his rope to exposed rock. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The explorer pulls the anchored rope to take the weight; the mermaid reaches the recess and the gate opens.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The explorer pulls the anchored rope to take the weight; the mermaid reaches the recess and the gate opens. Make the newly changed position or prop readable for the next clip.
+End state: The explorer pulls the anchored rope to take the weight; the mermaid reaches the recess and the gate opens.
+Effect: None
+Sound: Taut rope creaks and the gate grinds open. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 9 — Conversation 9:
+Start state: The explorer pulls the anchored rope to take the weight; the mermaid reaches the recess and the gate opens.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The explorer pulls the anchored rope to take the weight; the mermaid reaches the recess and the gate opens. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: A surge pushes the explorer against the rock; the mermaid holds his limp hand and the gold light reaches his fingers.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: A surge pushes the explorer against the rock; the mermaid holds his limp hand and the gold light reaches his fingers. Make the newly changed position or prop readable for the next clip.
+End state: A surge pushes the explorer against the rock; the mermaid holds his limp hand and the gold light reaches his fingers.
+Effect: None
+Sound: A brief water surge and a subdued magical shimmer when their hands touch. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 10 — Conversation 10:
+Start state: A surge pushes the explorer against the rock; the mermaid holds his limp hand and the gold light reaches his fingers.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: A surge pushes the explorer against the rock; the mermaid holds his limp hand and the gold light reaches his fingers. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The explorer closes his hand around hers; she guides him along a shaft of daylight beyond the gate.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The explorer closes his hand around hers; she guides him along a shaft of daylight beyond the gate. Make the newly changed position or prop readable for the next clip.
+End state: The explorer closes his hand around hers; she guides him along a shaft of daylight beyond the gate.
+Effect: None
+Sound: Slow underwater bubbles and water moving through the daylight shaft. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 11 — Conversation 11:
+Start state: The explorer closes his hand around hers; she guides him along a shaft of daylight beyond the gate.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: The explorer closes his hand around hers; she guides him along a shaft of daylight beyond the gate. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: At the new opening the explorer reaches daylight while the mermaid remains just beneath the surface; their palms meet across the water.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: At the new opening the explorer reaches daylight while the mermaid remains just beneath the surface; their palms meet across the water. Make the newly changed position or prop readable for the next clip.
+End state: At the new opening the explorer reaches daylight while the mermaid remains just beneath the surface; their palms meet across the water.
+Effect: None
+Sound: A surface splash at the breach followed by gentle ripples. Keep effects restrained and below the continuous score in the final mix.
+
+Clip 12 — Conversation 12:
+Start state: At the new opening the explorer reaches daylight while the mermaid remains just beneath the surface; their palms meet across the water.
+Action: Show the visible choice and consequence that changes the opening state into the closing state.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on this exact physical arrangement: At the new opening the explorer reaches daylight while the mermaid remains just beneath the surface; their palms meet across the water. Keep the current screen direction and show the lead noticing the immediate problem or opportunity.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Follow the reacting character through a clear physical choice. Make the causal action readable and land on this visible result: The same violet palm that first struck the ice now rests against his open hand through clear moving water, then they gently let go.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The same violet palm that first struck the ice now rests against his open hand through clear moving water, then they gently let go. Hold the final expression or gesture after it lands.
+End state: The same violet palm that first struck the ice now rests against his open hand through clear moving water, then they gently let go.
+Effect: None
+Sound: Soft water lapping as the palms meet and part. Keep effects restrained and below the continuous score in the final mix.
+
+Story 5
+Title: The Mermaid Who Protected a Lost Human Child
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: A luminous coastal reef, kelp maze, cave air pocket, rocky tidal channel and sandy beach. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Liora: A 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, violet eyes, teal hair and a blue pendant. An opaque high-neck opal-scale tunic with covered back and waist, long sleeves and gloves meets her opal tail.
+Finn: Young child, yellow raincoat, navy shorts, red toy boat.
+Locations:
+MainSetting: A luminous coastal reef, kelp maze, cave air pocket, rocky tidal channel and sandy beach.
+
+Clip 1 — Conversation 1:
+Start state: Finn holds his red toy boat at a rocky tide pool while Liora watches from the reef.
+Action: Liora catches Finn below the surface.
+Shot 1: 0–3 seconds — Open immediately on the incident. The little red boat slips out into the tide. Finn reaches for it and slides off the rock before Liora can reach him.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Liora catches Finn and forms a luminous air bubble around his head using her pendant.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn is in Liora's arms with an intact air bubble; the toy boat drifts away. Make the newly changed position or prop readable for the next clip.
+End state: Finn is in Liora's arms with an intact air bubble; the toy boat drifts away.
+Effect: None
+Sound: Native synchronized SFX: wave crash,bubbles,magical shimmer; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: Finn is in Liora's arms with an intact air bubble; the toy boat drifts away.
+Action: Finn reaches for his boat.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on his reaching fingers and the toy drifting into kelp.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Liora guides him into a sheltered pocket and retrieves the toy before it disappears.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn holds his red boat inside the bubble beside Liora. Make the newly changed position or prop readable for the next clip.
+End state: Finn holds his red boat inside the bubble beside Liora.
+Effect: None
+Sound: Native synchronized SFX: kelp rustle,water swish; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: Finn holds his red boat inside the bubble beside Liora.
+Action: Liora heads toward shore.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track left beside the pair through swaying kelp; the bubble brushes a sharp stem.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. A small leak forms; Liora covers it with her palm and steers toward a cave.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The bubble leaks slowly; Liora covers the leak as they enter the cave. Make the newly changed position or prop readable for the next clip.
+End state: The bubble leaks slowly; Liora covers the leak as they enter the cave.
+Effect: None
+Sound: Native synchronized SFX: bubble hiss,current rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: The bubble leaks slowly; Liora covers the leak as they enter the cave.
+Action: They rest in an air pocket.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Tilt up to the cave's trapped air; Liora lifts Finn's face above the surface.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The child breathes freely and points toward sunlight through a narrow submerged opening.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn rests at the air pocket, pointing toward the sunlit opening. Make the newly changed position or prop readable for the next clip.
+End state: Finn rests at the air pocket, pointing toward the sunlit opening.
+Effect: None
+Sound: Native synchronized SFX: water drip,quiet breathing; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: Finn rests at the air pocket, pointing toward the sunlit opening.
+Action: The tide rises into the cave.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Show the air gap shrinking as water climbs the stone wall.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Liora touches the pendant, forming a fresh bubble while Finn hugs his boat.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn has a renewed bubble; Liora's pendant is visibly dimmer. Make the newly changed position or prop readable for the next clip.
+End state: Finn has a renewed bubble; Liora's pendant is visibly dimmer.
+Effect: None
+Sound: Native synchronized SFX: water slosh,soft energy pulse; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: Finn has a renewed bubble; Liora's pendant is visibly dimmer.
+Action: The exit narrows.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track the pair toward the opening as a loose rock slides into the passage.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Liora tries pushing it; the rock shifts but jams against another boulder.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The opening is blocked by a wedged rock; the pendant is dim. Make the newly changed position or prop readable for the next clip.
+End state: The opening is blocked by a wedged rock; the pendant is dim.
+Effect: None
+Sound: Native synchronized SFX: rock grind,water rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: The opening is blocked by a wedged rock; the pendant is dim.
+Action: Liora sacrifices her pendant.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on her reluctant grip; she removes the pendant and presses it against the wedged rock.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The pendant's light expands, shifting the rock aside before its glow fades.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The passage is open; the dark pendant remains wedged in the rock. Make the newly changed position or prop readable for the next clip.
+End state: The passage is open; the dark pendant remains wedged in the rock.
+Effect: None
+Sound: Native synchronized SFX: crystal hum,stone scrape; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: The passage is open; the dark pendant remains wedged in the rock.
+Action: Finn's bubble weakens.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow the pair through the opening as the bubble shrinks around his head.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Liora speeds toward a visible shallow inlet, shielding him against the current.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They reach the shallow inlet with the bubble nearly gone. Make the newly changed position or prop readable for the next clip.
+End state: They reach the shallow inlet with the bubble nearly gone.
+Effect: None
+Sound: Native synchronized SFX: fast fin swish,bubble flutter; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: They reach the shallow inlet with the bubble nearly gone.
+Action: They reach breathable air.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Low waterline shot as Liora lifts Finn above the surface; the bubble dissolves.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Finn breathes and clings to her shoulders while she guides him toward sand.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn is breathing at the surface, holding Liora's shoulders. Make the newly changed position or prop readable for the next clip.
+End state: Finn is breathing at the surface, holding Liora's shoulders.
+Effect: None
+Sound: Native synchronized SFX: splash,breathing,gentle surf; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: Finn is breathing at the surface, holding Liora's shoulders.
+Action: Finn steps onto the beach.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track their hands as Liora steadies Finn in ankle-deep water.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. He places his red boat on the sand, then turns to see her empty necklace cord.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn stands on the beach; Liora rests in the shallows with an empty cord. Make the newly changed position or prop readable for the next clip.
+End state: Finn stands on the beach; Liora rests in the shallows with an empty cord.
+Effect: None
+Sound: Native synchronized SFX: wet footsteps,wave lap; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: Finn stands on the beach; Liora rests in the shallows with an empty cord.
+Action: Finn reciprocates the kindness.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on Finn picking a blue sea-glass bead from the beach.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. He threads it onto Liora's empty cord; she smiles and touches his hand.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Liora wears the sea-glass bead; Finn holds his toy boat again. Make the newly changed position or prop readable for the next clip.
+End state: Liora wears the sea-glass bead; Finn holds his toy boat again.
+Effect: None
+Sound: Native synchronized SFX: glass click,shore breeze; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Liora wears the sea-glass bead; Finn holds his toy boat again.
+Action: The opening toy gesture returns.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Match the opening composition with Finn holding his boat beside the tide pool.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Pull back as he waves safely from dry sand and Liora waves from the reef. Frame the red toy boat on the calm shoreline and Finn safely beside it. Return to Liora touching the bead on her once-empty cord as he waves.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Finn and Liora wave across the calm shoreline, bead visible. Hold the final expression or gesture after it lands.
+End state: Finn and Liora wave across the calm shoreline, bead visible.
+Effect: None
+Sound: Native synchronized SFX: soft surf,sea breeze; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 6
+Title: The Mermaid Who Rescued a Prince From a Sinking Palace
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: A flooded royal palace with a sloping marble ballroom, collapsed arch, submerged stairwell and floating balcony. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Mira: A 25-year-old adult mermaid with a light ivory complexion, European-inspired facial styling, violet eyes, auburn hair and a pearl wrist bracelet. An opaque high-neck emerald-scale tunic with long sleeves and gloves joins her emerald tail.
+Aren: A 30-year-old adult prince with a fair complexion, European-inspired features, dark curled hair, blue eyes and a clean-shaven square jaw. Wears a closed cream brocade coat, blue sash and gold signet ring.
+Locations:
+MainSetting: A flooded royal palace with a sloping marble ballroom, collapsed arch, submerged stairwell and floating balcony.
+
+Clip 1 — Conversation 1:
+Start state: Aren holds his gold ring on a marble balcony while Mira watches below.
+Action: Mira intercepts his fall.
+Shot 1: 0–3 seconds — Open immediately on the incident. The floor under Aren gives way and water sweeps him off the balcony. Below, Mira turns sharply toward his falling hand.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Mira catches his sleeve and supports his shoulders near a trapped air pocket.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aren clings to Mira beside the air pocket beneath the balcony. Make the newly changed position or prop readable for the next clip.
+End state: Aren clings to Mira beside the air pocket beneath the balcony.
+Effect: None
+Sound: Native synchronized SFX: stone crash,splash,bubbles; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: Aren clings to Mira beside the air pocket beneath the balcony.
+Action: Aren reaches for a blocked staircase.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow his pointing hand to the submerged stairwell and fallen beam.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Mira tries lifting the beam; falling rubble forces them back.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aren and Mira shelter beneath the balcony; the stairwell is blocked. Make the newly changed position or prop readable for the next clip.
+End state: Aren and Mira shelter beneath the balcony; the stairwell is blocked.
+Effect: None
+Sound: Native synchronized SFX: stone grinding,rubble splash; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: Aren and Mira shelter beneath the balcony; the stairwell is blocked.
+Action: Mira shows him an alternate route.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Pan from their faces to a high arched corridor with a faint air glimmer.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aren nods, takes her hand, and lets her guide him toward the arch.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They hold hands at the corridor entrance. Make the newly changed position or prop readable for the next clip.
+End state: They hold hands at the corridor entrance.
+Effect: None
+Sound: Native synchronized SFX: water lap,wet fabric rustle; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: They hold hands at the corridor entrance.
+Action: Aren's sash snags on a railing.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track the blue sash caught on wrought iron as Mira swims left.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She returns and pulls the sash loose; the corridor ceiling begins cracking.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aren is free but the arch ceiling is cracking above them. Make the newly changed position or prop readable for the next clip.
+End state: Aren is free but the arch ceiling is cracking above them.
+Effect: None
+Sound: Native synchronized SFX: fabric tear,metal scrape,stone creak; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: Aren is free but the arch ceiling is cracking above them.
+Action: The arch collapses behind them.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow them left into a chamber as rubble blocks the way back.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aren spots a brass lever beside a sealed grille and points it out.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They face a sealed grille and its brass lever in the chamber. Make the newly changed position or prop readable for the next clip.
+End state: They face a sealed grille and its brass lever in the chamber.
+Effect: None
+Sound: Native synchronized SFX: muffled collapse,water rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: They face a sealed grille and its brass lever in the chamber.
+Action: The lever resists.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Mira braces her tail against stone while Aren pulls the lever.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The lever moves halfway; a jagged edge catches his coat and pins him.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aren is pinned at the halfway-open grille; Mira holds the lever. Make the newly changed position or prop readable for the next clip.
+End state: Aren is pinned at the halfway-open grille; Mira holds the lever.
+Effect: None
+Sound: Native synchronized SFX: metal groan,fabric snag; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: Aren is pinned at the halfway-open grille; Mira holds the lever.
+Action: Mira gives up her pearl bracelet.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on her bracelet; she wedges its rigid shell clasp beneath the lever.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She frees Aren's coat while the bracelet cracks under the load.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aren is free; the cracked bracelet holds the grille halfway open. Make the newly changed position or prop readable for the next clip.
+End state: Aren is free; the cracked bracelet holds the grille halfway open.
+Effect: None
+Sound: Native synchronized SFX: shell crack,metal clank; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: Aren is free; the cracked bracelet holds the grille halfway open.
+Action: Aren helps Mira through.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Aren squeezes through the grille then turns back, gripping Mira's forearms.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. He pulls her clear just before the bracelet breaks and the grille drops.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Both are beyond the closed grille at the submerged stairs. Make the newly changed position or prop readable for the next clip.
+End state: Both are beyond the closed grille at the submerged stairs.
+Effect: None
+Sound: Native synchronized SFX: metal slam,bubbles,water surge; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: Both are beyond the closed grille at the submerged stairs.
+Action: They climb toward daylight.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow Aren's feet and Mira's tail up the sloping stairwell.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aren pushes a floating wooden panel aside, revealing a surface opening.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They reach the opening beneath a floating balcony plank. Make the newly changed position or prop readable for the next clip.
+End state: They reach the opening beneath a floating balcony plank.
+Effect: None
+Sound: Native synchronized SFX: wood scrape,water slosh; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: They reach the opening beneath a floating balcony plank.
+Action: Mira supports Aren at the surface.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Low waterline tracking as she lifts his shoulders against the plank.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aren catches his breath and reaches down to help her away from falling debris.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aren lies on the plank holding Mira's hand. Make the newly changed position or prop readable for the next clip.
+End state: Aren lies on the plank holding Mira's hand.
+Effect: None
+Sound: Native synchronized SFX: splash,cough,wood creak; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: Aren lies on the plank holding Mira's hand.
+Action: Aren gives a reciprocal gift.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on his gold ring; he removes it and places it in Mira's palm.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She looks from the ring to his face and smiles as the ruined palace settles behind them.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Mira holds Aren's ring beside the floating plank. Make the newly changed position or prop readable for the next clip.
+End state: Mira holds Aren's ring beside the floating plank.
+Effect: None
+Sound: Native synchronized SFX: gentle waves,distant stone rumble; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Mira holds Aren's ring beside the floating plank.
+Action: The opening ring gesture returns.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Frame the ring in Mira's palm against golden sunrise, matching the opening close-up.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Pull back slowly as Aren and Mira hold hands safely beyond the ruins. Hold on Aren's now-steady hand resting over Mira's open palm and the ring. The same hand that clung to her for air now reaches for her voluntarily.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They float together in calm water, ring visible in Mira's palm. Hold the final expression or gesture after it lands.
+End state: They float together in calm water, ring visible in Mira's palm.
+Effect: None
+Sound: Native synchronized SFX: gentle lapping water,breeze; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 7
+Title: The Mermaid Who Saved a Baby Whale From a Ghost Net
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: A submerged coral canyon with a rusted anchor, drifting ghost net, narrow reef passage and sunlit open water. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Nerina: A 23-year-old adult mermaid with a fair complexion, European-inspired facial styling, long silver hair, violet eyes and a shell circlet. An opaque high-neck turquoise scale-woven tunic, sleeves and gloves cover her back and waist and meet her finned tail.
+Calf: Small slate-blue humpback whale calf, pale chin, white left flipper tip.
+Mother: Large slate-blue humpback with pale belly.
+Locations:
+MainSetting: A submerged coral canyon with a rusted anchor, drifting ghost net, narrow reef passage and sunlit open water.
+
+Clip 1 — Conversation 1:
+Start state: Nerina holds her shell circlet beside the reef as the calf swims toward its mother.
+Action: Nerina reaches for the calf but the current pulls the net taut.
+Shot 1: 0–3 seconds — Open immediately on the incident. A drifting net catches the calf’s white-tipped flipper and jerks it away from its mother. Nerina turns toward the suddenly taut rope.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Nerina braces against coral and catches the trailing rope.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The calf is trapped at the anchor and Nerina grips the trailing rope. Make the newly changed position or prop readable for the next clip.
+End state: The calf is trapped at the anchor and Nerina grips the trailing rope.
+Effect: None
+Sound: Native synchronized SFX: rope snap,water surge,whale distress call; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: The calf is trapped at the anchor and Nerina grips the trailing rope.
+Action: Nerina tries to loosen the rope.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track her hands sliding along the taut rope to the knot.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She loosens one loop; the calf's movement tightens a second loop around its tail.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: One loop is loose but the calf's tail remains bound. Make the newly changed position or prop readable for the next clip.
+End state: One loop is loose but the calf's tail remains bound.
+Effect: None
+Sound: Native synchronized SFX: rope creak,bubbles,tail splash; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: One loop is loose but the calf's tail remains bound.
+Action: Nerina calms the calf.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Push in on its frightened eye; she places a palm against its cheek.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The calf stops thrashing and floats still, exposing the tight tail loop.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The calm calf floats beside Nerina with the tail loop exposed. Make the newly changed position or prop readable for the next clip.
+End state: The calm calf floats beside Nerina with the tail loop exposed.
+Effect: None
+Sound: Native synchronized SFX: soft whale breathlike call,slow current; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: The calm calf floats beside Nerina with the tail loop exposed.
+Action: Nerina searches for a cutting edge.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow her gaze from the loop to a jagged shell wedged in coral.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She pulls the shell free and returns to the tail, but it breaks against the rope.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: A broken shell lies below the still-bound calf. Make the newly changed position or prop readable for the next clip.
+End state: A broken shell lies below the still-bound calf.
+Effect: None
+Sound: Native synchronized SFX: shell crack,coral scrape; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: A broken shell lies below the still-bound calf.
+Action: The anchor shifts under the current.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Reveal sand sliding from beneath the anchor; the net drags the calf toward a narrow gap.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Nerina holds the calf's flank and sees the sharp edge of her circlet.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The calf is sliding toward the gap; Nerina holds her circlet in one hand. Make the newly changed position or prop readable for the next clip.
+End state: The calf is sliding toward the gap; Nerina holds her circlet in one hand.
+Effect: None
+Sound: Native synchronized SFX: gravel rumble,rope strain; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: The calf is sliding toward the gap; Nerina holds her circlet in one hand.
+Action: Nerina sacrifices her circlet.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on her hesitation before snapping its ornate shell into a sharp shard.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She cuts the tail loop while the calf remains still.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The calf's tail is free; the remaining net hangs from the anchor. Make the newly changed position or prop readable for the next clip.
+End state: The calf's tail is free; the remaining net hangs from the anchor.
+Effect: None
+Sound: Native synchronized SFX: shell snap,fiber tearing; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: The calf's tail is free; the remaining net hangs from the anchor.
+Action: The freed calf tries to swim away.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow the calf leftward as a drifting loose net catches on its flipper tip.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Nerina intercepts the rope before it tightens and guides the calf back toward her.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Nerina holds the loose net away from the calf's flipper. Make the newly changed position or prop readable for the next clip.
+End state: Nerina holds the loose net away from the calf's flipper.
+Effect: None
+Sound: Native synchronized SFX: net rustle,water rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: Nerina holds the loose net away from the calf's flipper.
+Action: Nerina clears the last snag.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track her hands peeling the net off the flipper; she wraps the loose bundle around the anchor.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The calf nudges her shoulder and swims toward the reef passage.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: The bundled net stays on the anchor; the calf and Nerina face the passage. Make the newly changed position or prop readable for the next clip.
+End state: The bundled net stays on the anchor; the calf and Nerina face the passage.
+Effect: None
+Sound: Native synchronized SFX: rope scrape,soft whale call; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: The bundled net stays on the anchor; the calf and Nerina face the passage.
+Action: The narrow exit fills with silt.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track left behind the calf as a current clouds the passage.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Nerina swims ahead, purple glow lighting the opening; the calf follows her tail.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Nerina and the calf emerge into clear water beyond the reef. Make the newly changed position or prop readable for the next clip.
+End state: Nerina and the calf emerge into clear water beyond the reef.
+Effect: None
+Sound: Native synchronized SFX: silt hiss,bubbles,fin swish; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: Nerina and the calf emerge into clear water beyond the reef.
+Action: The calf recognizes its mother.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Wide reveal of the mother circling above; the calf turns upward.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. The mother approaches and touches the calf's white-tipped flipper with her fin.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Mother and calf touch fins above Nerina. Make the newly changed position or prop readable for the next clip.
+End state: Mother and calf touch fins above Nerina.
+Effect: None
+Sound: Native synchronized SFX: deep whale calls,water swell; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: Mother and calf touch fins above Nerina.
+Action: The mother reciprocates Nerina's rescue.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. The mother nudges a floating intact shell toward Nerina; the calf waits beside her.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Nerina accepts the shell and looks up at the reunited pair.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Nerina holds a new shell as mother and calf hover together. Make the newly changed position or prop readable for the next clip.
+End state: Nerina holds a new shell as mother and calf hover together.
+Effect: None
+Sound: Native synchronized SFX: gentle fin sweep,soft calls; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Nerina holds a new shell as mother and calf hover together.
+Action: The opening image returns transformed.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Match the opening composition at the reef with Nerina holding the new shell.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Hold as the free calf swims safely beside its mother into golden light. End on the calf's white flipper tip moving freely beside its mother, echoing the flipper that caught in the net. Hold on Nerina watching the two swim away together.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Nerina holds the shell while the reunited whales disappear into sunlit water. Hold the final expression or gesture after it lands.
+End state: Nerina holds the shell while the reunited whales disappear into sunlit water.
+Effect: None
+Sound: Native synchronized SFX: distant whale calls,soft currents; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 8
+Title: The Mermaid Who Would Not Let Go
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Aspect ratio: 9:16
+Estimated duration: 30 seconds
+Setting: A shallow moonlit sea cave with one low rock ledge and an opening visible behind it.
+Characters:
+Siren: A 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, violet eyes, long dark auburn hair and a pearl clasp. An opaque high-neck violet-scale tunic with a closed back, long sleeves and gloves meets her iridescent finned tail.
+Wanderer: A 30-year-old adult human diver with a light complexion, European-inspired features, shoulder-length dark brown hair, green eyes and a short mustache. Wears a closed navy wetsuit.
+Locations:
+MoonlitCove: A low amber-lit stone ledge beside a calm cyan pool, with the opening to the open sea at frame right.
+
+Clip 1 — Conversation 1:
+Start state: At the same low stone ledge, the diver grips the wet rock with one hand while the mermaid swims in from frame left.
+Action: The mermaid catches the diver before he slips beneath the surface.
+Shot 1: 0–5 seconds — Low waterline two-shot. The diver's fingers slide off the wet rock. The mermaid spots his open hand and swims straight toward it.
+Shot 2: 5–10 seconds — Hold the camera at water level as she catches his wrist. Keep her pearl clasp, his navy sleeve and the ledge readable while he looks up in surprise.
+End state: Siren remains frame left in the pool with her violet tail visible below the surface. Her left hand holds Wanderer's right wrist. Wanderer remains frame right in a navy wetsuit, with his free left palm on the ledge.
+Effect: None
+Sound: Soft water lap and one small splash when she catches his wrist.
+
+Clip 2 — Conversation 2:
+Start state: Siren remains frame left in the pool with her violet tail visible below the surface. Her left hand holds Wanderer's right wrist. Wanderer remains frame right in a navy wetsuit, with his free left palm on the ledge.
+Action: The mermaid helps the diver climb, and he turns back to her.
+Shot 1: 0–5 seconds — Begin on the same wrist grip from the preceding frame. Siren stays in the pool while Wanderer moves upward onto the rock; keep her tail and his wetsuit distinct. He pushes down with his free hand while she steadies his wrist until he sits securely on the ledge.
+Shot 2: 5–10 seconds — She releases his wrist and starts to turn away. He looks toward the open sea, then back to her and extends an open palm. Hold on her hesitation.
+End state: Wanderer sits frame right on the ledge, navy sleeve visible, his right palm open toward frame left. Siren remains in the pool frame left, pearl clasp and violet tail visible, looking at his open palm.
+Effect: None
+Sound: Restrained water trickle off the diver's sleeve and a soft ripple as she turns.
+
+Clip 3 — Conversation 3:
+Start state: Wanderer sits frame right on the ledge, navy sleeve visible, his right palm open toward frame left. Siren remains in the pool frame left, pearl clasp and violet tail visible, looking at his open palm.
+Action: The mermaid chooses to take the diver's offered hand.
+Shot 1: 0–5 seconds — Open with Wanderer's right palm extended and Siren's left hand still in the water. Keep the camera on the established side of the ledge. She looks from the offered palm to his face. He stays seated and waits.
+Shot 2: 5–10 seconds — She places her left hand in his palm. Hold at the same waterline as their shoulders relax and their eyes meet. Let the joined hands settle in the foreground against the opening's moonlight.
+End state: Both remain at the same ledge with their palms joined above the water and the moonlit opening behind them.
+Effect: None
+Sound: Gentle cave water and one small ripple as their palms meet.
+
+Story 9
+Title: The Princess Who Gave Her Heart to a Stone Guardian (Wardrobe Revision)
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: An ancient palace garden, cracked bridge, storm-battered gate, stone shrine and blossoming courtyard. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Selene: A 25-year-old adult princess with a fair complexion, European-inspired facial styling and dark ringlets. An opaque, high-neck, full-length ivory-and-gold embroidered gown with long sleeves, gloves and closed shoes. Ruby heart pendant worn over the collar.
+Orin: A tall animated basalt stone guardian with an original mature masculine face carved from stone, amber eyes and a cracked chest socket. His basalt armor-like body stays stone throughout.
+Locations:
+MainSetting: An ancient palace garden, cracked bridge, storm-battered gate, stone shrine and blossoming courtyard.
+
+Clip 1 — Conversation 1:
+Start state: Selene holds her ruby heart pendant beside the motionless guardian at the garden gate.
+Action: Orin blocks the falling arch.
+Shot 1: 0–4 seconds — A falling arch threatens Selene and the guardian awakens to shield her. Low angle as Orin catches the stone arch above Selene.
+Shot 2: 4–10 seconds — She crawls clear; the impact opens a crack across his chest.
+End state: Orin kneels beneath the arch with a cracked chest; Selene stands clear.
+Effect: None
+Sound: Native synchronized SFX: stone crash,gravel fall; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: Orin kneels beneath the arch with a cracked chest; Selene stands clear.
+Action: Selene helps Orin escape.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. She gestures toward a clear path and pulls his stone hand.
+Shot 2: 4–10 seconds — Orin releases the arch and follows her as it collapses behind him.
+End state: They stand on the garden path; his chest crack widens.
+Effect: None
+Sound: Native synchronized SFX: stone rumble,footsteps; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: They stand on the garden path; his chest crack widens.
+Action: Orin begins losing movement.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. Close on his stiff fingers and dimming amber eyes.
+Shot 2: 4–10 seconds — Selene offers her hand; he takes it and points toward the shrine across the bridge.
+End state: They hold hands facing the cracked bridge.
+Effect: None
+Sound: Native synchronized SFX: stone creak,wind; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: They hold hands facing the cracked bridge.
+Action: The bridge fractures beneath them.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. Follow their steps onto the bridge; a stone section falls away.
+Shot 2: 4–10 seconds — Orin lifts Selene across the gap but his damaged knee buckles.
+End state: Selene stands on the far bank; Orin kneels at the bridge edge.
+Effect: None
+Sound: Native synchronized SFX: bridge crack,stone impact; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: Selene stands on the far bank; Orin kneels at the bridge edge.
+Action: Selene refuses to leave him.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. She reaches back across the gap and grips his wrist.
+Shot 2: 4–10 seconds — Orin pushes off the remaining ledge; she helps guide his weight onto firm ground.
+End state: Orin lies on the far bank beside Selene, chest darkening.
+Effect: None
+Sound: Native synchronized SFX: stone scrape,fabric rustle; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: Orin lies on the far bank beside Selene, chest darkening.
+Action: They reach the shrine.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. Track Selene supporting Orin as he crawls to the open shrine.
+Shot 2: 4–10 seconds — A recessed heart-shaped socket on his chest matches her ruby pendant.
+End state: Orin rests against the shrine with his empty heart socket visible.
+Effect: None
+Sound: Native synchronized SFX: stone dragging,crystal hum; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: Orin rests against the shrine with his empty heart socket visible.
+Action: Selene tests the pendant.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. Close on her ruby pendant touching the socket; his eyes brighten briefly.
+Shot 2: 4–10 seconds — She pulls it back and her own dress loses its golden glow; she understands the cost.
+End state: Selene holds the pendant; Orin's eyes fade again.
+Effect: None
+Sound: Native synchronized SFX: magical pulse,quiet wind; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: Selene holds the pendant; Orin's eyes fade again.
+Action: Selene chooses to surrender it.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. She removes the chain, hesitates, then presses the ruby into his chest socket.
+Shot 2: 4–10 seconds — Golden veins spread across Orin's stone body while Selene's dress becomes plain ivory.
+End state: Orin's ruby heart glows; Selene wears an unadorned ivory dress.
+Effect: None
+Sound: Native synchronized SFX: crystal click,energy shimmer; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: Orin's ruby heart glows; Selene wears an unadorned ivory dress.
+Action: Orin rises as the gate collapses.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. He stands, then sees a falling pillar threatening Selene at the shrine entrance.
+Shot 2: 4–10 seconds — He catches the pillar and holds it while she steps through.
+End state: Selene is safe beyond the pillar; Orin supports it.
+Effect: None
+Sound: Native synchronized SFX: stone thunder,heavy footfalls; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: Selene is safe beyond the pillar; Orin supports it.
+Action: Orin clears the danger.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. He sets the pillar into a stable recess and follows Selene into the courtyard.
+Shot 2: 4–10 seconds — She reaches for his restored chest; he gently covers her hand with his.
+End state: They stand hand in hand beside a blossoming fountain.
+Effect: None
+Sound: Native synchronized SFX: stone settling,water trickle; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: They stand hand in hand beside a blossoming fountain.
+Action: Orin offers his own keepsake.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. He removes a small gold stone from his shoulder ornament and offers it to Selene.
+Shot 2: 4–10 seconds — She places it on her empty chain; he bows his head to hers.
+End state: Selene wears a gold stone pendant; Orin's ruby heart remains lit.
+Effect: None
+Sound: Native synchronized SFX: stone click,soft fountain; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Selene wears a gold stone pendant; Orin's ruby heart remains lit.
+Action: The opening heart gesture returns.
+Shot 1: 0–4 seconds — Open on the exact preceding end-state anchor. Match the opening close-up of Selene holding a pendant beside Orin.
+Shot 2: 4–10 seconds — Pull back as he is now alive, holding her free hand in the restored garden. Hold on the once-cracked chest socket with Selene's ruby safely glowing inside. Their joined hands remain in frame as the fountain blooms behind them.
+End state: Selene and Orin stand together in the blooming courtyard.
+Effect: None
+Sound: Native synchronized SFX: fountain splash,breeze; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 10
+Title: The White Wolf Who Protected a Fairy's Last Light
+Preset: reference-emotional-fantasy-drama
+Clip seconds: 10
+Estimated duration: 120 seconds
+Setting: A snow-dusted enchanted forest with thorn tunnel, frozen stream, moonflower clearing and crystal shrine. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
+Characters:
+Aster: Large adult white wolf, amber eyes, silver ear tips, blue-gray paw pads.
+Faye: A graceful tiny 22-year-old adult fairy with a fair complexion, European-inspired facial styling, light golden hair, translucent violet wings and a gold seed lantern. She wears an opaque high-neck full-length lavender petal gown, long sleeves, gloves and closed slippers; her wings remain visible.
+Locations:
+MainSetting: A snow-dusted enchanted forest with thorn tunnel, frozen stream, moonflower clearing and crystal shrine.
+
+Clip 1 — Conversation 1:
+Start state: Faye holds a bright seed lantern while Aster watches from beside a pine.
+Action: Aster catches the fallen fairy.
+Shot 1: 0–3 seconds — Open immediately on the incident. A gust knocks Faye from the branch. Close on her hands bracing the dimming seed while Aster darts underneath.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aster lowers his muzzle and gently lifts her onto his thick shoulder fur.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Faye sits on Aster's shoulder clutching the dim seed. Make the newly changed position or prop readable for the next clip.
+End state: Faye sits on Aster's shoulder clutching the dim seed.
+Effect: None
+Sound: Native synchronized SFX: wind gust,glass tinkle,snow crunch; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 2 — Conversation 2:
+Start state: Faye sits on Aster's shoulder clutching the dim seed.
+Action: Aster notices the seed fading.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on the dim seed and Faye's drooping wings; Aster looks toward distant gold light.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. He trots left toward the moonflower clearing while Faye grips his fur.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aster carries Faye toward a thorn tunnel. Make the newly changed position or prop readable for the next clip.
+End state: Aster carries Faye toward a thorn tunnel.
+Effect: None
+Sound: Native synchronized SFX: paw crunch,wind,faint magical hum; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 3 — Conversation 3:
+Start state: Aster carries Faye toward a thorn tunnel.
+Action: Thorns block their way.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Follow Aster lowering his head beneath the tangled branches.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. A thorn catches Faye's wing; he stops instantly and carefully backs away.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Faye's wing is caught on a thorn; Aster stands still. Make the newly changed position or prop readable for the next clip.
+End state: Faye's wing is caught on a thorn; Aster stands still.
+Effect: None
+Sound: Native synchronized SFX: branch scrape,wing flutter; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 4 — Conversation 4:
+Start state: Faye's wing is caught on a thorn; Aster stands still.
+Action: Aster frees her wing.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on Aster gently pushing the thorn aside with his muzzle.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Faye pulls her wing free, then wraps a torn ribbon around a scratch on his muzzle.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Faye is free; Aster wears her lavender ribbon on his muzzle. Make the newly changed position or prop readable for the next clip.
+End state: Faye is free; Aster wears her lavender ribbon on his muzzle.
+Effect: None
+Sound: Native synchronized SFX: twig snap,fabric rustle; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 5 — Conversation 5:
+Start state: Faye is free; Aster wears her lavender ribbon on his muzzle.
+Action: They reach the frozen stream.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track left to the stream where a narrow ice bridge leads across.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aster tests the ice with his paw; it cracks, revealing rushing water.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aster and Faye wait on the near bank beside cracked ice. Make the newly changed position or prop readable for the next clip.
+End state: Aster and Faye wait on the near bank beside cracked ice.
+Effect: None
+Sound: Native synchronized SFX: ice crack,stream rush; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 6 — Conversation 6:
+Start state: Aster and Faye wait on the near bank beside cracked ice.
+Action: Aster makes a safer crossing.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. He nudges a fallen pine branch into the gap and steps onto it.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Faye shields the dim seed from spray as he crosses carefully.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They stand on the far bank; the branch floats away. Make the newly changed position or prop readable for the next clip.
+End state: They stand on the far bank; the branch floats away.
+Effect: None
+Sound: Native synchronized SFX: wood creak,water splash; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 7 — Conversation 7:
+Start state: They stand on the far bank; the branch floats away.
+Action: The cold drains Faye's light.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Push in as the seed dims and Faye slumps into his fur.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aster curls around her, sharing warmth; she opens her eyes and points toward the clearing.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Faye is awake inside Aster's curled body, pointing toward moonflowers. Make the newly changed position or prop readable for the next clip.
+End state: Faye is awake inside Aster's curled body, pointing toward moonflowers.
+Effect: None
+Sound: Native synchronized SFX: soft panting,wind through pines; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 8 — Conversation 8:
+Start state: Faye is awake inside Aster's curled body, pointing toward moonflowers.
+Action: Aster follows her direction.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Track left as Aster carries her into the moonflower clearing.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. A closed crystal shrine glows faintly; Faye lifts the seed toward a matching socket.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: They face the shrine with its seed-shaped socket. Make the newly changed position or prop readable for the next clip.
+End state: They face the shrine with its seed-shaped socket.
+Effect: None
+Sound: Native synchronized SFX: pawsteps,crystal resonance; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 9 — Conversation 9:
+Start state: They face the shrine with its seed-shaped socket.
+Action: The seed slips toward a crevice.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on Faye's shaking fingers as the seed drops between stones.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Aster pushes his paw into the narrow gap and draws it out despite the sharp edges.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aster holds the recovered seed between his paws, paw lightly scraped. Make the newly changed position or prop readable for the next clip.
+End state: Aster holds the recovered seed between his paws, paw lightly scraped.
+Effect: None
+Sound: Native synchronized SFX: stone scrape,soft whine; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 10 — Conversation 10:
+Start state: Aster holds the recovered seed between his paws, paw lightly scraped.
+Action: Faye restores the shrine.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. She places the seed in the socket; Aster watches as moonflowers bloom.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Golden light restores her wings and floods the clearing.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Faye has bright wings; Aster rests with a scraped paw. Make the newly changed position or prop readable for the next clip.
+End state: Faye has bright wings; Aster rests with a scraped paw.
+Effect: None
+Sound: Native synchronized SFX: crystal chime,petal rustle; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 11 — Conversation 11:
+Start state: Faye has bright wings; Aster rests with a scraped paw.
+Action: Faye heals Aster in return.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Close on her glowing hands touching his scraped paw; the scratch fades.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. She retrieves a new luminous seed from the blooming shrine and settles on his shoulder.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aster's paw is healed; Faye sits on his shoulder with a bright seed. Make the newly changed position or prop readable for the next clip.
+End state: Aster's paw is healed; Faye sits on his shoulder with a bright seed.
+Effect: None
+Sound: Native synchronized SFX: gentle shimmer,soft wolf breath; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Clip 12 — Conversation 12:
+Start state: Aster's paw is healed; Faye sits on his shoulder with a bright seed.
+Action: The opening light returns.
+Shot 1: 0–3 seconds — Match the established action and eyeline in the opening frames, then move into the next beat. Open on the exact preceding end-state anchor. Match the opening pine composition with Faye holding the renewed seed light.
+Shot 2: 3–7 seconds — Cut on the movement to a closer or wider angle that exposes the cause of the change. Show the action before revealing its completed result. Hold as Aster rests beneath her glow and she strokes his ear. Return to Faye on Aster's shoulder, the opening perch. Hold the restored seed's warm light falling across his healed paw as they settle.
+Shot 3: 7–10 seconds — Reframe on the visible consequence: Aster and Faye rest safely under warm golden light. Hold the final expression or gesture after it lands.
+End state: Aster and Faye rest safely under warm golden light.
+Effect: None
+Sound: Native synchronized SFX: quiet forest wind,soft breathing; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
+
+Story 11
+Title: The Lantern They Held Together (Emotional Rewrite)
+Preset: reference-emotional-fantasy-drama
+Aspect ratio: 9:16
+Clip seconds: 10
+Estimated duration: 50 seconds
+Setting: A cold blue harbor at dusk with a stone ramp, a jagged reef buoy, and a mooring post. Amber lantern light contrasts with dark cyan fog.
+Characters:
+Maris: A beautiful 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, dark chestnut curls and amber eyes. An opaque high-neck sea-silk tunic with full sleeves, gloves and turquoise scale embroidery covers her from neck down and joins her turquoise finned tail. She wears a white shell clasp that emits a soft amber glow.
+Elias: A 30-year-old adult ferryman with a light complexion, European-inspired features, short sandy-brown hair, green eyes and a neat beard. Wears a buttoned navy wool coat and faded red scarf.
+Nell: A 24-year-old adult rower with a fair complexion, European-inspired facial styling and short auburn hair. Wears a closed cream storm coat, full sleeves, gloves, boots and a faded red scarf matching Elias's scarf.
+Locations:
+HarborRamp: A wet stone ramp with a mooring post and a jagged offshore reef buoy. The pale foam around the reef stays visible as a reference point.
+
+Clip 1:
+Start state: Nell's skiff drifts sideways toward a jagged reef buoy as she fights a broken oar.
+Action: Elias recognizes Nell while the sea takes their only signal light.
+Shot 1: 0–3 seconds — Open close on Nell, a 24-year-old fair-complexioned European-styled woman with short auburn hair, a closed cream storm coat, gloves and a red scarf, as a broken oar slips out of her glove. Cut wide as her skiff drifts toward the foaming reef at close range.
+Shot 2: 3–7 seconds — At the ramp Elias catches sight of Nell's red scarf. He raises the lantern high and grips his own matching scarf with his other hand.
+Shot 3: 7–10 seconds — Spray knocks the lantern from his hand and extinguishes it. Maris catches the dark lantern at the waterline while Elias stares toward the reef.
+End state: Maris grips the extinguished lantern at the waterline while Elias looks toward the reef.
+Effect: None
+Audio: Broken oar splash and a wave hiss. Natural ambience and synchronized effects only. No dialogue, narration, singing or music.
+
+Clip 2:
+Start state: Maris grips the extinguished lantern at the waterline while Elias looks toward the reef.
+Action: Maris sees why the light matters and decides to give up her own.
+Shot 1: 0–3 seconds — Start on the same dark lantern in Maris's glove. Elias points past it and the camera follows his eyeline to Nell pulling a useless oar handle as the skiff passes the buoy.
+Shot 2: 3–7 seconds — Maris touches the glowing white shell clasp in her curls. Its warm light reveals a small worn repair in the clasp. She closes her eyes and holds it against her cheek for a beat.
+Shot 3: 7–10 seconds — Maris releases a breath, unclips the shell with her free hand, and holds it above the lantern door, her curls falling loose.
+End state: Maris holds the glowing shell over the lantern door with her loosened curls visible.
+Effect: None
+Audio: Low surf, a distant knock from the skiff, and the shell clasp clicking open. No dialogue, narration, singing or music.
+
+Clip 3:
+Start state: Maris holds the glowing shell over the lantern door with her loosened curls visible.
+Action: Maris gives up the shell to light the way for Nell.
+Shot 1: 0–3 seconds — Match the previous frame. Elias steadies the lantern and opens its door. Maris places the shell inside and pulls her glove back.
+Shot 2: 3–7 seconds — The shell dissolves into a steady amber lamp. Close on the empty place in Maris's hair and her damp eyes as she nods to Elias.
+Shot 3: 7–10 seconds — Elias raises the newly lit lantern above the fog at the ramp and casts a clear warm light toward the safe channel.
+End state: Elias holds the amber lantern above the ramp, lighting the line into the safe channel.
+Effect: None
+Audio: A small latch click, soft shell shimmer and wind. No dialogue, narration, singing or music.
+
+Clip 4:
+Start state: Elias holds the amber lantern above the ramp, lighting the line into the safe channel.
+Action: Nell follows the signal past the reef and reaches the ramp.
+Shot 1: 0–3 seconds — Start on Elias's raised lantern, then cut along its warm beam to Nell in her closed cream storm coat and red scarf, her short auburn hair damp as she turns toward the light. The reef looms on her other side.
+Shot 2: 3–7 seconds — Nell uses the short oar stub to angle the skiff clear. Hold the reef buoy and hull in the same shot as a strip of open water appears between them.
+Shot 3: 7–10 seconds — The skiff bumps the ramp. Elias lowers the lantern and reaches down as Nell stretches a red-scarfed arm up toward him.
+End state: The safe skiff touches the stone ramp and Elias reaches for Nell's outstretched glove.
+Effect: None
+Audio: Short paddle stroke, receding surf and a gentle bump at the ramp. No dialogue, narration, singing or music.
+
+Clip 5:
+Start state: The safe skiff touches the stone ramp and Elias reaches for Nell's outstretched glove.
+Action: Elias brings Nell to safety and shares the lantern with Maris in gratitude.
+Shot 1: 0–3 seconds — Match the reaching gloves. Elias braces one boot and helps Nell onto the ramp beside him. Keep her short auburn hair, gloves, closed cream storm coat and red scarf consistent.
+Shot 2: 3–7 seconds — Nell hugs Elias tightly. Their matching scarves press together. Maris watches from the water and touches the empty spot where her clasp was.
+Shot 3: 7–10 seconds — Return to the same waterline framing where Maris caught the dark lantern. Elias kneels and shares its warm handle with Maris. Nell wraps her red scarf around Maris's shoulders as Maris smiles through tears and the safe skiff rests behind them.
+End state: Maris, Elias and Nell share the steady light at the ramp with the safe skiff behind them.
+Effect: None
+Audio: Quiet water, soft fabric movement and a gentle lantern handle creak. No dialogue, narration, singing or music.

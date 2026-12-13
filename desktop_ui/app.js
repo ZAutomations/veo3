@@ -370,7 +370,9 @@ async function runAction(action,p=payload()){
   }catch(e){$('prompt-title').textContent='Import validation failed';$('prompt-text').value=e.message;$('prompt-dialog').showModal();}return;
  }
  if(action==='retry'){
-  try{const job=await api('retry',{view:current==='audio'?'dubbing':current});selectedJob=job.id;cursor=0;logLines=[];logView.reset('Resuming the saved failed step…');$('activity').classList.add('expanded');document.body.classList.add('log-open');toast('Resuming the saved workflow.');await pollJobs();}catch(e){toast(e.message,true);}return;
+  const request={view:current==='audio'?'dubbing':current};
+  if(current==='ingredients'){request.story=$('story')?.value||'';request.project=$('project')?.value||'';}
+  try{const job=await api('retry',request);selectedJob=job.id;cursor=0;logLines=[];logView.reset('Resuming the saved failed step…');$('activity').classList.add('expanded');document.body.classList.add('log-open');toast('Resuming the saved workflow.');await pollJobs();}catch(e){toast(e.message,true);}return;
  }
  if(['generate','generate_queue','refs','manual','retry_failed'].includes(action)){
   if(action==='generate_queue'){

@@ -751,6 +751,7 @@ class Veo3FlowNewUI {
             this.projectUrl = a;
         }
         this.projectUrl = require('./flow_project').normalizeProjectUrl(this.projectUrl);
+        require('./ingredients_setup').saveResume(this, 'clips');
         log(`🌐 Opening project: ${this.projectUrl}`);
         await this.page.goto(this.projectUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
         await this.waitForFlowShell();
@@ -918,58 +919,23 @@ class Veo3FlowNewUI {
         }, base);
 
         if (!hasAsset) {
-            // The asset picker renders async (~2-3s), so POLL for the Upload
-            // media item instead of checking once (a blind re-click toggles
-            // the menu closed - the toggle race).
-            let clickedUpload = false;
-            for (let attempt = 1; attempt <= 5 && !clickedUpload; attempt++) {
-                for (let poll = 0; poll < 10 && !clickedUpload; poll++) {
-                    clickedUpload = await this.evalJs(() => {
-                        const ov = document.querySelector('.cdk-overlay-container');
-                        if (!ov) return false;
-                        const up = [...ov.querySelectorAll('button, [role=menuitem], a')]
-                            .find(x => x.querySelector('.upload-text') ||
-                                       /upload media/i.test(x.innerText || x.getAttribute('aria-label') || ''));
-                        if (!up) return false;
-                        up.click();
-                        return true;
-                    });
-                    if (clickedUpload) break;
-                    await wait(800);
-                }
-                if (clickedUpload) break;
-                log(`   ⚠️  no Upload media item (attempt ${attempt}/5) - reopening menu`);
-                await this.evalJs(() => {
-                    const bd = document.querySelector('.cdk-overlay-backdrop');
-                    if (bd) bd.click();
-                    return true;
-                });
-                await wait(2000);
-                // reopen with the CORRECT + button (Add ingredients to the prompt box)
-                await this.evalJs(() => {
-                    const add = [...document.querySelectorAll('button')]
-                        .find(b => (b.getAttribute('aria-label') || '').includes('Add ingredients'));
-                    if (add) { add.click(); return true; }
-                    return false;
-                });
-                await wait(2500);
+            const before = await this.ingredientChipState();
+            try {
+                const chooser = await require('./upload_saved_reference').openUploadChooser(this.page, log);
+                await chooser.accept([path.resolve(filePath)]);
+            } catch (error) {
+                log(`Could not upload ${path.basename(filePath)}: ${error.message}`);
+                return false;
             }
-            if (!clickedUpload) { log('   ⚠️  Upload media never appeared'); return false; }
-            await wait(1500);
-            // wait for the new asset to appear in the picker
-            for (let i = 0; i < 10; i++) {
-                await wait(2000);
-                const now = await this.evalJs((name) => {
-                    const ov = document.querySelector('.cdk-overlay-container');
-                    if (!ov) return false;
-                    return [...ov.querySelectorAll('button, [role=menuitem], a, [role=option], [class*="asset"], img')]
-                        .some(x => new RegExp(name, 'i').test(x.innerText || x.getAttribute('alt') || ''));
-                }, base);
-                if (now) break;
+            for (let attempt = 0; attempt < 20; attempt++) {
+                const state = await this.ingredientChipState();
+                if (!state.disabled && state.count === before.count + 1) return true;
+                await wait(500);
             }
+            await this.closeStrayOverlay();
         }
 
-                        // Select the ref in the picker (or reopen the + menu which lists
+                // Select the ref in the picker (or reopen the + menu which lists
         // project assets by name), then click "Add to prompt". The picker
         // often CLOSES after an upload - reopening shows the new asset.
         let added = false;
@@ -1085,7 +1051,23 @@ async uploadRefViaSendKeys(filePath) {
         const isOpen = () => this.evalJs(() =>
             !!document.querySelector('cdk-virtual-scroll-viewport[aria-label="Asset list"]'));
         const ready = async () => {
-            if (this.opts.referenceCategory === 'Images') {
+            if (this.opts.lastFrameIngredients) {
+                const clear = await this.page.$('.cdk-overlay-container button[aria-label="Clear search"]');
+                if (clear) await clear.click();
+                const filter = await this.page.$('.cdk-overlay-container button[aria-label="Filter by category"]');
+                if (filter) {
+                    const label = await filter.evaluate(button => button.innerText);
+                    if (!/\bImages\b/.test(label)) {
+                        if (!await filter.evaluate(button => button.classList.contains('filter-trigger-open'))) await filter.click();
+                        const images = await this.page.waitForFunction(() =>
+                            [...document.querySelectorAll('.cdk-overlay-container button.filter-option')]
+                                .find(button => /(?:^|\n)Images\s*$/.test(button.innerText)), { timeout: 5000 });
+                        const option = images.asElement();
+                        try { await option.click(); } finally { await images.dispose(); }
+                        await wait(500);
+                    }
+                }
+            } else if (this.opts.referenceCategory === 'Images') {
                 await require('./reference_picker_images').selectImages(this.page, {log});
             }
             return true;
@@ -1100,13 +1082,7 @@ async uploadRefViaSendKeys(filePath) {
             });
             if (opened) {
                 await wait(1500);
-                const ready = async () => {
-            if (this.opts.referenceCategory === 'Images') {
-                await require('./reference_picker_images').selectImages(this.page, {log});
-            }
-            return true;
-        };
-        if (await isOpen()) return ready();
+                if (await isOpen()) return ready();
                 log(`   ⚠️  + clicked but asset list not rendered (attempt ${attempt}/4)`);
             } else {
                 log(`   ⚠️  no "Add ingredients to the prompt box" button (attempt ${attempt}/4)`);
@@ -1182,7 +1158,13 @@ async uploadRefViaSendKeys(filePath) {
             vp.scrollTop = before + Math.max(40, vp.clientHeight * 0.9);
             return { state: 'scrolled', atEnd: vp.scrollTop === before, count: items.length };
         };
-        for (let pass = 0; pass < 12; pass++) {
+        await this.page.evaluate(() => {
+            const viewport = document.querySelector('cdk-virtual-scroll-viewport[aria-label="Asset list"], .asset-list-viewport');
+            if (viewport) viewport.scrollTop = 0;
+        });
+        await wait(300);
+        let searched = false;
+        for (let pass = 0; pass < 16; pass++) {
             const st = await this.evalJs(LOCATE, list, this.opts.referenceCategory === 'Images');
             if (!st || st.__error) return 'locate-error';
             if (st.state === 'no-picker') return st.state;
@@ -1203,15 +1185,24 @@ async uploadRefViaSendKeys(filePath) {
                     !!document.querySelector('cdk-virtual-scroll-viewport[aria-label="Asset list"]'));
                 return pickerStillOpen ? 'clicked but NOT selected' : 'picker closed before selection was verified';
             }
-            if (st.atEnd) return `not-found (${st.count} items visible)`;
+            if (st.atEnd) {
+                const search = !searched && await this.page.$('.cdk-overlay-container input[aria-label="Search assets"]');
+                if (!search) return `not-found (${st.count} items visible)`;
+                searched = true;
+                await search.click({ clickCount: 3 });
+                await this.page.keyboard.press('Backspace');
+                await search.type(list[0]);
+                await wait(1000);
+                continue;
+            }
             await wait(500);
         }
         return 'not-found (scroll exhausted)';
     }
 
-    async selectRefsForScene(scene, sceneNum) {
+    async selectRefsForScene(scene, sceneNum, requiredRefs = null) {
         if (this.skipRefs) { log('   (refs skipped - ingredients already attached)'); return false; }
-        const want = this.refsFor(scene);
+        const want = requiredRefs || this.refsFor(scene);
         if (!want.length) {
             log('   (no reference images declared for this scene)');
             return false;
@@ -1226,6 +1217,22 @@ async uploadRefViaSendKeys(filePath) {
         const attachedNames = new Set();
         for (const ref of want) {
             let landed = false;
+            if (this.opts.lastFrameIngredients) {
+                const state = await this.ingredientChipState();
+                landed = !state.disabled && await this.page.evaluate((name, attachedSources) => {
+                    const assetKey = source => {
+                        try { return new URL(source, location.href).pathname.split('/').at(-1); }
+                        catch { return ''; }
+                    };
+                    const attached = attachedSources.filter(Boolean).map(assetKey);
+                    const named = [...document.querySelectorAll('flow-image-tile')].filter(tile =>
+                        tile.querySelector('.footer-title')?.textContent?.trim() === name);
+                    return named.length === 1 && [...named[0].querySelectorAll('img')]
+                        .some(img => [img.currentSrc, img.getAttribute('src')].filter(Boolean)
+                            .some(source => attached.includes(assetKey(source))));
+                }, ref.name, state.sources);
+                if (landed) log(`      ${ref.name}: verified existing ingredient`);
+            }
             for (let attempt = 1; attempt <= 2 && !landed; attempt++) {
                 const before = await this.ingredientChipState();
                 await this.closeStrayOverlay();
@@ -1358,7 +1365,8 @@ async uploadRefViaSendKeys(filePath) {
 
     // ── scene 1 (project grid, text-to-video) ─────────────────────
     async prepareScene1(scene, handoff) {
-        banner(`🎬 SCENE 1 SETUP: ${scene.scene_title || 'Scene 1'}`);
+        const sceneNumber = handoff?.sceneNumber || 1;
+        banner(`🎬 SCENE ${sceneNumber} SETUP: ${scene.scene_title || scene._scene_title || 'Scene ' + sceneNumber}`);
         if(this.skipRefs){
             // Reuse the project images, but attach them to the NEW clip-1
             // prompt. Uploaded images are not automatically ingredient chips.
@@ -1382,16 +1390,29 @@ async uploadRefViaSendKeys(filePath) {
         // refsOnClip1 comment in the constructor.
         if (this.refsOnClip1) {
             const required = this.refsFor(scene);
-            const attached = await this.selectRefsForScene(scene, 1);
+            const attached = await this.selectRefsForScene(scene, handoff?.sceneNumber || 1);
             if (!this.skipRefs && required.length && !attached) {
-                throw Error('scene 1: not all required ingredients were attached; generation was not started');
+                throw Error(`Scene ${sceneNumber}: required ingredients were not all attached; generation was not started.`);
             }
         }
         if (handoff?.frame) {
+            const name = path.basename(handoff.frame);
+            const visibleFrame = title => [...document.querySelectorAll('flow-image-tile')].some(tile =>
+                (tile.querySelector('.footer-title')?.textContent?.trim() === title ||
+                    [...tile.querySelectorAll('[aria-label]')].some(node => node.getAttribute('aria-label') === title))
+                && [...tile.querySelectorAll('img')].some(image => image.complete && image.naturalWidth > 0));
             const before = await this.ingredientChipState();
-            const selected = await this.uploadRef(handoff.frame);
+            if (!(await this.page.evaluate(visibleFrame, name))) {
+                const chooser = await require('./upload_saved_reference').openUploadChooser(this.page, log);
+                await chooser.accept([path.resolve(handoff.frame)]);
+            }
+            await this.page.waitForFunction(visibleFrame, { timeout: 30000 }, name);
+            const afterUpload = await this.ingredientChipState();
+            if (afterUpload.count === before.count) {
+                await this.selectRefsForScene(scene, sceneNumber, [{ name, file: handoff.frame }]);
+            }
             const after = await this.ingredientChipState();
-            if (!selected || after.disabled || after.count !== before.count + 1) {
+            if (after.disabled || after.count !== before.count + 1) {
                 throw Error('RECOVERY_REVIEW_REQUIRED: Last frame attachment could not be verified. Nothing submitted.');
             }
         }
@@ -1420,7 +1441,7 @@ async uploadRefViaSendKeys(filePath) {
             if (handoff) handoff.beforeSubmit(firstClipBefore);
             await this.clickStartGeneration();
             await this.autoApproveCredits();
-            log('Batch: first-clip generation submitted and confirmed.');
+            log(`Batch: scene ${sceneNumber} generation submitted and confirmed.`);
         } else {
             log('IN BROWSER: check video settings, then click Start generation.');
         }
@@ -1453,11 +1474,11 @@ async uploadRefViaSendKeys(filePath) {
             }), this.cfg.patterns);
             if (st.__error) continue;
             const completedFirst=await require('./ingredients_first_clip').snapshot(this.page);
-            const readyFirst=require('./ingredients_first_clip').newlyCompleted(completedFirst,firstClipBefore);
+            const readyFirst=require('./ingredients_first_clip').newlyCompleted(completedFirst,firstClipBefore,handoff?.sceneNumber || 1);
             if(readyFirst){if(handoff)handoff.onCompleted(readyFirst);await require('./ingredients_first_clip').openCompleted(this,readyFirst,{log});return;}
             if (st.creditsOut || await this.checkCreditsOut()) throw new Error('CREDITS_EXHAUSTED');
             if (st.approve) await this.autoApproveCredits();
-            if (st.failed) throw new Error('Scene 1 generation FAILED in browser');
+            if (st.failed && !handoff) throw new Error('Scene 1 generation FAILED in browser');
             if (st.generating) { if (!sawGenerating) { sawGenerating = true; log('   🔄 Generating...'); }                await this.reportProgress(1, ((Date.now() - started) / 180000) * 95, 'generating');
                 // The first render is the slowest, so scene 1 gets a longer
                 // fuse before we call it stuck.
@@ -1471,7 +1492,7 @@ async uploadRefViaSendKeys(filePath) {
                 if(await this.countCompletedClips()>0){await this.clickNewestClip();return;}
             }
         }
-        throw new Error('RECOVERY_REVIEW_REQUIRED: Scene 1 completion was not confirmed before the safety timeout. Existing generation preserved; resume will inspect it without submitting again.');
+        throw new Error(`RECOVERY_REVIEW_REQUIRED: Scene ${sceneNumber} completion was not confirmed before the safety timeout. Existing generation preserved; resume will inspect it without submitting again.`);
     }
 
     // ── scenes 2+ (extend in editor) ──────────────────────────────
@@ -2144,7 +2165,9 @@ async doExtendScene(scene, sceneNum) {
         // Continuation prompt if one was derived for this scene, else the
         // scene's own prompt. The derived one exists precisely because the
         // scene's own prompt re-establishes the film rather than continuing it.
-        const extendText = this.extendPrompts[sceneNum];
+        const savedExtend = this.extendPrompts[sceneNum];
+        const extendText = savedExtend && this.story.preset_id === 'reference-emotional-fantasy-drama'
+            ? require('./extend_prompts').immediateContinuation(savedExtend) : savedExtend;
         if (extendText) log(`   ✍️  scene ${sceneNum}: continuation prompt (extend_prompts.json)`);
         const lockedPrompt = this.buildIdentityLockedExtendPrompt(scene, extendText || scene.veo3_prompt);
         await this.typePrompt(lockedPrompt);
@@ -2567,7 +2590,17 @@ ${'='.repeat(70)}
             throw Error('Ingredients requires an 8-second story or a 10-second story with Omni Flash 1.2.');
         }
         await this.connect();
+        if (this.opts.lastFrameIngredients) {
+            // Puppeteer's default 800px viewport uses Flow's compact picker,
+            // which truncates its candidate library before filtering/search.
+            await this.page.setViewport({ width: 1440, height: 900 });
+        }
 
+        if (this.opts.resumeAuto) {
+            const statePath = require('./ingredients_setup').resumeFile(this);
+            const resume = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : null;
+            this.genRefs = resume?.project === this.projectUrl && resume?.phase === 'references';
+        }
         if (this.genRefs || this.opts.newProject || this.freshProject) {
             banner('REFERENCE IMAGES - PROJECT HOME');
             await require('./ingredients_setup').prepareReferences(this, { log });

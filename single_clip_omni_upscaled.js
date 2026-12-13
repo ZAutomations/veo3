@@ -100,6 +100,7 @@ class UpscaledDownloader{
    const pending=this.downloadGuids.get(e.guid);
    if(!pending)return;
    pending.status=e.state;
+   if(e.totalBytes>0)pending.totalBytes=e.totalBytes;
    if(e.state==='completed'||e.state==='canceled'){
     pending.finishedAt=Date.now();this.downloadGuids.delete(e.guid);
    }
@@ -268,14 +269,29 @@ class UpscaledDownloader{
    const d=this.activeDownload;
    if(!d.guid&&Date.now()>=startDeadline){const error=Error(`Scene ${job.number}: Flow did not start the upscaled download within 90 seconds.`);error.code='DOWNLOAD_NOT_STARTED';throw error;}
    if(d.error)throw Error(d.error);
-   if(d.status==='canceled'){const error=Error(`Scene ${job.number}: upscaled download was canceled.`);error.code='DOWNLOAD_CANCELED';throw error;}
+   if(d.status==='canceled'){
+    const partial=d.guid&&path.join(this.temp,d.guid+'.crdownload');
+    const expected=Number(receipt?.durationSeconds);
+    const size=partial&&fs.statSync(partial,{throwIfNoEntry:false})?.size;
+    if(expected>0&&size&&(!d.totalBytes||size===d.totalBytes)){
+     try{
+      const recovered=videoInfo(partial,target);
+      if(Math.abs(recovered.duration-expected)<=0.15){
+       d.recoveredSource=partial;d.status='completed';
+       this.log(`Scene ${job.number}: Chrome canceled the transfer, but its exact temporary file fully decodes at the requested resolution and duration. Recovering it.`);
+       break;
+      }
+     }catch{}
+    }
+    const error=Error(`Scene ${job.number}: upscaled download was canceled.`);error.code='DOWNLOAD_CANCELED';throw error;
+   }
    if(d.status==='completed'&&d.guid&&fs.existsSync(path.join(this.temp,d.guid)))break;
    await this.checkGeneration();await sleep(1000);
   }
   const d=this.activeDownload;
   if(d.status!=='completed'||!d.guid){const error=Error(`Scene ${job.number}: upscaled download did not finish within 6 minutes.`);error.code='DOWNLOAD_TIMEOUT';throw error;}
   const verifyStarted=Date.now();
-  const source=path.join(this.temp,d.guid),info=videoInfo(source,target);
+  const source=d.recoveredSource||path.join(this.temp,d.guid),info=videoInfo(source,target);
   if(target===null){target=Math.min(info.width,info.height);route=`upscaled-${target}p`;this.targets.set(job.number,target);}
   const file=this.orderMode==='unresolved-assets'?`asset-${crypto.createHash('sha256').update(String(receipt?.assetId||hit.assetId)).digest('hex').slice(0,16)}.mp4`:`scene-${String(job.number).padStart(2,'0')}.mp4`,dest=path.join(this.out,file);
   fs.mkdirSync(this.out,{recursive:true});

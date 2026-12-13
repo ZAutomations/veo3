@@ -118,6 +118,17 @@ const stripCamera = (t) => String(t || '').replace(/\s*The camera is [^.]*\.\s*$
 // be the re-establishing text, and subtracting it would be guesswork.
 const MIN_BLOCK = 100;
 
+const NEXT_FRAME_CUE = 'CONTINUATION AT 0.00s: The supplied final frame is the handoff pose only. '
+    + 'On the next frame, advance the first new action. Keep screen direction, camera momentum, lighting and contact points continuous. '
+    + 'Treat the opening state as already reached. No recap, replay, reset, duplicate gesture, freeze, or opening hold.';
+
+function immediateContinuation(prompt) {
+    const text = String(prompt || '')
+        .replace(/^Continue from the exact last frame\. Hold the same camera, positions, faces, bodies and contact points through the opening beat\.\s*/i, '')
+        .replace(/Match the preceding final framing and grip, then continue\.\s*/gi, '');
+    return text.startsWith(NEXT_FRAME_CUE) ? text : NEXT_FRAME_CUE + '\n' + text;
+}
+
 function fantasyContinuation(story, scene) {
     const cast = story.reference_preset?.reference_cast || [];
     const identities = cast.map(character => {
@@ -125,15 +136,14 @@ function fantasyContinuation(story, scene) {
             : character.name === 'Wanderer' ? 'male human diver throughout' : '';
         return character.name + (role ? ' (' + role + ')' : '') + ': ' + character.description;
     });
-    return [
-        'Continue from the exact last frame. Hold the same camera, positions, faces, bodies and contact points through the opening beat.',
+    return immediateContinuation([
         'Keep each identity bound to its own body. Never swap faces, bodies, clothing, hands or roles. Never transform or duplicate a character.',
         ...identities,
         'OPENING FRAME: ' + scene.start_state,
         ...(scene.shots || []).map(shot => shot.start_seconds + '–' + shot.end_seconds + 's: ' + shot.visual),
         'CLOSING FRAME: ' + scene.end_state,
         'Audio: ' + (scene.sound_context || 'gentle natural ambience') + '. No dialogue, narration, singing or music.',
-    ].join('\n');
+    ].join('\n'));
 }
 
 function writeFantasyExtendPrompts(storyFile, story) {
@@ -301,5 +311,5 @@ if (require.main === module) main();
 
 module.exports = {
     CONTINUE_LINE, sceneBody, audioPart, sharedPrefix, wholeSentences, stripCamera,
-    deriveExtendPrompts, writeFantasyExtendPrompts,
+    deriveExtendPrompts, writeFantasyExtendPrompts, immediateContinuation,
 };

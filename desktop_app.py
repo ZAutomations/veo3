@@ -1042,7 +1042,7 @@ class Job:
         elif re.search(r'reference images done|driving Flow|Agent clip batch|FAILED at run_agent', line, re.I):
             self.operation_phases[str(self.operation_index)] = 'clips'
             changed = True
-        if match and ('PROJECT_URL:' in line or re.search(r'\bproject\s*(?:->|:)', line, re.I)):
+        if match and ('project_url:' in line.lower() or re.search(r'\bproject\s*(?:->|:)', line, re.I)):
             self.payload['project'] = 'https://flow.google.com/project/' + match[1]
             self.current_project_url = self.payload['project']
             self.project_account_email = str(active_account_details().get('email') or '').strip()
@@ -1512,7 +1512,49 @@ def restore_missing_queue_audio(record, remaining):
     return restored+remaining
 
 
-def retry_plan(record):
+def ingredients_retry_project(record, spec, saved_project, retry_inputs):
+    if saved_project:
+        return project_url(saved_project)
+    if '--project-url' in spec:
+        return project_url(spec[spec.index('--project-url') + 1], required=True)
+    source = next((Path(arg) for arg in spec[2:] if str(arg).endswith('_story.json')), None)
+    if source is None:
+        return ''
+    saved = record.get('current_story')
+    if saved and Path(saved).resolve() == source.resolve() and record.get('current_project_url'):
+        return project_url(record['current_project_url'])
+    last_frame = '--last-frame-ingredients' in spec
+    receipt = read_json(source.parent / ('last_frame_resume.json' if last_frame else 'ingredients_resume.json')) or {}
+    account = spec[spec.index('--account') + 1] if '--account' in spec else ''
+    if receipt.get('story') == source.name and receipt.get('project') and receipt.get('account', '') == account:
+        return project_url(receipt['project'], required=True)
+    uuid = r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+    if last_frame:
+        projects = {
+            folder.name for folder in (source.parent / 'last_frame_ingredients').glob('*')
+            if re.fullmatch(uuid, folder.name, re.I) and read_json(folder / 'checkpoint.json')
+        }
+    else:
+        projects = set()
+        for checkpoint in source.parent.glob('omni_extend_*.json'):
+            project_id = checkpoint.stem.removeprefix('omni_extend_')
+            state = read_json(checkpoint) or {}
+            if re.fullmatch(uuid, project_id, re.I) and str(state.get('url', '')).startswith(
+                'https://flow.google.com/project/' + project_id + '/'
+            ):
+                projects.add(project_id)
+    if len(projects) == 1:
+        return 'https://flow.google.com/project/' + next(iter(projects))
+    selected = retry_inputs.get('story')
+    if selected and Path(selected).resolve() == source.resolve() and retry_inputs.get('project'):
+        entered = project_url(retry_inputs['project'], required=True)
+        if projects and entered.rsplit('/', 1)[-1] not in projects:
+            raise ValueError('The entered project does not match a last-frame checkpoint for this story.')
+        return entered
+    return ''
+
+
+def retry_plan(record, retry_inputs=None):
     if record.get('action') not in RETRY_ACTIONS:
         raise ValueError('This operation cannot be repeated safely. Use its dedicated control.')
     if record.get('status') == 'completed':
@@ -1581,15 +1623,23 @@ def retry_plan(record):
             spec.remove('--new-project')
             if '--project-url' not in spec:
                 spec += ['--project-url', project]
-        if kind == 'cli' and any(str(x).endswith('veo3_flow_new_ui.js') for x in spec) and '--refs-only' not in spec and '--export-only' not in spec and (project or record.get('action') != 'generate_queue'):
+        ingredients = (kind == 'cli' and len(spec) > 1 and Path(spec[1]).name == 'veo3_flow_new_ui.js'
+                       and '--refs-only' not in spec and '--export-only' not in spec)
+        if ingredients and record.get('action') == 'generate_queue' and offset:
+            continue
+        if ingredients:
+            project = ingredients_retry_project(record, spec, project, retry_inputs or {})
             if not project:
-                raise ValueError('The Ingredients retry needs the saved project URL; no generation was repeated.')
+                raise ValueError('Ingredients could not recover a saved project for this run. No scene was submitted.')
             if '--project-url' not in spec:
                 spec += ['--project-url', project]
-            for flag in ('--new-project', '--gen-refs'):
+            else:
+                spec[spec.index('--project-url') + 1] = project
+            for flag in ('--new-project', '--fresh-project', '--gen-refs'):
                 if flag in spec:
                     spec.remove(flag)
-            spec.append('--resume-auto')
+            if '--resume-auto' not in spec:
+                spec.append('--resume-auto')
     return restore_missing_queue_audio(record,remaining)
 
 
@@ -1612,7 +1662,7 @@ def retry_workflow(body: dict):
         record = dict(**old, lane=lane, operations=operations, operation_index=0,
                       phase='saved driver checkpoint', status='stopped')
     try:
-        operations = retry_plan(record)
+        operations = retry_plan(record, body if view == 'ingredients' and not body.get('_repair_job_id') else None)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
     with lock:
