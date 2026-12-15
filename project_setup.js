@@ -9,10 +9,7 @@
  * instead of piling every film into one project where the downloader could mix
  * them up.
  *
- * FIRST RUN IS A PROBE. Flow's home screen has not been recorded in this repo,
- * so run `--probe` once with Flow open, send the dump, and the "New project"
- * selector gets pinned. Until then the create step matches a button by its
- * visible text/aria-label.
+ * The redesigned home puts blank project creation in the Projects tab.
  *
  * Usage:
  *   node project_setup.js --probe              # dump the home screen, change nothing
@@ -58,9 +55,7 @@ const NO_CREATE = !!flag('--no-create', false);
 const TIMEOUT = num('--timeout', 60) * 1000;
 const INSTRUCTIONS_FILE = typeof flag('--instructions') === 'string' ? flag('--instructions') : '';
 
-// The words a New-project control tends to use. Deliberately broad, because the
-// first live probe may reveal Flow's exact wording.
-const NEW_PROJECT_RX = /new project|create project|start a project|blank project|new video|create video|create\b|compose|new\b/i;
+const NEW_PROJECT_RX = /^(?:\+\s*|add\s+)?(?:new|create|blank) project$/i;
 
 // ── pure helpers (exported for the tests) ------------------------------------
 function projectIdFromUrl(url) {
@@ -72,10 +67,10 @@ function projectIdFromUrl(url) {
 // Biggest visible match wins, because the real button is a large call to action
 // and the matching crumbs ("Create" inside a menu) are small.
 function chooseNewProject(candidates) {
-    const good = (candidates || []).filter((c) => c && c.visible !== false && NEW_PROJECT_RX.test(c.label || ''));
+    const good = (candidates || []).filter((c) => c && c.visible !== false && [c.aria, c.text, c.label].some(value => NEW_PROJECT_RX.test(String(value || '').trim())));
     if (!good.length) return null;
     good.sort((a, b) => (b.area || 0) - (a.area || 0));
-    return good[0].label;
+    return good[0].label || good[0].aria || good[0].text;
 }
 
 // ── page helpers -------------------------------------------------------------
@@ -115,26 +110,44 @@ async function listControls(page) {
 }
 
 async function clickNewProject(page) {
-    const label = await page.evaluate((src) => {
-        const rx = new RegExp(src, 'i');
-        const els = document.querySelectorAll('button, a, [role="button"], [role="menuitem"]');
-        const good = [];
-        for (const el of els) {
-            const r = el.getBoundingClientRect();
-            if (r.width < 2 || r.height < 2) continue;
-            const label = ((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || ''))
-                .replace(/\s+/g, ' ').trim();
-            if (!label || !rx.test(label)) continue;
-            good.push({ el, label, area: r.width * r.height });
+    const deadline = Date.now() + 15000;
+    let openedProjects = false;
+    while (Date.now() < deadline) {
+        const result = await page.evaluate((pattern, canOpenProjects) => {
+            const visible = element => element.getClientRects().length > 0
+                && !element.closest('[hidden], [aria-hidden="true"], [inert]')
+                && getComputedStyle(element).visibility === 'visible';
+            const panel = [...document.querySelectorAll('[role="tabpanel"]')]
+                .find(element => visible(element) && /-panel-projects$/.test(element.id));
+            const projectsTab = [...document.querySelectorAll('[role="tab"]')]
+                .find(element => visible(element) && (/-tab-projects$/.test(element.id) ||
+                    /^Projects$/i.test((element.getAttribute('aria-label') || element.innerText || '').trim())));
+            if (projectsTab && !panel) {
+                if (canOpenProjects && projectsTab.getAttribute('aria-selected') !== 'true') {
+                    projectsTab.click();
+                    return { openedProjects: true };
+                }
+                return null;
+            }
+            const rx = new RegExp(pattern, 'i');
+            const controls = [...(panel || document).querySelectorAll('button, a, [role="button"]')];
+            const target = controls.find(element => visible(element) &&
+                !element.matches(':disabled, [aria-disabled="true"]') &&
+                [element.getAttribute('aria-label'), element.innerText].some(value =>
+                    rx.test(String(value || '').replace(/\s+/g, ' ').trim())));
+            if (!target) return null;
+            target.scrollIntoView({ block: 'center' });
+            target.click();
+            return { label: target.getAttribute('aria-label') || target.innerText.trim() };
+        }, NEW_PROJECT_RX.source, !openedProjects);
+        if (result?.label) return result.label;
+        if (result?.openedProjects) {
+            openedProjects = true;
+            log('Opened the Flow Projects tab.');
         }
-        if (!good.length) return null;
-        good.sort((a, b) => b.area - a.area);
-        const pick = good[0];
-        pick.el.scrollIntoView({ block: 'center' });
-        pick.el.click();
-        return pick.label;
-    }, NEW_PROJECT_RX.source);
-    return label;
+        await wait(300);
+    }
+    return null;
 }
 
 async function waitForProjectUrl(browser, timeoutMs, excluded = new Set()) {
@@ -211,7 +224,7 @@ if (require.main === module) (async () => {
         }
         const guess = chooseNewProject(controls);
         console.log(`\nBest New-project guess: ${guess ? `"${guess}"` : '(none matched the text patterns)'}`);
-        console.log('Send this dump back, and the selector gets pinned in project_setup.js.');
+        console.log('On the redesigned home, open Projects to see New project.');
         await browser.disconnect();
         return;
     }
@@ -230,7 +243,7 @@ if (require.main === module) (async () => {
     await goHome(page);
     const label = await clickNewProject(page);
     if (!label) {
-        console.error('Could not find a New project / Create control on the Flow home.');
+        console.error('Could not find New project in Flow Projects.');
         console.error('Run:  node project_setup.js --probe   and send the dump so the selector can be pinned.');
         await browser.disconnect();
         process.exit(2);
@@ -264,9 +277,9 @@ if (require.main === module) (async () => {
 async function createProject(browser, page) {
     const existing = new Set((await browser.pages()).map(p => projectIdFromUrl(p.url())).filter(Boolean));
     await goHome(page);
-    if (!await clickNewProject(page)) throw Error('Could not find New project on the Flow home page.');
+    if (!await clickNewProject(page)) throw Error('Could not find New project in Flow Projects.');
     const found = await waitForProjectUrl(browser, 60000, existing);
     if (!found) throw Error('Timed out waiting for the new Flow project.');
     return found;
 }
-module.exports = { projectIdFromUrl, chooseNewProject, NEW_PROJECT_RX, createProject };
+module.exports = { projectIdFromUrl, chooseNewProject, NEW_PROJECT_RX, createProject, clickNewProject };

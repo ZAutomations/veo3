@@ -3,7 +3,7 @@ function scene(story,index,{seconds=story.scene_seconds,aspect=story.aspect_rati
  const geotok=story.preset_id==='reference-geotok-3d-map-animation';
  const s=geotok?{...source,...source.geotok_visual_plan}:source;
  if(require('./geography_scene_direction').applies(story))return require('./geography_background_prompt').scene(story,index,{seconds,aspect});
- const geoGlobal=story.preset_id==='reference-geoglobal-tales' ? require('./geoglobal_direction') : null;
+ const geoGlobal=['reference-geoglobal-tales','reference-made-in-country-map'].includes(story.preset_id) ? require('./geoglobal_direction') : null;
  const names=[...(s.characters||[]),story.place?.name].filter(Boolean);
  return [`AUDIO FIRST: Generate ONE ${seconds}-second background-only video for scene ${index+1}. Format ${aspect}.`,
  require('./cats_behavior_contract').forStory(story),
@@ -16,6 +16,7 @@ function scene(story,index,{seconds=story.scene_seconds,aspect=story.aspect_rati
  `CAST: ${JSON.stringify(story.character_descriptions||{})}`,
  require('./external_visual_contract').forScene(story,s,seconds),
  geoGlobal?.visual,
+ (geotok||geoGlobal)?require('./geography_background_prompt').cameraPlan(s,seconds)?.text||'':'',
  geoGlobal?.effects,
  require('./zack_badge_contract').forScene(story,s),
  require('./fast_camera_rhythm').detailBeat(story),

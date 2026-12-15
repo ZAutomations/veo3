@@ -1,7 +1,7 @@
 'use strict';
 const applies=p=>p?.derived_video_preset===true;
 const engineering=p=>p.id==='reference-youbuildit-3d-animation';
-const satellite=p=>p.id==='reference-geoglobal-tales';
+const satellite=p=>['reference-geoglobal-tales','reference-made-in-country-map'].includes(p.id);
 const paceFor=(p,seconds)=>satellite(p)&&seconds===8?{min:22,max:24,hard:24}:engineering(p)&&seconds===10?{min:28,max:30,hard:30}:require('./narration_pace').targets(seconds);
 function validate(source,p){
  if(![4,6,8,10].includes(source.seconds))throw Error('Reference-derived presets support 4, 6, 8 or 10 seconds per clip.');
@@ -37,6 +37,7 @@ function scene(story,index,options={}){
    'Full-bleed vivid satellite relief with deep electric cobalt seas, bright turquoise coastal shallows, rich emerald and jade vegetation, warm amber and ochre dry terrain, and crisp ivory snow with cool blue shadows. Maintain recognizable real geography and readable relief. Keep this terrain palette consistent across wide views, rapid zooms, local holds and pullbacks, even away from highlighted targets. Use the terrain reference for relief and geography; apply this palette even when the reference is muted. Animate the camera independently.',
    index===0?"Start the opening zoom from much farther away and zoom in faster toward the featured area.":'Move between geographic scales on a change of focus. During a camera hold, animate the visible change in the supplied shot.',
    require('./geotok_camera'),
+   require('./geography_background_prompt').cameraPlan(s,seconds)?.text||'',
    require('./geotok_miniature_direction'),
    'On a zoom, all terrain and landmarks expand together. A floating magnifier or enlarging graphic cannot perform this camera move.',
    'START: '+s.start_state,
@@ -55,6 +56,7 @@ function scene(story,index,options={}){
    'Use the selected native voice for timbre only. Never speak any instruction, demo, greeting, or other scene narration.',
    'LOOK: Dimensional satellite terrain, accurate geography, crisp readable map. Use the named location reference for terrain continuity, not for a fixed camera framing.',
    require('./geoglobal_direction').visual,
+   require('./geography_background_prompt').cameraPlan(s,seconds)?.text||'',
    require('./geoglobal_direction').effects,
    'CAMERA: Execute the scale changes below. A snap is a fast, clearly visible change of framing, then a complete stop. Cut to the described new scale when specified. During the hold, animate the named map layer instead of drifting.',
    ...s.shots.map(h=>`${h.start_seconds}–${h.end_seconds}s: ${h.visual}`),

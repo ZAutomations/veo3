@@ -1570,13 +1570,22 @@ async function uploadRefThroughPicker(page, box, file) {
     const generationTarget = missingRecovery
         ? s.mediaTiles.ready_video_tile + missingRecovery.missing.length
         : EXPECTED_CLIPS;
-    const completedBatch = require('./agent_batch_completion').completionTracker(generationTarget,{allowExtraReady:!!missingRecovery});
+    const {completionTracker, hasReadyBatch} = require('./agent_batch_completion');
+    const completionOptions = {allowExtraReady:!!missingRecovery};
+    const completedBatch = completionTracker(generationTarget, completionOptions);
     const submissionState = require('./agent_batch_recovery').submissionWatchdog(
         Number(requiredReady === null ? s.mediaTiles.flow_video_tile : requiredReady));
 
     while ((Date.now() - t0) / 1000 < WATCH_SECS) {
         await wait(4000);
-        const cur = await readProjectSnapshot(page);
+        let cur = await readProjectSnapshot(page);
+        // Between inventory scans the monitor conservatively marks its cached
+        // counts incomplete. Verify a ready candidate now so the next poll
+        // can confirm completion instead of resetting the stability check.
+        if (cur.mediaTiles.project_scan_complete === false &&
+                hasReadyBatch(cur.mediaTiles, generationTarget, completionOptions)) {
+            cur = await readProjectSnapshot(page, true);
+        }
         const elapsed = Math.round((Date.now() - t0) / 1000);
         if (require('./agent_recovery_control').actionableRefusal(cur,submissionCheckpoint)) {
             const full=await readProjectSnapshot(page,true);

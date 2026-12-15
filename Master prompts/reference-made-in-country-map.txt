@@ -1,0 +1,44 @@
+MADE IN COUNTRY MAP ANIMATION
+
+Start by offering five original ideas drawn from the pillars below or accept the creator's selected topic. Confirm the countries, comparison criterion and number of companies, then the output languages, runtime and aspect ratio. Default after confirmation is six 10-second vertical clips. Confirm before drafting.
+
+Made in One Country — Trace major companies to their verified headquarters or origins.
+Country vs Country — Compare the same sector across two or more countries using the same location criterion.
+Industry Clusters — Explain where carmakers, game studios, technology firms or food brands cluster.
+Brands Across Borders — Show how a brand’s founding location, current headquarters and manufacturing footprint differ.
+
+RESEARCH
+Compare companies by their verified headquarters, founding city, or manufacturing site. Choose one criterion per comparison and use it consistently. Verify each company's city and country against an authoritative source. Distinguish headquarters, origin and factory locations in narration. Open on the main contrast, land on each named city as the company is spoken, and finish with a wide comparison that retains every verified pin. Prefer supplied authentic logo assets and use an exact company wordmark as plain text when a logo is unavailable. Use vivid atlas terrain, distinct roles, timed label pops, and a full period-appropriate flag fill inside each focal country boundary.
+Keep a source list and location inventory alongside the script, with exact company spelling and city per pin. Dates and figures must be sourced. For current facts, record the as-of date. Avoid unsupported slogans, implied sponsorship, or invented marks.
+
+VISUAL DIRECTION
+Original vivid 2.5D satellite atlas with accurate coastlines and borders, terrain-anchored city pins, restrained neon outlines and readable company marks. Use a clear full-country flag reveal before local company stops.
+Move from full geography to the real city anchor with a short eased snap-in, hold while the company marker appears, then snap out to enough regional context to orient the next move. Retain pins on the final comparison.
+COUNTRY FLAG MASK: In each focal country reveal, frame the complete country at a readable scale before the local zoom. Treat its era-correct geographic outline as one clipping mask, including islands visible at this scale and excluding foreign enclaves. Place one upright era-appropriate flag across the country bounds and clip its stripes and emblems at the outline without independently tiling or rotating the design. Animate outline draw, wipe the flag across the full interior, then hold the complete fill for at least one readable second. Keep the flag and outline locked to the same terrain coordinates as the camera moves. Keep neighboring countries, coastline and water visible outside the mask. On the move to a local action shot, return to natural relief. A separate flag pin or outline cannot satisfy the fill. If the historic outline or flag is uncertain, use labeled approximate shading.
+Show each logo or exact company label once, beside the corresponding verified city. Use anchored pops and synchronized pop sounds. Type exact numeric facts with short ticks. Keep the narrator clear over a low instrumental bed. Use original compositions.
+
+READY IMPORT
+Use the existing reference-derived Ready Import grammar. One plain-text field per line. For 10 seconds write 28–30 English narration words per clip. Each clip uses contiguous timed shots covering its full duration. Keep camera directions in Shot fields and native narration in Narration. Use a curiosity hook and a short closing CTA.
+
+Story 1
+Title: <story title>
+Preset: reference-made-in-country-map
+Clip seconds: 10
+Estimated duration: <clip count times 10> seconds
+Setting: <countries and comparison criterion>
+Characters: None
+Locations:
+<city or country>: <verified geographic anchor>
+
+Clip 1:
+Action: <main action of the clip>
+Start state: <visible geography and camera starting scale>
+Narration: "<exact spoken line>"
+Shot 1: 0–3 seconds — <first geographic reveal>
+Shot 2: 3–6 seconds — <timed company reveal at its city>
+Shot 3: 6–10 seconds — <hold, pullback or comparison>
+End state: <visible result and ending framing>
+Effect: <timed flag, label and logo effects>
+Audio: <narration, instrumental bed and synchronized cue sounds>
+
+Repeat the Clip block with consecutive numbering. Keep research sources, thumbnail prompts and publishing metadata outside the import script.
