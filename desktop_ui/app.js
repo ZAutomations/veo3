@@ -294,7 +294,12 @@ async function loadMasterPrompt(){
  }catch(e){if(current==='prompts'&&version===masterPromptLoad)$('master-prompt-status').textContent=e.message;}
 }
 function renderGoogleVids(){
- const stories=[{id:'',name:'Select a saved story'},...library.filter(story=>story.provider==='google_vids').map(story=>({id:story.path,name:story.title+' · '+story.scenes+' clips · '+story.duration+'s'}))];
+ const vids=library.filter(story=>story.provider==='google_vids');
+ const status=forms.vids?.vidsQueueStatus==='done'?'done':'available';
+ const available=vids.filter(story=>!story.done);
+ const done=vids.filter(story=>story.done);
+ const visible=status==='done'?done:available;
+ const stories=[{id:'',name:'Select a saved story'},...available.map(story=>({id:story.path,name:story.title+' · '+story.scenes+' clips · '+story.duration+'s'}))];
  $('main').innerHTML=heading('Google Vids','Prepare a saved clip prompt and assemble downloaded continuations.')+
  '<form id="view-form">'+
  '<div class="panel"><div class="buttons"><button type="button" class="button primary" data-action="google_vids_resume">Start / Retry / Continue</button><button type="button" class="button" data-action="google_vids_batch">Start story batch</button><button type="button" class="button" data-action="retry">Retry / Continue batch</button><button type="button" class="button danger" data-stop-lane="flow">Stop</button></div>'+
@@ -310,7 +315,11 @@ function renderGoogleVids(){
  '<p class="footer-note">Before starting a new story, Studio checks the full runtime against the remaining Google Vids quota. If needed, it checks the next eligible configured account. Set Continue through clip to stop early.</p>')+
  panel('Generate multiple saved stories','Selected stories run one at a time in the order below','02',
  '<p class="footer-note">Each story uses its own saved project or starts a new one. The batch processes every clip and exports the final video. If a story stops, Retry / Continue batch starts from that story.</p>'+
- '<div class="story-queue">'+(stories.slice(1).map((story,i)=>`<label class="toggle-row" data-queue-row><input type="checkbox" id="vids-queue-story-${i}" data-queue-story value="${esc(story.id)}" ${(forms.vids?.queue||[]).includes(story.id)?'checked':''}><span>${esc(story.name)}</span></label>`).join('')||'<p>No saved Google Vids stories yet.</p>')+'</div><p id="queue-count" class="caption"></p>')+
+ `<input id="vidsQueueStatus" type="hidden" value="${status}"><div class="segmented saved-story-status" role="group" aria-label="Google Vids story status">${[['available','Available',available.length],['done','Already done',done.length]].map(([id,label,count])=>`<button type="button" data-vids-status="${id}" class="${status===id?'selected':''}" aria-pressed="${status===id}">${label} (${count})</button>`).join('')}</div>`+
+ '<div class="story-queue">'+(visible.map((story,i)=>{
+  const label=`<span>${esc(story.title)}<small>${story.scenes} clips · ${story.duration}s · ${esc(story.completion||'Available')}</small></span>`;
+  return status==='done'?`<div class="toggle-row">${label}</div>`:`<label class="toggle-row" data-queue-row><input type="checkbox" id="vids-queue-story-${i}" data-queue-story value="${esc(story.path)}" ${(forms.vids?.queue||[]).includes(story.path)?'checked':''}>${label}</label>`;
+ }).join('')||(status==='done'?'<p>No completed Google Vids stories yet.</p>':'<p>No available Google Vids stories.</p>'))+'</div>'+(status==='available'?'<p id="queue-count" class="caption"></p>':''))+
  panel('Manual auto-stitch settings','Detect repeated footage at the start of each Extend output','03',
  field('Timeline MP4 or ordered clip paths','vidsClips','',{textarea:true,full:true,placeholder:'One MP4 path per line',hint:'Add | 0 after a path for an intentional cut. For a flagged join, enter verified trim seconds after |.'})+
  field('Scene starts for one timeline MP4','vidsSceneStarts','',{full:true,placeholder:'Example: 00:10.0, 00:29.9, 00:49.7',hint:'Enter the start of scenes 2 onward. Leave blank when supplying individual clips.'})+
@@ -465,6 +474,11 @@ async function runAction(action,p=payload()){
  }catch(e){toast(e.message,true);}
 }
 function bindView(){
+ document.querySelectorAll('[data-vids-status]').forEach(button=>button.onclick=()=>{
+  $('vidsQueueStatus').value=button.dataset.vidsStatus;
+  remember();
+  render();
+ });
  if(current==='manual')bindManualJobs();
  if($('local-dub-scan'))$('local-dub-scan').onclick=async()=>{try{if(dubbingOnly)remember();$('local-dub-plan').textContent='Checking scripts and source timelines…';const result=await api('local-dubbing/plan',payload());$('local-dub-plan').textContent=$('localDubPendingOnly')?.checked?(result.jobs.length?result.jobs.map(job=>job.title+' — pending: '+job.pending.map(code=>new Intl.DisplayNames(['en'],{type:'language'}).of(code)).join(', ')+(job.missing_voices.length?' · Choose voices for '+job.missing_voices.map(code=>new Intl.DisplayNames(['en'],{type:'language'}).of(code)).join(', '):'')).join('\n'):'No completed English stories with missing translated exports found.'):JSON.stringify(result,null,2);}catch(e){$('local-dub-plan').textContent=e.message;}};
  if($('heygen-connect'))$('heygen-connect').onclick=async()=>{try{$('heygen-status').textContent='Loading HeyGen voices…';const result=await api('heygen/configure',{key:$('heygen-key').value});$('heygen-key').value='';$('heygen-voice').innerHTML=result.voices.map(v=>`<option value="${esc(v.voice_id)}">${esc(v.name)} · ${esc(v.gender||'')} · ${esc(v.language||'')}</option>`).join('');$('heygen-status').textContent=`${result.voices.length} voices loaded.`;}catch(e){$('heygen-status').textContent=e.message;}};
@@ -679,7 +693,9 @@ async function pollJobs(){
   if(!selectedJob&&knownJobs.length)selectedJob=knownJobs[0].id;
   const pickerHTML=knownJobs.length?knownJobs.map(j=>`<option value="${j.id}" ${j.id===selectedJob?'selected':''}>${esc(j.lane+' · '+j.action+' · '+j.status)}</option>`).join(''):'<option>No jobs yet</option>';if($('job-picker').innerHTML!==pickerHTML)$('job-picker').innerHTML=pickerHTML;
   if(selectedJob){const data=await api(`jobs/${selectedJob}?after=${cursor}`);cursor=data.cursor;logLines.push(...data.logs.map(x=>x.text));logView.append(data.logs.map(x=>x.text));$('stop-job').disabled=data.status!=='running';$('mark-incomplete').disabled=data.lane!=='flow'||data.status==='completed';$('activity-status').textContent=`${data.lane==='writer'?'Writing':data.lane==='editing'?'Video editing':data.lane==='dubbing'?'Dubbing':'Flow'} · ${data.status}`;}else $('mark-incomplete').disabled=true;
-  if(knownJobs.some(j=>j.status!=='running'&&previous.find(p=>p.id===j.id)?.status==='running')){await refreshData();if(['home','library','accounts'].includes(current))render();else if(['agent','ingredients','omni','manual'].includes(current)){remember();render();}}
+  const finished=knownJobs.some(j=>j.status!=='running'&&previous.find(p=>p.id===j.id)?.status==='running');
+  const vidsBatchAdvanced=current==='vids'&&knownJobs.some(j=>j.action==='google_vids_batch'&&j.status==='running'&&j.operation>(previous.find(p=>p.id===j.id)?.operation||1));
+  if(finished||vidsBatchAdvanced){await refreshData();if(['home','library','accounts'].includes(current))render();else if(['agent','ingredients','omni','manual','vids'].includes(current)){remember();render();}}
   if(current==='reverse'&&knownJobs.some(j=>j.action==='reverse_video'&&j.status==='completed'&&previous.find(p=>p.id===j.id)?.status!=='completed'))await refreshReverseRuns();
  }catch(e){$('activity-status').textContent='Connection interrupted';}finally{polling=false;}
 }

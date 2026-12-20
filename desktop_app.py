@@ -1945,7 +1945,13 @@ def story_completion(path, story, manifest):
     complete_clips = total > 0 and len(downloaded) == total
     from story_output import safe_story_title
     final = path.parent / (safe_story_title(story.get('title'), path.parent.name or 'video') + '.mp4')
-    if not final.is_file():  # recognize projects joined by older tool versions
+    if story.get('provider') == 'google_vids':
+        if final.stem.casefold() == 'google vids timeline':
+            final = final.with_stem(final.stem + ' Final')
+        if not final.is_file() or final.stat().st_size == 0:
+            final = path.parent / 'Google Vids Final.mp4'
+        complete_clips = False  # A Google Vids timeline or clip collection is still unfinished.
+    elif not final.is_file():  # recognize projects joined by older tool versions
         final = path.parent / 'clips_final.mp4'
     completed_final = final.is_file() and final.stat().st_size > 0
     archived_done = path.is_relative_to(ROOT / 'stories') and any(
