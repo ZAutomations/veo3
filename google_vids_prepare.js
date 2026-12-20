@@ -229,22 +229,44 @@ async function applySettings(page, {seconds, aspect, resolution}) {
             await (await singleControl(page, `${menu} [aria-label="Aspect ratio"] [role="radio"]`, ratio)).click();
         }
         if (!(await label()).includes(resolution)) {
-            const currentResolution = (await label()).match(/\b(?:720|1080)p\b/)?.[0];
-            if (!currentResolution) throw Error('Cannot read Google Vids resolution.');
-            await (await singleControl(page, `${menu} button,${menu} [role="button"]`, currentResolution)).click();
-            await page.waitForSelector('[role="menu"][aria-label="Resolution"]', {visible:true,timeout:10000});
-            await (await singleControl(page,'[role="menu"][aria-label="Resolution"] [role="menuitemradio"]',resolution)).click();
+            const resolutions = `${menu} [role="menu"][aria-label="Resolution"]`;
+            const dropdown = await page.waitForSelector(resolutions, {timeout:10000});
+            if (!await dropdown.isVisible()) {
+                const anchor = await dropdown.evaluateHandle(element =>
+                    element.closest('[class*="menu-surface--anchor"]')?.querySelector('button[aria-haspopup]'));
+                const control = anchor.asElement();
+                if (!control) throw Error('The Google Vids Resolution dropdown button is unavailable.');
+                await control.click();
+            }
+            const option = await page.waitForFunction((selector, quality) =>
+                [...document.querySelectorAll(selector + ' [role="menuitemradio"]')].find(element =>
+                    element.getClientRects().length && (element.getAttribute('aria-label') || element.innerText).trim() === quality),
+            {timeout:10000}, resolutions, resolution);
+            await option.asElement().click();
+            await page.waitForFunction((selector, quality) =>
+                document.querySelector(selector)?.getAttribute('aria-label').includes(quality),
+            {timeout:10000}, trigger, resolution);
         }
         if (!(await label()).includes(`, ${seconds} seconds`)) {
             const slider = await singleControl(page, `${menu} [aria-label="Video duration"]`);
             await slider.focus();
             await page.keyboard.press('End');
+            await page.waitForFunction((selector, control) => {
+                const element = document.querySelector(control);
+                const max = Number(element?.getAttribute('aria-valuemax') || element?.max);
+                return max > 0 && document.querySelector(selector)?.getAttribute('aria-label').includes(`, ${max} seconds`);
+            }, {timeout:5000}, trigger, `${menu} [aria-label="Video duration"]`);
             const maximum = Number((await label()).match(/(\d+) seconds/)?.[1]);
             if (!Number.isFinite(maximum) || maximum < seconds || maximum > 15) {
                 throw Error(`Google Vids could not select a ${seconds}-second duration.`);
             }
             for (let duration = maximum; duration > seconds; duration--) await page.keyboard.press('ArrowLeft');
         }
+        await page.waitForFunction((selector, quality, orientation, duration) => {
+            const value = document.querySelector(selector)?.getAttribute('aria-label') || '';
+            return value.includes(quality) && value.includes(orientation) &&
+                value.includes(`, ${duration} seconds`) && value.includes('1 variation');
+        }, {timeout:5000}, trigger, resolution, ratio, seconds);
         await page.keyboard.press('Escape');
         if (!matches(await label())) throw Error(`Google Vids settings did not confirm ${seconds}s, ${ratio}, ${resolution}, and one variation.`);
     }
@@ -858,6 +880,11 @@ async function main(checkedAccounts = new Set()) {
                             throw Object.assign(Error(`Opening clip rejected by Google Vids: ${rejectedOpening.message}`), {rejectedPrompt:true});
                         }
                         if (!state.active && !state.ready && (!state.failure || state.failures.length) && !hasTimelineMedia && !pendingSubmissions.has(1)) {
+                            if (!await tab.$(editor).then(box => box?.isVisible())) {
+                                const panel = await singleControl(tab, '[aria-label="Generate an AI video clip"]');
+                                if (await panel.evaluate(element => element.getAttribute('aria-pressed') !== 'true')) await panel.click();
+                                await tab.waitForSelector(editor, {visible:true,timeout:15000});
+                            }
                             if (!await fillOpeningPrompt(tab, resumePackage.scenes[0].prompt, state.failures)) throw Error('The opening prompt editor is unavailable in the saved project.');
                             const required = resumePackage.scenes.reduce((sum, scene) => sum + Number(scene.seconds), 0);
                             const remaining = await readVidsQuota(tab);
