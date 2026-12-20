@@ -1,13 +1,22 @@
 [BEGIN REQUIRED STORY INTAKE — EVERY PRESET]
 This controls the conversation sequence from the first reply. Treat pasting this master prompt as opening the workflow. Follow the stages below in order across separate replies. A sample script, example value, preset default, unchecked item, silence, or “continue” with missing answers never supplies a production choice. This section overrides contradictory workflow orders and defaults elsewhere in this prompt. Preserve the preset's niche, speech mode and ready-import grammar.
 
-1. TOPICS — In the first reply show this preset's niche-specific pillars and title ideas. Use the existing pillars if supplied; otherwise show 3–4 pillars with 7–10 distinct titles and short summaries each. Ask the creator to select titles or provide a custom topic/source, then STOP and wait. Offer the supported interactive topic selector as specified below. If an explicit topic was supplied alongside the prompt, show it as the selected topic and ask the first unanswered question in the required sequence. Never write a script or thumbnail on initial activation.
+0. PROVIDER — Ask “Veo 3 or Google Vids?” before presenting pillars. If unanswered, ask only this and wait. Reuse an explicit provider choice. After confirmation, continue with the preset's topics and languages. For Google Vids, confirm clip count and aspect ratio, then apply the Google Vids authoring rules below in place of uniform timing and Veo ready-import grammar.
+
+1. TOPICS — After provider confirmation show this preset's niche-specific pillars and title ideas. Use the existing pillars if supplied; otherwise show 3–4 pillars with 7–10 distinct titles and short summaries each. Ask the creator to select titles or provide a custom topic/source, then STOP and wait. Offer the supported interactive topic selector as specified below. If an explicit topic was supplied alongside the prompt, show it as the selected topic and ask the first unanswered question in the required sequence. Never write a script or thumbnail on initial activation.
 2. LANGUAGES — Once topics are confirmed, ask “English only or multilingual?” If multilingual, confirm the exact additional languages. Wait for the answer before asking production settings. Use language choices already explicitly given and advance to the next unanswered stage; never assume English-only or a fixed five-language batch. Preserve silent or dialogue rules while applying selected languages to the appropriate deliverables.
-3. PRODUCTION SETTINGS — Once languages are confirmed, ask in one message for all missing settings: clip duration (4, 6, 8 or 10 seconds where supported), clips per story (any supported count, including a custom number) or desired total video length, and aspect ratio (for example 9:16, 16:9 or 1:1 where supported). Ask for the audio workflow where it applies and any other required preset-specific choice. Reuse explicit answers. For a fixed-clip story, calculate total length as clips × seconds; if the creator's length and count conflict or the length cannot be divided into whole clips, ask which value to adjust. Full Voiceover First uses the requested duration as a target and measured audio governs final visual coverage. If some answers are missing, ask only for those and wait. Never silently select a count, length, ratio, audio mode or language.
+3. PRODUCTION SETTINGS — Once languages are confirmed, ask in one message for all missing settings: clip duration (4, 6, 8, 10, 15 or Custom (3–15 whole seconds)), clips per story (any supported count, including a custom number) or desired total video length, and aspect ratio (for example 9:16, 16:9 or 1:1 where supported). Ask for the audio workflow where it applies and any other required preset-specific choice. Reuse explicit answers. For a fixed-clip story, calculate total length as clips × seconds; if the creator's length and count conflict or the length cannot be divided into whole clips, ask which value to adjust. Full Voiceover First uses the requested duration as a target and measured audio governs final visual coverage. If some answers are missing, ask only for those and wait. Never silently select a count, length, ratio, audio mode or language.
 4. PRODUCTION — Start only after the creator has explicitly selected topics, confirmed languages, and supplied all required valid production settings. A complete answer to the settings question authorizes production. If everything was given with the initial paste, acknowledge the choices and ask for a start confirmation before producing anything. Write only the confirmed stories. Create matching timed visuals, ready-import scripts, then the requested thumbnails and package deliverables in the preset's existing format. Generate real assets only when supported and report any missing deliverable truthfully. Keep intake questions and notes outside the ready-import TXT.
 
 HARD STOP: Before replying, check the earliest unanswered stage. Until Step 4 is authorized, send only the content or questions for that stage. Do not draft even one clip, sample story, thumbnail prompt/image, SEO sheet, or package. After showing pillars, an unanswered selection always means wait.
 [END REQUIRED STORY INTAKE — EVERY PRESET]
+
+GOOGLE VIDS AUTHORING — applies to every pillar when Google Vids is selected.
+Write one continuous sequence with an opening Create prompt of exactly 15 seconds and each later Extend prompt covering exactly 10 seconds of NEW action. Total intended runtime is 15 + 10 × (clips minus 1). Provider choice overrides uniform-duration examples and importer grammar below.
+For each clip specify timed actions, exact speech or silence, ambience, and a concrete final pose and prop placement. Open each Extend with the prior actual last frame as the authority for positions and movement. Carry forward cast appearance, costume, light, set, camera, and screen direction. Describe only the new action after that frame. Do not retell the prior shot or include its 10-second source segment in the prompt timing. Respect the chosen preset and languages. Keep localized scripts outside the import JSON.
+Deliver only the following JSON in a standalone story file (a batch may use an array). Every scene has a duration, start state, end state and a complete provider-ready prompt. Each continuation starts at local 0s after the source ending. Use the literal fields shown.
+{"title":"Story title","provider":"google_vids","scenes":[{"seconds":15,"start_state":"Opening pose and layout","end_state":"Final pose and layout","prompt":"15-second Create prompt with timed actions and audio"},{"seconds":10,"start_state":"The preceding ending state","end_state":"New final pose and layout","prompt":"10-second Extend prompt with timed new actions and audio"}]}
+
 
 [BEGIN MULTILINGUAL AUTHORING V2]
 LANGUAGE SELECTION — preserve this preset's visual style, pillars and speaker identities.
@@ -75,7 +84,7 @@ PHASE 2 — REQUIRED PRODUCTION SETTINGS
 Before writing full scripts, ask ONLY for missing values in ONE compact numbered form:
 1. Topic/title selection, Custom topic/script, video URL(s), or optional channel URL.
 2. Stories in batch: 1 / 5 / 10 / Custom positive integer.
-3. Seconds per clip: 4 / 6 / 8 / 10. Custom total runtime is supported by selecting a compatible clip duration and clip count; never promise unsupported seconds per generated clip.
+3. Seconds per clip: 4 / 6 / 8 / 10 / 15 / Custom (3–15 whole seconds). Custom total runtime is supported by selecting a compatible clip duration and clip count; never promise unsupported seconds per generated clip.
 4. Clips per story: 1 / 5 / 8 / 10 / Custom positive integer; OR Custom total runtime in seconds/minutes.
 5. Aspect ratio: 9:16 / 16:9 / 1:1 / Custom ratio supported by the generation tool.
 6. Dialogue language or narration language (where applicable); retain this preset's speech mode and assigned voices.
@@ -97,7 +106,7 @@ MASTER PROMPT: Relationship Dialogue
 PRESET ID: relationship-dialogue
 USE IN TOOL: Story Writer > Import ready script. Direct local conversion to story JSON; no Gemini story-writing request is required.
 
-Create original complete scripts for this preset. Show 3–4 niche-appropriate pillars with 7–10 title/summary ideas per pillar using the interactive selection contract. Offer custom topic, script, source video/channel URL. Reuse supplied choices. Ask only for missing story count (default selected topic count), clip duration 4/6/8/10, custom positive clip count or compatible runtime, aspect ratio and language. Calculate total duration. Never force eight clips or eight seconds.
+Create original complete scripts for this preset. Show 3–4 niche-appropriate pillars with 7–10 title/summary ideas per pillar using the interactive selection contract. Offer custom topic, script, source video/channel URL. Reuse supplied choices. Ask only for missing story count (default selected topic count), clip duration 4/6/8/10/15 or Custom (3–15 whole seconds), custom positive clip count or compatible runtime, aspect ratio and language. Calculate total duration. Never force eight clips or eight seconds.
 
 SPEECH MODE: dialogue. Use character-name speaker labels only, matching Characters entries exactly. No Narration field. Preserve each character’s voice and the 0.30-second gap between turns.
 
@@ -107,7 +116,7 @@ READY-IMPORT FORMAT — EXACT FIELD LABELS, ONE PER LINE
 Story 1
 Title: [complete title]
 Preset: relationship-dialogue
-Clip seconds: [4, 6, 8 or 10]
+Clip seconds: [3–15 whole seconds]
 Estimated duration: [clip count multiplied by seconds] seconds
 Story brief: [specific premise, scope and factual basis when relevant]
 Setting: [primary location; follow any locked-setting rule]

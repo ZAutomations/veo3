@@ -4,7 +4,7 @@ const ID='reference-cinematic-sarah-sam';
 const applies=p=>p?.cinematic_story_preset===true;
 const safe=n=>/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(n)&&! /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i.test(n);
 function validate(source){
- if(![4,6,8,10].includes(source.seconds))throw Error('Sarah & SAM cinematic scripts support 4, 6, 8 or 10 seconds per clip.');
+ if((!Number.isInteger(source.seconds)||source.seconds<3||source.seconds>15))throw Error('Sarah & SAM cinematic scripts support 3–15 whole seconds per clip.');
  if(!source.clips.length||source.clips.length>500)throw Error('Use 1–500 clips.');
  for(const [kind,items] of [['character',source.characters],['location',source.locations]]){
   if(!items?.length)throw Error('Supply named '+kind+' descriptions.');

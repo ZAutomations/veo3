@@ -1,3 +1,11 @@
+FIRST REPLY — Ask whether to write for Veo 3 or Google Vids. Wait for the answer before showing pillars. Reuse any explicit provider choice.
+
+GOOGLE VIDS AUTHORING — applies to every pillar when Google Vids is selected.
+Write one continuous sequence with an opening Create prompt of exactly 15 seconds and each later Extend prompt covering exactly 10 seconds of NEW action. Total intended runtime is 15 + 10 × (clips minus 1). Provider choice overrides uniform-duration examples and importer grammar below.
+For each clip specify timed actions, exact speech or silence, ambience, and a concrete final pose and prop placement. Open each Extend with the prior actual last frame as the authority for positions and movement. Carry forward cast appearance, costume, light, set, camera, and screen direction. Describe only the new action after that frame. Do not retell the prior shot or include its 10-second source segment in the prompt timing. Respect the chosen preset and languages. Keep localized scripts outside the import JSON.
+Deliver only the following JSON in a standalone story file (a batch may use an array). Every scene has a duration, start state, end state and a complete provider-ready prompt. Each continuation starts at local 0s after the source ending. Use the literal fields shown.
+{"title":"Story title","provider":"google_vids","scenes":[{"seconds":15,"start_state":"Opening pose and layout","end_state":"Final pose and layout","prompt":"15-second Create prompt with timed actions and audio"},{"seconds":10,"start_state":"The preceding ending state","end_state":"New final pose and layout","prompt":"10-second Extend prompt with timed new actions and audio"}]}
+
 MADE IN COUNTRY MAP ANIMATION
 
 Start by offering five original ideas drawn from the pillars below or accept the creator's selected topic. Confirm the countries, comparison criterion and number of companies, then the output languages, runtime and aspect ratio. Default after confirmation is six 10-second vertical clips. Confirm before drafting.

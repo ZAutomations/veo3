@@ -162,7 +162,7 @@ function parse(text,defaults={}) {
    seen(story,'declaredDuration',lineNo,label);
    const duration=value.match(/^(\d+(?:\.\d+)?)\s*seconds?/i);
    const count=value.match(/(?:exactly\s+)?(\d+)\s+clips?\s+of\s+(\d+)\s+seconds?/i);
-   if(!duration&&!count)fail('Use Estimated duration: [total] seconds, or Duration: [count] clips of [4, 6, 8 or 10] seconds.',lineNo,label);
+   if(!duration&&!count)fail('Use Estimated duration: [total] seconds, or Duration: [count] clips of [3–15 whole] seconds.',lineNo,label);
    story.declaredDuration=duration?Number(duration[1]):null;
    if(count){story.declaredCount=Number(count[1]);story.seconds=Number(count[2]);}
    continue;
@@ -189,7 +189,7 @@ function parse(text,defaults={}) {
   if(!s.title.trim()||(!motivational&&!s.setting.trim()&&!((zack&&s.locations.length)||((fern||geography||general)&&(s.locations.length||s.story_brief||s.details)))))fail('Every story needs Title: and Setting: (or named Locations: for Zack D, Fern Documentary or Geography Map).',s._source.line,'Title / Locations');
   for(const kind of ['characters','locations'])for(const entry of s[kind]){entry.description=entry.description.trim();if(!entry.description)fail(`Provide a description for ${entry.name}.`,entry._sourceLine,entry.name,{section:kind});}
   if(!s.preset)fail('Choose or supply a valid Preset:.',s._source.line,'Preset');
-  if(![4,6,8,10].includes(s.seconds))fail('Choose 4, 6, 8 or 10 seconds per clip.',s._source.fields.seconds||s._source.line,'Clip seconds');
+  if((!Number.isInteger(s.seconds)||s.seconds<3||s.seconds>15))fail('Choose 3–15 whole seconds per clip.',s._source.fields.seconds||s._source.line,'Clip seconds');
   if(!s.clips.length)fail('No clips supplied.',s._source.line,'Clips');
   if(s.clipsPerStory!==undefined&&s.clipsPerStory!==s.clips.length)fail('declared clip count differs from the supplied clips.',s._source.fields.clipsPerStory,'Clips per story');
   if(s.production_profile&&!zack&&s.production_profile!=='zetomate-flex')fail('Strict 8x8 applies only to Zack-style presets; use zetomate-flex for other presets.',s._source.line,'Production profile');

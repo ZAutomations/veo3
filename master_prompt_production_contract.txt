@@ -36,7 +36,7 @@ PHASE 2 — REQUIRED PRODUCTION SETTINGS
 Before writing full scripts, ask ONLY for missing values in ONE compact numbered form:
 1. Topic/title selection, Custom topic/script, video URL(s), or optional channel URL.
 2. Stories in batch: 1 / 5 / 10 / Custom positive integer.
-3. Seconds per clip: 4 / 6 / 8 / 10. Custom total runtime is supported by selecting a compatible clip duration and clip count; never promise unsupported seconds per generated clip.
+3. Seconds per clip: 4 / 6 / 8 / 10 / 15 / Custom (3–15 whole seconds). Custom total runtime is supported by selecting a compatible clip duration and clip count; never promise unsupported seconds per generated clip.
 4. Clips per story: 1 / 5 / 8 / 10 / Custom positive integer; OR Custom total runtime in seconds/minutes.
 5. Aspect ratio: 9:16 / 16:9 / 1:1 / Custom ratio supported by the generation tool.
 6. Dialogue language or narration language (where applicable); retain this preset's speech mode and assigned voices.

@@ -1,7 +1,7 @@
 const M=require('./motivational_metaphor');
 const applies=story=>story?.motivational_ready_import===true;
 function validate(source){
- if(![4,6,8,10].includes(source.seconds)||!Number.isInteger(source.clips.length)||source.clips.length<1)throw Error('3D Motivational ready scripts need at least one clip, with 4, 6, 8 or 10 seconds per clip.');
+ if((!Number.isInteger(source.seconds)||source.seconds<3||source.seconds>15)||!Number.isInteger(source.clips.length)||source.clips.length<1)throw Error('3D Motivational ready scripts need at least one clip, with 3–15 whole seconds per clip.');
  for(const key of ['left_label','right_label','footer_start','footer_end']){
   const value=source[key]||'';
   if(!value.trim()||value.trim().split(/\s+/).length>(key.includes('label')?3:5))throw Error('3D Motivational requires short Left label:, Right label:, Footer start: and Footer end: fields (labels up to 3 words; footers up to 5).');

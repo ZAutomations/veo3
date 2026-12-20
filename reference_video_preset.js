@@ -4,9 +4,8 @@ const engineering=p=>p.id==='reference-youbuildit-3d-animation';
 const satellite=p=>['reference-geoglobal-tales','reference-made-in-country-map'].includes(p.id);
 const paceFor=(p,seconds)=>satellite(p)&&seconds===8?{min:22,max:24,hard:24}:engineering(p)&&seconds===10?{min:28,max:30,hard:30}:require('./narration_pace').targets(seconds);
 function validate(source,p){
- if(![4,6,8,10].includes(source.seconds))throw Error('Reference-derived presets support 4, 6, 8 or 10 seconds per clip.');
+ if((!Number.isInteger(source.seconds)||source.seconds<3||source.seconds>15))throw Error('Reference-derived presets support 3–15 whole seconds per clip.');
  const funny=p.id==='reference-funny-dogs';
- if(funny&&source.seconds!==10)throw Error('Funny Dogs requires exactly 10 seconds per clip.');
  const names=new Set(p.reference_cast.map(c=>c.name));
  if(funny)for(const name of ['Vet','Guest'])names.add(name);
  const dialogueByClip=new Map();

@@ -268,6 +268,82 @@ def manual_batch_resolution(p):
 
 
 def plan_action(action, p):
+    if action in ('write', 'import_script') and p.get('writerProvider') == 'google_vids':
+        preset = p.get('preset')
+        if preset not in {entry['id'] for entry in presets()}:
+            raise ValueError('Select a preset.')
+        aspect = p.get('aspect', '9:16')
+        if aspect not in ('9:16', '16:9'):
+            raise ValueError('Google Vids supports portrait 9:16 or landscape 16:9.')
+        request = dict(preset=preset, aspect=aspect, overwrite=bool(p.get('duplicateOverride')))
+        if action == 'import_script':
+            request['text'] = str(p.get('readyScript', '')).strip()
+            if not request['text']:
+                raise ValueError('Paste a Google Vids story JSON.')
+        else:
+            from story_ideas import parse_ideas
+            request['ideas'] = parse_ideas(p.get('ideas', ''))
+            if p.get('source') == 'links':
+                raise ValueError('Paste the reference summary under Title & details for Google Vids.')
+            if not request['ideas']:
+                raise ValueError('Add a title and story details.')
+            request.update(clips=integer(p.get('clips', 8), 1, 500, 'Clip count'),
+                           transport=p.get('transport', 'web'), model=p.get('geminiModel'))
+            if request['transport'] not in ('web','api','auto'):
+                raise ValueError('Choose a writing method.')
+        return 'writer', [('request', ('google_vids_writer.js', request))]
+    if action == 'google_vids_batch':
+        queue = p.get('queue')
+        if not isinstance(queue, list) or not queue:
+            raise ValueError('Select at least one Google Vids story.')
+        operations = []
+        selected = set()
+        for value in queue:
+            path, story = story_path(value)
+            if story.get('provider') != 'google_vids':
+                raise ValueError('Every selected story must be written for Google Vids.')
+            if path in selected:
+                continue
+            selected.add(path)
+            _, planned = plan_action('google_vids_resume', dict(p, vidsStory=str(path), vidsProject='', vidsResumeThrough=''))
+            for kind, spec in planned:
+                operations.append((kind, [*spec, '--skip-final']))
+        return 'flow', operations
+    if action in ('google_vids_prepare', 'google_vids_extend', 'google_vids_insert', 'google_vids_download', 'google_vids_watch', 'google_vids_resume'):
+        mode = action.removeprefix('google_vids_')
+        path, number = '', 0
+        if mode in ('prepare', 'extend', 'resume'):
+            path, story = story_path(p.get('vidsStory'))
+            if story.get('provider') != 'google_vids':
+                raise ValueError('Select a story written for Google Vids.')
+            requested = (p.get('vidsResumeThrough') or len(story['scenes'])) if mode == 'resume' else p.get('vidsScene', 1)
+            number = integer(requested, 1, len(story['scenes']), 'Clip number')
+            if mode == 'extend' and number < 2:
+                raise ValueError('Select clip 2 or later for an Extend prompt.')
+        port = global_workflow_settings(p.get('_globalWorkflow'))['automationCdp']
+        ratio = str(p.get('vidsRatio') or '')
+        resolution = str(p.get('vidsResolution') or '720p')
+        duration = 10 if mode == 'extend' else 15
+        if ratio not in ('', '9:16', '16:9') or resolution not in ('720p', '1080p'):
+            raise ValueError('Choose a supported Google Vids ratio and resolution.')
+        return 'flow', [('cli', command('google_vids_prepare.js', path, number, port, mode,
+                                        str(p.get('vidsProject') or '').strip(), ratio, resolution, duration, sys.executable))]
+    if action == 'google_vids_stitch':
+        entries = [line.strip() for line in str(p.get('vidsClips', '')).splitlines() if line.strip()]
+        starts = str(p.get('vidsSceneStarts', '')).strip()
+        if starts:
+            if len(entries) != 1 or '|' in entries[0]:
+                raise ValueError('Enter one timeline MP4 when supplying scene start times.')
+        elif not 2 <= len(entries) <= 500:
+            raise ValueError('Enter ordered MP4 paths, or one timeline MP4 and its scene starts.')
+        paths = [Path(line.partition('|')[0].strip().strip('"')).expanduser().resolve() for line in entries]
+        if any(not path.is_file() or path.suffix.lower() != '.mp4' for path in paths):
+            raise ValueError('Every clip line must point to an existing MP4.')
+        output_text = str(p.get('vidsOutput', '')).strip().strip('"')
+        output = Path(output_text).expanduser().resolve() if output_text else paths[0].parent / 'Google Vids Stitched.mp4'
+        if output.suffix.lower() != '.mp4' or not output.parent.is_dir() or output.exists():
+            raise ValueError('Choose a new MP4 filename in an existing folder.')
+        return 'vids', [('cli', [sys.executable, str(ROOT / 'google_vids_stitch.py'), str(output), *entries, *(['--scene-starts', starts] if starts else [])])]
     if action == 'manual_jobs':
         import manual_jobs
         rows=manual_jobs.entries(p.get('manualJobs'),read_json(ROOT/'accounts.json').get('accounts',[]),story_path)
@@ -433,7 +509,7 @@ def plan_action(action, p):
             # default for new writing, not a silent override of an imported script.
             try:saved_seconds = int(resolved[index][1].get('scene_seconds', 0))
             except (TypeError, ValueError):saved_seconds = 0
-            clip_seconds = saved_seconds if saved_seconds in (4, 6, 8, 10) else p.get('seconds', 8)
+            clip_seconds = saved_seconds or p.get('seconds', 8)
             inputs = dict(p, story=path, seconds=clip_seconds, _queueAccount=allocations[index] if allocations else '', project='', newProject=True, reuseRefs=False,
                           genRefs=bool(p.get('batchGenRefs', True) or p.get('genRefs')), **{'from':1, 'to':''})
             _, steps = plan_action('generate', inputs)
@@ -457,7 +533,7 @@ def plan_action(action, p):
             videoModel=global_workflow_settings(p.get('_globalWorkflow'))['videoModel'],
             videoResolution=manual_batch_resolution(p),
             overwrite=bool(p.get('duplicateOverride', False)),
-            seconds=integer(p.get('seconds', 8), 4, 10, 'Clip duration'),
+            seconds=integer(p.get('seconds', 8), 3, 15, 'Clip duration'),
             strict8x8=bool(p.get('strictZack8x8', False)))))]
     if action in ('write', 'finalize', 'aistudio'):
         if action!='aistudio':manual_batch_resolution(p)
@@ -471,7 +547,7 @@ def plan_action(action, p):
         preset = str(p.get('preset', ''))
         if preset not in {x['id'] for x in presets()}:
             raise ValueError('Select a preset.')
-        seconds = integer(p.get('seconds', 8), 4, 15, 'Clip duration')
+        seconds = integer(p.get('seconds', 8), 3, 15, 'Clip duration')
         clips = integer(p.get('clips', 8), 1, 500, 'Clip count')
         transport = p.get('transport', 'web')
         if transport not in ('web', 'api', 'auto'):
@@ -522,6 +598,8 @@ def plan_action(action, p):
             raise ValueError('Confirm account removal first.')
         return 'flow', [('cli', cmd)]
     path, story = story_path(p.get('story', ''))
+    if story.get('provider') == 'google_vids':
+        raise ValueError('Open this story in the Google Vids tab.')
     view = p.get('view', 'agent')
     if view not in ('agent', 'ingredients', 'omni'):
         raise ValueError('Invalid workflow.')
@@ -542,9 +620,9 @@ def plan_action(action, p):
         raise ValueError('Invalid resolution.')
     try:saved_seconds = int(story.get('scene_seconds', 0))
     except (TypeError, ValueError):saved_seconds = 0
-    seconds = integer(saved_seconds if saved_seconds in (4, 6, 8, 10) else p.get('seconds', 8), 4, 10, 'Clip duration')
+    seconds = integer(saved_seconds or p.get('seconds', 8), 3, 15, 'Clip duration')
     if seconds not in (4, 6, 8, 10):
-        raise ValueError('Saved story clip duration must be 4, 6, 8 or 10 seconds. Re-import the script with a supported duration.')
+        raise ValueError('This automated Flow route supports 4, 6, 8 or 10 seconds. Use the exported story prompts in a provider that supports the saved duration.')
     narrated_story = story.get('narrated') is not False and story.get('narration_scope') not in ('dialogue', 'none')
     has_narration = any(str(scene.get('script_line') or '').strip() for scene in story.get('scenes', []))
     if action in ('generate', 'manual') and narrated_story and has_narration:
@@ -1018,7 +1096,7 @@ class Job:
 
     def save_progress(self):
         view = 'dubbing' if self.lane == 'dubbing' else self.payload.get('view', 'writer' if self.lane == 'writer' else '')
-        if view in ('writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing') and self.action in RETRY_ACTIONS:
+        if view in ('writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing', 'vids') and self.action in RETRY_ACTIONS:
             save_json(ROOT / 'logs' / 'desktop' / f'last_{view}_job.json',
                       dict(id=self.id, action=self.action, payload=self.payload, lane=self.lane,
                            operations=self.operations, operation_index=self.operation_index,
@@ -1349,6 +1427,7 @@ jobs = {}
 repair_active = False
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 RETRY_ACTIONS = {'repair_english_voiceover','render_local_multilingual', 'render_multilingual', 'manual_jobs', 'reverse_video', 'write', 'import_script', 'finalize', 'generate', 'generate_queue', 'resume_generations', 'refs', 'download', 'order', 'join', 'fix_join', 'build', 'export_excel', 'retry_failed'}
+RETRY_ACTIONS.add('google_vids_batch')
 
 
 def repair_settings():
@@ -1563,6 +1642,8 @@ def retry_plan(record, retry_inputs=None):
     cursor = record.get('operation_index', 0)
     if not isinstance(cursor, int) or cursor < 0 or cursor >= len(operations):
         raise ValueError('Saved workflow step is unavailable.')
+    if record.get('action') == 'google_vids_batch':
+        return operations[cursor:]
     import audio_first
     remaining = audio_first.rebind_package_paths(json.loads(json.dumps(operations[cursor:])))
     # Joining retries must re-audit manually recovered files before consuming a manifest.
@@ -1646,7 +1727,7 @@ def retry_plan(record, retry_inputs=None):
 @app.post('/api/retry')
 def retry_workflow(body: dict):
     view = body.get('view')
-    if view not in ('writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing'):
+    if view not in ('writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing', 'vids'):
         raise HTTPException(400, 'Choose a workflow tab.')
     record = read_json(ROOT / 'logs' / 'desktop' / f'last_{view}_job.json')
     if not record:
@@ -1931,6 +2012,8 @@ def reverse_save(body: dict):
 @app.post('/api/ready-script/preflight')
 def ready_script_preflight(payload: dict):
     try:
+        if payload.get('writerProvider') == 'google_vids':
+            raise ValueError('Import the Google Vids story JSON from the Google Vids writer mode.')
         _, operations = plan_action('import_script', payload)
         request = operations[0][1][1]
         result = subprocess.run(command('import_ready_script.js', '--inspect'), input=json.dumps(request),
@@ -1975,6 +2058,12 @@ def master_prompt(preset: str, kind: str = 'story'):
         text=intake+'\n\n'+text
     if preset!='video-reverse-engineering' and 'ENGLISH WRITING PACE — RETAIN THE APPROVED RULE' not in text:
         text+='\n\n'+(ROOT/'full_voiceover_prompt_contract.txt').read_text(encoding='utf-8')
+    if preset != 'video-reverse-engineering' and 'GOOGLE VIDS AUTHORING —' not in text:
+        provider_rules = (ROOT/'google_vids_authoring.txt').read_text(encoding='utf-8-sig').strip()
+        if preset != 'reference-funny-dogs':
+            provider_rules = provider_rules.split('\n\nFUNNY DOGS — GOOGLE VIDS ONLY', 1)[0]
+        text = ('FIRST REPLY — PROVIDER SELECTION\nAsk which provider to write for: Veo 3 or Google Vids. If unanswered, ask only this and wait. Once answered, continue with the existing pillars, topic selection and languages. For Google Vids ask for clip count and ratio, and apply the Google Vids rules below over conflicting duration and output examples. For Veo 3 proceed with the ordinary ready-import template.\n\n'
+                + provider_rules + '\n\n' + text)
     return dict(id=preset, name=allowed[preset]['name'], text=text)
 
 
@@ -2029,12 +2118,13 @@ def library():
             title_key = normalized(story.get('title', ''))
             preset_key = story.get('preset_id') or story.get('preset') or ''
             if title_key and preset_key:
-                title_groups.setdefault((preset_key, title_key), []).append(str(path))
+                title_groups.setdefault((story.get('provider', 'veo3'), preset_key, title_key), []).append(str(path))
         if not story.get('audio_first') and (path.parent/'READY_IMPORT_COMPLETE.json').is_file():
             digest=hashlib.sha256(content).hexdigest()
             original_imports.setdefault(digest,[]).append(str(path))
         result.append(dict(path=str(path), title=story.get('title', path.stem), languages=story_script_languages(story), scenes=len(story['scenes']),
-                          duration=len(story['scenes']) * story.get('scene_seconds', 8),
+                          duration=story.get('duration', 15 + (len(story['scenes']) - 1) * 10) if story.get('provider') == 'google_vids' else len(story['scenes']) * story.get('scene_seconds', 8),
+                          provider=story.get('provider', 'veo3'),
                           clipSeconds=story.get('scene_seconds', 8),
                           preset=story.get('niche', ''), presetId=story.get('preset_id') if story.get('preset_id') in ids else aliases.get(str(story.get('niche','')).strip().casefold(),story.get('preset_id','')), modified=modified,
                           internalRender=False,
@@ -2433,7 +2523,7 @@ def start_job(body: dict):
         ensure_no_workspace_repair()
         if any(j.status == 'running' and j.lane == lane for j in jobs.values()):
             raise HTTPException(409, f'A {lane} job is running. Stop it or wait for completion.')
-        if action in ('account_use','account_activate','account_signin','resume_generations','manual_jobs') and any(j.status == 'running' and j.lane == 'writer' for j in jobs.values()):
+        if action in ('account_use','account_activate','account_signin','resume_generations','manual_jobs','google_vids_batch','google_vids_resume') and any(j.status == 'running' and j.lane == 'writer' for j in jobs.values()):
             # The legacy browser switch matches the flow-profiles prefix, which
             # also matches AI Studio's profile. Do not close a writing session.
             raise HTTPException(409, 'Finish or stop writing before switching the account browser.')

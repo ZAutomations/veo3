@@ -49,7 +49,7 @@ function agent(story,{from=1,to=story.scenes.length,aspect=story.aspect_ratio,se
 }
 function prepare(W,p,s,aspect){
  require('./zack_topic_visuals').validate(s);
- if(![4,6,8,10].includes(s.seconds))throw Error('Zack D supports 4, 6, 8 or 10 seconds per clip.');
+ if((!Number.isInteger(s.seconds)||s.seconds<3||s.seconds>15))throw Error('Zack D supports 3–15 whole seconds per clip.');
  const catPreset=p.id==='cats-behavior-3d';
  const dogPreset=p.id==='dogs-behavior-3d';
  const animalPreset=catPreset||dogPreset;

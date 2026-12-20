@@ -8,7 +8,7 @@ const CONTRACT='Silent visual domestic storytelling: no spoken dialogue, whisper
 const applies=p=>p?.id===ID||p?.preset_id===ID||p?.heartwarming_cat===true;
 const approvedCast=(p,cast)=>applies(p)?CAST.map(c=>({...c,sheet_prompt:`${STYLE} Turnaround reference of ${c.name}: ${c.description} Front, three-quarter and profile views of the same identity, neutral grey studio background, no labels or text.`})):cast;
 function validate(source){
- if(![4,6,8,10].includes(source.seconds))throw Error('Heartwarming Cat supports 4, 6, 8 or 10 seconds per clip.');
+ if((!Number.isInteger(source.seconds)||source.seconds<3||source.seconds>15))throw Error('Heartwarming Cat supports 3–15 whole seconds per clip.');
  for(const [i,c] of source.clips.entries()){
   if(/(?:girl|woman|human)\s+(?:says|speaks|whispers?|whispering)\s*[:\"]/i.test(c.sound||''))throw Error(`Clip ${c.number}: human spoken or whispered words are not allowed; use silent gestures and cat sounds.`);
   if(c.dialogue.length||c.narration&&!/^none\.?$/i.test(c.narration))throw Error(`Clip ${c.number}: this preset has no narration or spoken dialogue.`);

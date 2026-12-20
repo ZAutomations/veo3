@@ -97,7 +97,7 @@ function agent(story,{from=1,to=story.scenes.length,...options}={}){
 }
 function prepare(W,p,source,aspect){
  require('./geography_visual_contract').validate(source);
- if(![4,6,8,10].includes(source.seconds))throw Error('Map Animation supports 4, 6, 8 or 10 seconds per clip.');
+ if((!Number.isInteger(source.seconds)||source.seconds<3||source.seconds>15))throw Error('Map Animation supports 3–15 whole seconds per clip.');
  const locations=source.locations.length?source.locations:[{name:'Map locations',description:source.setting||source.story_brief||source.title}];
  const cast=[];
  const place={name:locations[0].name,description:locations[0].description,prompt:`${p.style} ${p.palette}. Natural atlas-style dimensional 2.5D map/location reference plate for ${locations[0].name}: ${locations[0].description}. Use saturated cobalt water, turquoise shallows, emerald vegetation, warm amber relief and ivory snow. Accurate geography; no text, invented borders or events.`};

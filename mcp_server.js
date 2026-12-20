@@ -1513,8 +1513,10 @@ const TOOLS = [
                 }
 
                 const savedSceneSeconds = Number(readJson(storyArg, {}).scene_seconds);
-                const sceneSeconds = [4, 6, 8, 10].includes(savedSceneSeconds)
-                    ? savedSceneSeconds : ([4, 6, 8, 10].includes(Number(a.seconds)) ? Number(a.seconds) : 8);
+                const sceneSeconds = savedSceneSeconds || Number(a.seconds) || 8;
+                if ((a.generate || a.submit) && ![4, 6, 8, 10].includes(sceneSeconds)) {
+                    throw Error(`Automated Flow generation does not support ${sceneSeconds}s. Use the saved prompts with a compatible provider.`);
+                }
                 if (savedSceneSeconds && savedSceneSeconds !== Number(a.seconds)) {
                     log(`[batch ${i}] saved story duration is ${savedSceneSeconds}s; using it instead of the shared default ${Number(a.seconds) || 8}s.`);
                 }

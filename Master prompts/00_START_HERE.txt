@@ -36,7 +36,7 @@ Use the selected preset’s actual Writer or Import-ready route shown in its USE
 When writing narration, count words with the tool's exact token rule: `\b[\w’'-]+\b`. Comma-separated numerals count as separate tokens (`156,000` = 2; `7,000` = 2). Aim for 12/18/24/30 words at 4/6/8/10 seconds and never exceed 13/20/27/30 respectively; recount every final narration after edits. Do not apply narration limits to dialogue-only or silent presets.
 
 DIALOGUE PRESETS: use each selected supported clip duration and custom clip count; keep dialogue natural with clear speaker turns and a brief reaction gap.
-ZACK D / INTIMACY HEALTH 3D: choose 4, 6, 8 or 10 seconds per clip; use the requested clip count and one to four timed shots per clip. Improve the supplied hook in ChatGPT BEFORE import; import preserves spoken text.
+ZACK D / INTIMACY HEALTH 3D: choose 3–15 whole seconds per clip; use the requested clip count and one to four timed shots per clip. Improve the supplied hook in ChatGPT BEFORE import; import preserves spoken text.
 SOURCE LINKS: when ChatGPT cannot access a link, supply the transcript/video. Do not let it invent source analysis.
 These files preserve prompt instructions, not API keys, accounts or private stories. They can be copied to another laptop.
 
