@@ -719,7 +719,7 @@ class Veo3FlowNewUI {
     // cloned profile (flow login included) + CDP port. Same as the MCP setup.
     async connect() {
         banner('🚀 CONNECTING THE AUTOMATION BROWSER');
-        this.browser = await require('./automation_browser').connectAutomationBrowser({browserURL:this.cdpUrl,account:this.accountLabel,log});
+        this.browser = await require('./automation_browser').connectAutomationBrowser({browserURL:this.cdpUrl,account:this.accountLabel,foregroundOnLaunch:true,log});
         log(`✅ Automation browser attached (CDP ${this.cdpUrl}, profile: ${this.accountLabel || CONFIG.CHROME_PROFILE})`);
 
         const pages = await this.browser.pages();
@@ -815,8 +815,8 @@ class Veo3FlowNewUI {
     }
 
     // ── prompt typing (ProseMirror editor in new UI) ─────────────
-    async typePrompt(prompt) {
-        prompt = require('./reference_identity').withIdentity(prompt, this.storyRefs, this.story?.character_descriptions);
+    async typePrompt(prompt, {identity=true}={}) {
+        if (identity) prompt = require('./reference_identity').withIdentity(prompt, this.storyRefs, this.story?.character_descriptions);
         const ok = await this.evalJs((p) => {
             // The prompt box is a ProseMirror editor; its placeholder span reads
             // "What happens next?" / "What do you want to create?" / "Describe how to editâ€¦"
@@ -1380,15 +1380,28 @@ async uploadRefViaSendKeys(filePath) {
             });
         }
         if (!this._refsGenerated && !this.opts.noUploadRefs) await this.uploadStoryRefs(scene);
+        if (handoff?.standaloneRevision) {
+            await this.closeStrayOverlay();
+            const cleared = await this.page.evaluate(() => {
+                const button = document.querySelector('button[aria-label="Clear prompt"]');
+                if (button) button.click();
+                return !!button;
+            });
+            if (cleared) await wait(500);
+            if ((await this.ingredientChipState()).count) {
+                throw Error('RECOVERY_REVIEW_REQUIRED: Old reference chips remain attached. No revised scene submitted.');
+            }
+        }
         const initialPrompt = this.story?.narration_scope === 'dialogue' && !String(scene.veo3_prompt).includes('AUDIO MIX:')
             ? scene.veo3_prompt + '\n' + require('./dialogue_speakers').audioMix() : scene.veo3_prompt;
         const initialAudio = require('./dialogue_speakers').withDialogueAudio(this.story, scene, initialPrompt);
         const brightInitial = require('./location_style').withBrightLocation(this.story, initialAudio);
         const directedInitial = require('./dialogue_shot_plan').shotPlan(this.story, scene);
-        await this.typePrompt(directedInitial ? directedInitial.prompt : require('./ingredients_camera').ingredientsCameraPrompt(this.story, scene, brightInitial));
+        if (handoff?.standaloneRevision) await this.typePrompt(scene.veo3_prompt, { identity:false });
+        else await this.typePrompt(directedInitial ? directedInitial.prompt : require('./ingredients_camera').ingredientsCameraPrompt(this.story, scene, brightInitial));
         // The sheets attached to clip 1 as well, when asked for. See the
         // refsOnClip1 comment in the constructor.
-        if (this.refsOnClip1) {
+        if (this.refsOnClip1 && !handoff?.standaloneRevision) {
             const required = this.refsFor(scene);
             const attached = await this.selectRefsForScene(scene, handoff?.sceneNumber || 1);
             if (!this.skipRefs && required.length && !attached) {
@@ -2590,11 +2603,6 @@ ${'='.repeat(70)}
             throw Error('Ingredients requires an 8-second story or a 10-second story with Omni Flash 1.2.');
         }
         await this.connect();
-        if (this.opts.lastFrameIngredients) {
-            // Puppeteer's default 800px viewport uses Flow's compact picker,
-            // which truncates its candidate library before filtering/search.
-            await this.page.setViewport({ width: 1440, height: 900 });
-        }
 
         if (this.opts.resumeAuto) {
             const statePath = require('./ingredients_setup').resumeFile(this);

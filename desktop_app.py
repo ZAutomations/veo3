@@ -2,6 +2,8 @@
 from pathlib import Path
 from collections import deque
 import json
+import base64
+import shutil
 import hashlib
 import os
 import re
@@ -1824,13 +1826,97 @@ def set_auto_repair(body: dict):
     if type(enabled) is not bool or not isinstance(model, str) or not re.fullmatch(r'[a-zA-Z0-9._-]{0,80}', model):
         raise HTTPException(400, 'Choose a valid repair setting and optional model name.')
     if not isinstance(provider, str) or provider not in PROVIDERS:
-        raise HTTPException(400, 'Choose Codex, Gemini CLI or Claude Code.')
+        raise HTTPException(400, 'Choose an available CLI repair provider.')
     if enabled and not provider_command(provider):
         raise HTTPException(400, f'{PROVIDERS[provider]} was not found. Install its CLI and sign in before enabling Auto Repair.')
     settings = dict(enabled=enabled, model=model, provider=provider)
     with lock:
         save_json(ROOT / 'logs' / 'desktop' / 'auto_repair_settings.json', settings)
     return settings
+
+
+@app.post('/api/mcp/providers/setup')
+def setup_mcp_provider(body: dict):
+    from workspace_auto_repair import PROVIDERS, provider_command
+
+    provider = body.get('provider')
+    action = body.get('action')
+    if not isinstance(provider, str) or provider not in PROVIDERS or action not in ('install', 'login'):
+        raise HTTPException(400, 'Choose a supported CLI and setup action.')
+    if sys.platform != 'win32':
+        raise HTTPException(400, 'Use How to install CLIs for manual setup on this computer.')
+
+    prefix = provider_command(provider)
+    if action == 'login':
+        if not prefix:
+            raise HTTPException(409, 'The CLI is unavailable. Refresh account status before trying again.')
+        args = {'codex': ['login'], 'gemini': [], 'claude': ['auth', 'login'], 'antigravity': []}
+        quote = lambda value: "'" + str(value).replace("'", "''") + "'"
+        command = '& ' + ' '.join(quote(value) for value in [*prefix, *args[provider]])
+    else:
+        if prefix:
+            raise HTTPException(409, 'The CLI is already installed. Refresh account status to open sign-in.')
+        if provider in ('codex', 'gemini') and not shutil.which('npm.cmd'):
+            raise HTTPException(400, 'Install Node.js LTS first using the link in How to install CLIs, then restart Studio.')
+        command = {
+            'codex': 'npm.cmd install -g @openai/codex',
+            'gemini': 'npm.cmd install -g @google/gemini-cli',
+            'claude': 'irm https://claude.ai/install.ps1 | iex',
+            'antigravity': 'irm https://antigravity.google/cli/install.ps1 | iex',
+        }[provider]
+
+    script = "$ErrorActionPreference = 'Stop'\n" + command
+    encoded = base64.b64encode(script.encode('utf-16-le')).decode('ascii')
+    powershell = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    try:
+        subprocess.Popen([str(powershell), '-NoLogo', '-NoProfile', '-NoExit', '-EncodedCommand', encoded],
+                         cwd=Path.home(), creationflags=subprocess.CREATE_NEW_CONSOLE)
+    except OSError:
+        raise HTTPException(500, 'Studio could not open PowerShell. Use the commands in How to install CLIs.') from None
+    return {'message': 'Installer opened. When it finishes, restart Studio and choose Open sign-in.'
+                       if action == 'install' else 'Sign-in opened in PowerShell. Follow the prompts and then refresh account status.'}
+
+
+@app.get('/api/mcp/providers')
+def mcp_providers():
+    from workspace_auto_repair import PROVIDERS, provider_command
+    from mcp_router_provider import public_config
+    commands = {'codex': 'codex login', 'gemini': 'gemini', 'claude': 'claude auth login',
+                'antigravity': 'agy'}
+    providers = []
+    for provider, name in PROVIDERS.items():
+        prefix = provider_command(provider)
+        status = 'not_checked'
+        if prefix and provider in ('codex', 'claude'):
+            args = ['login', 'status'] if provider == 'codex' else ['auth', 'status']
+            try:
+                result = subprocess.run(prefix + args, cwd=ROOT, stdin=subprocess.DEVNULL,
+                                        capture_output=True, text=True, errors='replace', timeout=5,
+                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                if provider == 'codex':
+                    output = result.stdout.lower()
+                    if result.returncode == 0 and 'logged in' in output:
+                        status = 'signed_in'
+                    elif 'not logged in' in output:
+                        status = 'signed_out'
+                else:
+                    logged_in = json.loads(result.stdout).get('loggedIn')
+                    if isinstance(logged_in, bool):
+                        status = 'signed_in' if logged_in else 'signed_out'
+            except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+                pass
+        providers.append(dict(id=provider, name=name, login=commands[provider],
+                              installed=bool(prefix), authStatus=status))
+    return {'providers': providers, 'router': public_config()}
+
+
+@app.post('/api/mcp/router/verify')
+def verify_mcp_router(body: dict):
+    from mcp_router_provider import verify_settings
+    try:
+        return verify_settings(body)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @app.post('/api/mcp/connect')

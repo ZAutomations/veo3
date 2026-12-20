@@ -270,7 +270,7 @@ Estimated duration: 120 seconds
 Setting: Pearl Reef: enormous oyster shell on turquoise seabed, glowing pearl; Pearl Kingdom: miniature magical coral city, pearl towers, gold canals, crystal throne chamber.. Portrait 9:16 photorealistic cinematic 3D CGI, original fantasy, dramatic directional lighting, violet and golden bioluminescence.
 Characters:
 Wanderer: A 30-year-old adult explorer with a fair complexion, European-inspired features, swept sandy-blond hair, gray eyes and a short square beard. Wears a sealed navy technical diving suit and breathing apparatus.
-Siren: A 25-year-old adult pearl guardian with a fair complexion, European-inspired facial styling, violet eyes, silver hair and a pearl crown. An opaque high-neck pearl brocade tunic with long sleeves, silver scale embroidery and gloves covers her neck down and meets her violet luminous tail.
+Siren: A 25-year-old adult pearl guardian with a fair complexion, European-inspired facial styling, violet eyes, silver hair and a pearl crown. An opaque high-neck pearl brocade tunic with long sleeves, silver scale embroidery and gloves covers her neck down and meets her violet luminous tail. Her kind, innocent expression reads as a young adult through relaxed brows and a gentle, attentive gaze. Pearlescent facial skin has tiny color-matched iridescent scales at the temples and upper cheekbones, sea-glass freckles across the nose and small fin-shaped ears. Keep the same facial markings in all reference angles and close-ups.
 Locations:
 Pearl Reef: enormous oyster shell on turquoise seabed, glowing pearl
 Pearl Kingdom: miniature magical coral city, pearl towers, gold canals, crystal throne chamber.
@@ -402,7 +402,7 @@ Clip seconds: 10
 Estimated duration: 120 seconds
 Setting: Frozen Shelf: jagged blue ice ceiling, fractured pressure ridges, narrow breathing opening; Crystal Grotto: submerged violet crystals, gold luminous anemones, sealed ice arch.. Portrait 9:16 photorealistic cinematic 3D CGI, original fantasy, dramatic directional lighting, violet and golden bioluminescence.
 Characters:
-Siren: A 22-year-old adult mermaid with a fair complexion, European-inspired facial styling, blue-gray eyes, dark brown hair and a pearl crown. Opaque high-neck silver-blue scale brocade tunic, sleeves and gloves blend into her violet finned tail.
+Siren: A 22-year-old adult mermaid with a fair complexion, European-inspired facial styling, blue-gray eyes, dark brown hair and a pearl crown. Opaque high-neck silver-blue scale brocade tunic, sleeves and gloves blend into her violet finned tail. Her kind, innocent expression reads as a young adult through relaxed brows and a gentle, attentive gaze. Pearlescent facial skin has tiny color-matched iridescent scales at the temples and upper cheekbones, sea-glass freckles across the nose and small fin-shaped ears. Keep the same facial markings in all reference angles and close-ups.
 Wanderer: A 30-year-old adult deep-water explorer with a light complexion, European-inspired features, close-cropped ash-brown hair, hazel eyes and stubble. Wears a closed black insulated diving suit with navy panels and breathing apparatus.
 Locations:
 Frozen Shelf: jagged blue ice ceiling, fractured pressure ridges, narrow breathing opening
@@ -535,7 +535,7 @@ Clip seconds: 10
 Estimated duration: 120 seconds
 Setting: A luminous coastal reef, kelp maze, cave air pocket, rocky tidal channel and sandy beach. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
 Characters:
-Liora: A 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, violet eyes, teal hair and a blue pendant. An opaque high-neck opal-scale tunic with covered back and waist, long sleeves and gloves meets her opal tail.
+Liora: A 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, violet eyes, teal hair and a blue pendant. An opaque high-neck opal-scale tunic with covered back and waist, long sleeves and gloves meets her opal tail. Her kind, innocent expression reads as a young adult through relaxed brows and a gentle, attentive gaze. Pearlescent facial skin has tiny color-matched iridescent scales at the temples and upper cheekbones, sea-glass freckles across the nose and small fin-shaped ears. Keep the same facial markings in all reference angles and close-ups.
 Finn: Young child, yellow raincoat, navy shorts, red toy boat.
 Locations:
 MainSetting: A luminous coastal reef, kelp maze, cave air pocket, rocky tidal channel and sandy beach.
@@ -799,7 +799,7 @@ Clip seconds: 10
 Estimated duration: 120 seconds
 Setting: A submerged coral canyon with a rusted anchor, drifting ghost net, narrow reef passage and sunlit open water. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
 Characters:
-Nerina: A 23-year-old adult mermaid with a fair complexion, European-inspired facial styling, long silver hair, violet eyes and a shell circlet. An opaque high-neck turquoise scale-woven tunic, sleeves and gloves cover her back and waist and meet her finned tail.
+Nerina: A 23-year-old adult mermaid with a fair complexion, European-inspired facial styling, long silver hair, violet eyes and a shell circlet. An opaque high-neck turquoise scale-woven tunic, sleeves and gloves cover her back and waist and meet her finned tail. Her kind, innocent expression reads as a young adult through relaxed brows and a gentle, attentive gaze. Pearlescent facial skin has tiny color-matched iridescent scales at the temples and upper cheekbones, sea-glass freckles across the nose and small fin-shaped ears. Keep the same facial markings in all reference angles and close-ups.
 Calf: Small slate-blue humpback whale calf, pale chin, white left flipper tip.
 Mother: Large slate-blue humpback with pale belly.
 Locations:
@@ -926,14 +926,14 @@ Effect: None
 Sound: Native synchronized SFX: distant whale calls,soft currents; maintain low natural location ambience, align sounds to visible actions; no narration, dialogue, singing or music.
 
 Story 8
-Title: The Mermaid Who Would Not Let Go
+Title: The Mermaid Who Would Not Let Go (Face Revision)
 Preset: reference-emotional-fantasy-drama
 Clip seconds: 10
 Aspect ratio: 9:16
 Estimated duration: 30 seconds
 Setting: A shallow moonlit sea cave with one low rock ledge and an opening visible behind it.
 Characters:
-Siren: A 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, violet eyes, long dark auburn hair and a pearl clasp. An opaque high-neck violet-scale tunic with a closed back, long sleeves and gloves meets her iridescent finned tail.
+Siren: A 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, violet eyes, long dark auburn hair and a pearl clasp. An opaque high-neck violet-scale tunic with a closed back, long sleeves and gloves meets her iridescent finned tail. Her kind, innocent expression reads as a young adult through relaxed brows and a gentle, attentive gaze. Pearlescent facial skin has tiny color-matched iridescent scales at the temples and upper cheekbones, sea-glass freckles across the nose and small fin-shaped ears. Keep the same facial markings in all reference angles and close-ups.
 Wanderer: A 30-year-old adult human diver with a light complexion, European-inspired features, shoulder-length dark brown hair, green eyes and a short mustache. Wears a closed navy wetsuit.
 Locations:
 MoonlitCove: A low amber-lit stone ledge beside a calm cyan pool, with the opening to the open sea at frame right.
@@ -1093,7 +1093,7 @@ Estimated duration: 120 seconds
 Setting: A snow-dusted enchanted forest with thorn tunnel, frozen stream, moonflower clearing and crystal shrine. Photorealistic cinematic 3D CGI, directional daylight, purple-gold bioluminescence where appropriate, volumetric atmosphere, realistic materials, expressive eyes, portrait 9:16.
 Characters:
 Aster: Large adult white wolf, amber eyes, silver ear tips, blue-gray paw pads.
-Faye: A graceful tiny 22-year-old adult fairy with a fair complexion, European-inspired facial styling, light golden hair, translucent violet wings and a gold seed lantern. She wears an opaque high-neck full-length lavender petal gown, long sleeves, gloves and closed slippers; her wings remain visible.
+Faye: A graceful tiny 22-year-old adult fairy with a fair complexion, European-inspired facial styling, light golden hair, translucent violet wings and a gold seed lantern. She wears an opaque high-neck full-length lavender petal gown, long sleeves, gloves and closed slippers; her wings remain visible. Her kind, innocent expression reads as a young adult through relaxed brows, warm eyes and a soft smile. Fine lavender-gold fairy glitter follows her upper cheekbones and temples, with a few delicate sparkles beside her outer eyes. Keep the glitter pattern stable across all reference angles and close-ups.
 Locations:
 MainSetting: A snow-dusted enchanted forest with thorn tunnel, frozen stream, moonflower clearing and crystal shrine.
 
@@ -1225,7 +1225,7 @@ Clip seconds: 10
 Estimated duration: 50 seconds
 Setting: A cold blue harbor at dusk with a stone ramp, a jagged reef buoy, and a mooring post. Amber lantern light contrasts with dark cyan fog.
 Characters:
-Maris: A beautiful 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, dark chestnut curls and amber eyes. An opaque high-neck sea-silk tunic with full sleeves, gloves and turquoise scale embroidery covers her from neck down and joins her turquoise finned tail. She wears a white shell clasp that emits a soft amber glow.
+Maris: A beautiful 24-year-old adult mermaid with a fair complexion, European-inspired facial styling, dark chestnut curls and amber eyes. An opaque high-neck sea-silk tunic with full sleeves, gloves and turquoise scale embroidery covers her from neck down and joins her turquoise finned tail. She wears a white shell clasp that emits a soft amber glow. Her kind, innocent expression reads as a young adult through relaxed brows and a gentle, attentive gaze. Pearlescent facial skin has tiny color-matched iridescent scales at the temples and upper cheekbones, sea-glass freckles across the nose and small fin-shaped ears. Keep the same facial markings in all reference angles and close-ups.
 Elias: A 30-year-old adult ferryman with a light complexion, European-inspired features, short sandy-brown hair, green eyes and a neat beard. Wears a buttoned navy wool coat and faded red scarf.
 Nell: A 24-year-old adult rower with a fair complexion, European-inspired facial styling and short auburn hair. Wears a closed cream storm coat, full sleeves, gloves, boots and a faded red scarf matching Elias's scarf.
 Locations:

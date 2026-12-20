@@ -384,13 +384,13 @@ class KeyRing {
 // response is genuinely slow; this is a hung-socket guard, not a latency budget.
 const TIMEOUT_MS = num('--timeout', 240) * 1000;
 
-async function callApi(key, model, body) {
+async function callApi(key, model, body, timeoutMs=TIMEOUT_MS) {
     const url = `${API}/${encodeURIComponent(model)}:generateContent`;
     const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
     });
     const text = await res.text();
     if (!res.ok) {

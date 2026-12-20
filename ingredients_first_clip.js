@@ -5,10 +5,25 @@ function newlyCompleted(tiles,before=[],sceneNumber=1,{reconcileReload=false}={}
  const isPreviouslyVisible=tile=>previousIds.has(tile.assetId)||previousKeys.has(tile.key)
   ||(reconcileReload&&tile.assetTitle&&before.some(old=>old.assetTitle===tile.assetTitle));
  const fresh=tiles.filter(t=>!isPreviouslyVisible(t));
- if(fresh.some(t=>t.failed)){
-  const failure=fresh.find(t=>t.failed);
+ const existingFailures=new Map();
+ const failureKey=tile=>[tile.assetTitle||'',tile.failureReason||''].join('\n');
+ for(const tile of before.filter(t=>t.failed)){
+  const key=failureKey(tile);
+  existingFailures.set(key,(existingFailures.get(key)||0)+1);
+ }
+ const failures=[];
+ for(const tile of tiles.filter(t=>t.failed)){
+  const key=failureKey(tile);
+  const oldCount=existingFailures.get(key)||0;
+  if(oldCount)existingFailures.set(key,oldCount-1);
+  else if(!isPreviouslyVisible(tile))failures.push(tile);
+ }
+ if(failures.length){
+  const failure=failures[0];
   const reason=failure.failureReason || failure.text?.match(/^This prompt might violate[^.]*\./i)?.[0];
-  throw Error(`RECOVERY_REVIEW_REQUIRED: Flow reported a failed request for scene ${sceneNumber}. ${reason||'Check its existing tile before retrying.'}`);
+  const error=Error(`RECOVERY_REVIEW_REQUIRED: Flow reported a failed request for scene ${sceneNumber}. ${reason||'Check its existing tile before retrying.'}`);
+  if(failures.length===1&&!fresh.some(t=>t.ready||t.busy))error.failedTile=failure;
+  throw error;
  }
  const ready=fresh.filter(t=>t.assetId&&t.ready&&!t.busy);
  if(ready.length>1)throw Error(`RECOVERY_REVIEW_REQUIRED: Multiple new completed videos appeared for scene ${sceneNumber}. No arbitrary clip selected.`);

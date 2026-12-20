@@ -5,3 +5,49 @@
 @media(max-width:1000px){.mcp-grid{grid-template-columns:1fr}}
 
 .account-email{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.account-active,.active-account-button{background:#e8f7ed!important;color:#247247!important;border-color:#bfe6cb!important}.active-account-button:disabled{opacity:1!important;cursor:default}
+
+.mcp-provider-grid,.mcp-connection-fields,.mcp-repair-fields {
+  display:grid;
+  gap:10px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.mcp-connection-fields {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+  max-width:680px;
+}
+.mcp-repair-fields {max-width:540px}
+.mcp-provider-tile {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 12px;
+  border:1px solid var(--line2);
+  border-radius:8px;
+}
+.mcp-provider-tile small {display:block;margin-top:3px;color:var(--muted)}
+.mcp-provider-tile .button {min-height:30px;padding:5px 9px;white-space:nowrap}
+.mcp-connection-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.mcp-connection-actions .toggle-row {flex:1 1 220px;margin:0}
+.mcp-connection-actions .buttons {margin:0}
+@media(max-width:480px) {
+  .mcp-provider-grid,.mcp-repair-fields {grid-template-columns:minmax(0,1fr)}
+}
+
+.mcp-grid {grid-template-columns:minmax(0,1fr)}
+.mcp-main-cards,.mcp-reference-cards {
+  display:grid;
+  align-items:start;
+  gap:16px;
+}
+.mcp-main-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+.mcp-reference-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+.mcp-main-cards > .panel,.mcp-reference-cards > .panel {margin:0}
+.mcp-grid .mcp-provider-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1050px) {
+  .mcp-main-cards,.mcp-grid .mcp-provider-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px) {
+  .mcp-main-cards,.mcp-reference-cards,.mcp-grid .mcp-provider-grid {grid-template-columns:minmax(0,1fr)}
+}

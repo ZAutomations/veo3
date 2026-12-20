@@ -333,12 +333,42 @@ function renderLibrary(){
  $('main').innerHTML=heading('Your stories, all in one place.','Find a story, inspect a scene, or send it to your generation workflow.','STORY LIBRARY',`<button class="button primary" data-view="writer">＋ New story</button>`)+
  `<div class="section-head"><h2>${library.length} story packages</h2><div class="library-tools"><input id="library-search" class="search" placeholder="Search stories…" aria-label="Search stories"></div></div><div id="library-table">${table(library)}</div><div id="story-detail"></div>`;
 }
+function showMcpCliGuide(){
+ const providers=[
+  {name:'Codex (ChatGPT)',install:'npm install -g @openai/codex',verify:'codex --version',login:'codex login',account:'Sign in with ChatGPT in the browser. Run codex login status to confirm.',docs:'https://github.com/openai/codex#readme'},
+  {name:'Gemini CLI',install:'npm install -g @google/gemini-cli',verify:'gemini --version',login:'gemini',account:'Choose Login with Google and approve access in the browser.',docs:'https://google-gemini.github.io/gemini-cli/docs/get-started/'},
+  {name:'Claude Code',install:'irm https://claude.ai/install.ps1 | iex',verify:'claude --version',login:'claude auth login',account:'Choose your Claude account and complete browser sign-in. Run claude auth status to confirm.',docs:'https://code.claude.com/docs/en/setup'},
+  {name:'Antigravity CLI',install:'irm https://antigravity.google/cli/install.ps1 | iex',verify:'agy --version',login:'agy',account:'Complete first-run setup and sign in with Google when prompted.',docs:'https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli'}
+ ];
+ const dialog=document.createElement('dialog');
+ dialog.className='dialog';
+ dialog.setAttribute('aria-labelledby','mcp-cli-guide-title');
+ dialog.innerHTML=`<h2 id="mcp-cli-guide-title">How to install CLIs</h2>
+ <p>Run these commands in Windows PowerShell. For Codex and Gemini, install <a href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Node.js LTS</a> first if <code>npm --version</code> fails. Already installed? Start with sign-in.</p>
+ ${providers.map(provider=>`<details><summary>${esc(provider.name)}</summary>
+ <ol><li>Install with <code>${esc(provider.install)}</code>.</li>
+ <li>Open a new PowerShell window and run <code>${esc(provider.verify)}</code>.</li>
+ <li>Run <code>${esc(provider.login)}</code>. ${esc(provider.account)}</li></ol>
+ <p><a href="${esc(provider.docs)}" target="_blank" rel="noopener noreferrer">Official setup guide</a></p></details>`).join('')}
+ <p>Restart Veo3 Studio after installing a CLI. In MCP, choose it under Auto Repair and save your settings.</p>
+ <p>AgentRouter uses an API key. Enter the endpoint, model ID and key under LLM connections, then click Test connection &amp; save.</p>
+ <form method="dialog"><button class="button" autofocus>Close</button></form>`;
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
+}
 function renderMcp(){
  const saved=forms.mcp||{}, selected=new Set(saved.mcpStories||[]);
  const stories=library.map((story,i)=>`<label class="toggle-row mcp-story-row"><input type="checkbox" id="mcp-story-${i}" data-mcp-story value="${esc(story.path)}" ${selected.has(story.path)?'checked':''}><span>${esc(story.title)}<small>${esc(story.preset||'Saved story')} · ${story.scenes} clips · ${esc(story.path)}</small></span></label>`).join('');
  const mcpConfig={mcpServers:{'veo3-flow':{command:'node',args:[String(bootstrap.mcpServer||'').replace(/\\/g,'/')]}}};
  $('main').innerHTML=heading('Connect an assistant to your local tools.','Refresh the live veo3-flow tools, inspect a saved story, and copy a workflow request for an MCP client.','MCP INTEGRATION')+
- `<form id="view-form" class="mcp-grid"><div>${panel('Local MCP server','The same stdio server used by the desktop workflows. It starts on demand and opens no network port.','01',`<div class="buttons"><button type="button" class="button primary" id="mcp-copy-config">Copy MCP config</button><button type="button" class="button" id="mcp-connect">Test connection / Refresh tools</button></div><div id="mcp-status" class="hint">Not tested in this session.</div><div class="field"><label for="mcp-config">Client configuration</label><textarea id="mcp-config" readonly class="mcp-code">${esc(JSON.stringify(mcpConfig,null,2))}</textarea><small>Use this config in an MCP-compatible client. Restart that client after adding it.</small></div>`)}${panel('Auto Repair','Run your selected coding agent when a Studio job fails after its normal retries.','',`${toggle('mcp-auto-repair-enabled','Automatically diagnose and repair failed jobs',bootstrap.autoRepair?.enabled===true,'Sends a local MCP log summary to your selected provider and allows it to repair this repo when Studio is idle.')}${field('Provider','mcp-auto-repair-provider',bootstrap.autoRepair?.provider||'codex',{items:[{id:'codex',name:'Codex (ChatGPT)'},{id:'gemini',name:'Gemini CLI'},{id:'claude',name:'Claude Code'}]})}${field('Model (optional)','mcp-auto-repair-model',bootstrap.autoRepair?.model||'',{placeholder:'Default model'})}<div class="buttons"><button type="button" class="button" id="mcp-auto-repair-save">Save Auto Repair settings</button></div><p id="mcp-auto-repair-status" class="caption" role="status"></p>`)}${panel('Inspect a saved story','Read-only status: prompt, references, clips and final video.','02',`<div class="field"><label for="mcp-inspect-story">Story from library</label><select id="mcp-inspect-story"><option value="">Choose a story…</option>${library.map(s=>`<option value="${esc(s.path)}">${esc(s.title)} · ${esc(s.preset||'Story')}</option>`).join('')}</select></div><div class="action-bar"><button type="button" class="button" id="mcp-inspect">Inspect story status</button><button type="button" class="button" id="mcp-diagnose">Diagnose latest job</button></div><pre class="mcp-output" id="mcp-output">Select a story and inspect it, or test the connection to see available tools.</pre>`)}</div><div>${panel('Available MCP tools','Live tool catalog returned by tools/list. Select a tool to inspect its schema.','03',`<select id="mcp-tools" class="mcp-tools" size="16" aria-label="Available MCP tools"><option disabled>Connect to load tools</option></select><pre class="mcp-output mcp-tool-detail" id="mcp-tool-detail">Tool description and input schema will appear here.</pre>`)}${panel('Copy a workflow instruction','Build a safe batch_pipeline request from selected saved stories.','04',`<div class="mcp-story-list">${stories||'<div class="empty">No saved stories are available yet.</div>'}</div><div class="options-grid">${toggle('mcp-generate','Allow generation (uses Flow credits)',!!saved['mcp-generate'],'Off builds prompt files from the selected stories but does not create a Flow project or submit video clips.')}</div><div class="action-bar"><button type="button" class="button primary" id="mcp-copy-workflow">Copy workflow instruction</button><span class="caption">Uses shared model, ratio, resolution and batch-size settings</span></div><textarea id="mcp-workflow-text" class="mcp-workflow-text" readonly placeholder="The generated batch request appears here."></textarea>`)}</div></form>`;
+ `<form id="view-form" class="mcp-grid"><div>${panel('LLM connections','Sign in to a local assistant or verify an API connection for scene revisions.','',`<div id="mcp-cli-providers" class="mcp-provider-grid">Checking local assistants…</div><div class="buttons"><button type="button" class="button" id="mcp-cli-guide">How to install CLIs</button><button type="button" class="button" id="mcp-cli-refresh">Refresh account status</button></div>
+<div class="mcp-connection-fields"><div class="field"><label for="mcp-router-endpoint">API endpoint</label><input id="mcp-router-endpoint" type="url" placeholder="https://co.agentrouter.org/v1"></div>
+<div class="field"><label for="mcp-router-model">Model ID</label><input id="mcp-router-model" placeholder="Provider model ID"></div>
+<div class="field"><label for="mcp-router-api-key">API key</label><input id="mcp-router-api-key" type="password" autocomplete="off" placeholder="Enter API key"></div></div>
+<div class="mcp-connection-actions"><label class="toggle-row"><input id="mcp-router-revisions" type="checkbox"><span>Use this connection for Ingredients scene revisions</span></label>
+<div class="buttons"><button type="button" class="button primary" id="mcp-router-test">Test &amp; save</button></div></div>
+<div id="mcp-router-status" class="hint" role="status">Checking saved connection…</div>`)}</div><div class="mcp-main-cards">${panel('Auto Repair','Run your selected coding agent after a Studio job fails its normal retries, including Agent Mode and Ingredients Mode.','',`${toggle('mcp-auto-repair-enabled','Automatically diagnose and repair failed jobs',bootstrap.autoRepair?.enabled===true,'Sends a local MCP log summary to your selected provider and allows it to repair this repo when Studio is idle.')}<div class="mcp-repair-fields">${field('Provider','mcp-auto-repair-provider',bootstrap.autoRepair?.provider||'codex',{items:[{id:'codex',name:'Codex (ChatGPT)'},{id:'gemini',name:'Gemini CLI'},{id:'claude',name:'Claude Code'},{id:'antigravity',name:'Antigravity CLI'}]})}<div class="field"><label for="mcp-auto-repair-model-choice">Repair model</label><select id="mcp-auto-repair-model-choice"></select><small>Model availability depends on the signed-in account.</small></div><div class="field" id="mcp-custom-model-field" hidden><label for="mcp-auto-repair-model">Custom model ID</label><input id="mcp-auto-repair-model" autocomplete="off"></div></div><div class="buttons"><button type="button" class="button" id="mcp-auto-repair-save">Save Auto Repair settings</button></div><p id="mcp-auto-repair-status" class="caption" role="status"></p>`)}${panel('Local MCP server','The same stdio server used by the desktop workflows. It starts on demand and opens no network port.','01',`<div class="buttons"><button type="button" class="button primary" id="mcp-copy-config">Copy MCP config</button><button type="button" class="button" id="mcp-connect">Test connection / Refresh tools</button></div><div id="mcp-status" class="hint">Not tested in this session.</div><div class="field"><label for="mcp-config">Client configuration</label><textarea id="mcp-config" readonly class="mcp-code">${esc(JSON.stringify(mcpConfig,null,2))}</textarea><small>Use this config in an MCP-compatible client. Restart that client after adding it.</small></div>`)}${panel('Inspect a saved story','Read-only status: prompt, references, clips and final video.','02',`<div class="field"><label for="mcp-inspect-story">Story from library</label><select id="mcp-inspect-story"><option value="">Choose a story…</option>${library.map(s=>`<option value="${esc(s.path)}">${esc(s.title)} · ${esc(s.preset||'Story')}</option>`).join('')}</select></div><div class="action-bar"><button type="button" class="button" id="mcp-inspect">Inspect story status</button><button type="button" class="button" id="mcp-diagnose">Diagnose latest job</button></div><pre class="mcp-output" id="mcp-output">Select a story and inspect it, or test the connection to see available tools.</pre>`)}</div><div class="mcp-reference-cards">${panel('Available MCP tools','For MCP clients and debugging. See the tools Studio exposes and the input each tool accepts.','03',`<select id="mcp-tools" class="mcp-tools" size="16" aria-label="Available MCP tools"><option disabled>Connect to load tools</option></select><pre class="mcp-output mcp-tool-detail" id="mcp-tool-detail">Tool description and input schema will appear here.</pre>`)}${panel('Copy a workflow instruction','Prepare an instruction to paste into a connected assistant. Copying it does not run the workflow.','04',`<div class="mcp-story-list">${stories||'<div class="empty">No saved stories are available yet.</div>'}</div><div class="options-grid">${toggle('mcp-generate','Allow generation (uses Flow credits)',!!saved['mcp-generate'],'Off builds prompt files from the selected stories but does not create a Flow project or submit video clips.')}</div><div class="action-bar"><button type="button" class="button primary" id="mcp-copy-workflow">Copy workflow instruction</button><span class="caption">Uses shared model, ratio, resolution and batch-size settings</span></div><textarea id="mcp-workflow-text" class="mcp-workflow-text" readonly placeholder="The generated batch request appears here."></textarea>`)}</div></form>`;
 }
 async function showStory(path){
  const data=await api('story?path='+encodeURIComponent(path));promptData=data.prompts;preferences.selectedStory=path;api('preferences',{...preferences,forms}).catch(()=>{});
@@ -502,15 +532,86 @@ function bindView(){
   };
   $('mcp-connect').onclick=async()=>{try{await runMcpCheck('');toast('MCP connection succeeded; tool list refreshed.');}catch(e){toast(e.message,true);}};
   const repair=bootstrap.autoRepair||{enabled:false,model:''};
+  $('mcp-cli-guide').onclick=showMcpCliGuide;
+  const routerButton=$('mcp-router-test'), routerStatus=$('mcp-router-status');
+  for(const id of ['mcp-router-endpoint','mcp-router-model','mcp-router-revisions']){
+   $(id).addEventListener('input',()=>{routerStatus.textContent='Settings changed. Test to verify and save.';});
+  }
+  routerButton.disabled=true;
+  const showRouter=config=>{
+   $('mcp-router-endpoint').value=config.endpoint||'';
+   $('mcp-router-model').value=config.model||'';
+   $('mcp-router-revisions').checked=Boolean(config.useForRevisions);
+  };
+  function showCliAccounts(result){
+   if(!$('mcp-cli-providers')||!routerButton.isConnected)return;
+   $('mcp-cli-providers').innerHTML=result.providers.map(provider=>`<div class="mcp-provider-tile"><div><strong>${esc(provider.name)}</strong><small>${provider.installed?(provider.authStatus==='signed_in'?'Signed in':provider.authStatus==='signed_out'?'Signed out':'CLI installed · Sign-in unverified'):'CLI not found'}</small></div><button type="button" class="button" data-cli-provider="${esc(provider.id)}" data-cli-action="${provider.installed?'login':'install'}">${provider.installed?'Open sign-in':'Install CLI'}</button></div>`).join('');
+  }
+  $('mcp-cli-providers').onclick=async event=>{
+   const setup=event.target.closest('[data-cli-provider]');
+   if(!setup)return;
+   setup.disabled=true;
+   try{
+    const result=await api('mcp/providers/setup',{provider:setup.dataset.cliProvider,action:setup.dataset.cliAction});
+    toast(result.message);
+   }catch(error){toast(error.message,true);}
+   finally{setup.disabled=false;}
+  };
+  $('mcp-cli-refresh').onclick=async event=>{
+   const refresh=event.currentTarget;
+   refresh.disabled=true;
+   try{showCliAccounts(await api('mcp/providers'));}
+   catch(error){toast(error.message,true);}
+   finally{refresh.disabled=false;}
+  };
+  api('mcp/providers').then(result=>{
+   if(!routerButton.isConnected)return;
+   showCliAccounts(result);
+   showRouter(result.router);
+   routerStatus.textContent=result.router.configured?'Saved connection. Run Test to confirm it still works.':'No API connection saved.';
+  }).catch(error=>{routerStatus.textContent=error.message;}).finally(()=>{routerButton.disabled=false;});
+  routerButton.onclick=async()=>{
+   routerButton.disabled=true;
+   routerStatus.textContent='Testing the selected model…';
+   const keyField=$('mcp-router-api-key');
+   try{
+    const result=await api('mcp/router/verify',{endpoint:$('mcp-router-endpoint').value.trim(),model:$('mcp-router-model').value.trim(),apiKey:keyField.value,useForRevisions:$('mcp-router-revisions').checked});
+    if(routerButton.isConnected){showRouter(result);routerStatus.textContent=`Connected. ${result.model} responded and the settings were saved.`;}
+   }catch(error){routerStatus.textContent=error.message;}
+   finally{keyField.value='';routerButton.disabled=false;}
+  };
   $('mcp-auto-repair-enabled').checked=repair.enabled;
   $('mcp-auto-repair-provider').value=repair.provider||'codex';
-  $('mcp-auto-repair-model').value=repair.model;
-  $('mcp-auto-repair-provider').onchange=()=>{$('mcp-auto-repair-model').value='';};
+  const repairModels={
+   codex:['gpt-6-luna','gpt-6.2-sol','gpt-6.1-terra','gpt-6.3-astra'],
+   gemini:['gemini-3-flash-preview','gemini-3-pro-preview','gemini-2.5-flash','gemini-2.5-pro'],
+   claude:['sonnet','opus','haiku'],
+   antigravity:['gemini-4-hydrogen-medium','gemini-4-hydrogen-low','gemini-4-carbon-medium','gemini-4-neon-medium']
+  };
+  const repairProvider=$('mcp-auto-repair-provider'),repairChoice=$('mcp-auto-repair-model-choice'),customRepairModel=$('mcp-auto-repair-model');
+  const showCustomRepairModel=()=>{
+   const custom=repairChoice.value==='__custom__';
+   const field=$('mcp-custom-model-field');
+   field.hidden=!custom;
+   field.style.display=custom?'':'none';
+   customRepairModel.disabled=!custom;
+  };
+  const showRepairModels=model=>{
+   const models=repairModels[repairProvider.value]||[];
+   repairChoice.replaceChildren(new Option('Provider default',''),...models.map(id=>new Option(id,id)),new Option('Custom model ID…','__custom__'));
+   repairChoice.value=model&&!models.includes(model)?'__custom__':model;
+   customRepairModel.value=repairChoice.value==='__custom__'?model:'';
+   showCustomRepairModel();
+  };
+  showRepairModels(repair.model||'');
+  repairProvider.onchange=()=>showRepairModels('');
+  repairChoice.onchange=showCustomRepairModel;
   $('mcp-auto-repair-status').textContent=repair.enabled?'On for future failed jobs.':'Off.';
   $('mcp-auto-repair-save').onclick=async()=>{
+   if(repairChoice.value==='__custom__'&&!customRepairModel.value.trim()){toast('Enter a custom model ID.',true);return;}
    const button=$('mcp-auto-repair-save');button.disabled=true;
    try{
-    const saved=await api('mcp/auto-repair',{enabled:$('mcp-auto-repair-enabled').checked,provider:$('mcp-auto-repair-provider').value,model:$('mcp-auto-repair-model').value.trim()});
+    const saved=await api('mcp/auto-repair',{enabled:$('mcp-auto-repair-enabled').checked,provider:$('mcp-auto-repair-provider').value,model:repairChoice.value==='__custom__'?customRepairModel.value.trim():repairChoice.value});
     bootstrap.autoRepair=saved;
     if(current==='mcp')$('mcp-auto-repair-status').textContent=saved.enabled?'On for future failed jobs.':'Off.';
    }catch(error){toast(error.message,true);}finally{button.disabled=false;}

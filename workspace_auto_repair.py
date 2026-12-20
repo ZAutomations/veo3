@@ -11,7 +11,7 @@ from mcp_client import MCPClient
 
 
 OUTCOMES = ('fixed', 'needs_input', 'external_failure', 'unresolved')
-PROVIDERS = {'codex': 'Codex (ChatGPT)', 'gemini': 'Gemini CLI', 'claude': 'Claude Code'}
+PROVIDERS = {'codex': 'Codex (ChatGPT)', 'gemini': 'Gemini CLI', 'claude': 'Claude Code', 'antigravity': 'Antigravity CLI'}
 RESULT_SCHEMA = {
     'type': 'object',
     'properties': {'outcome': {'type': 'string', 'enum': list(OUTCOMES)}, 'summary': {'type': 'string'}},
@@ -48,6 +48,9 @@ def provider_command(provider):
     if provider == 'codex':
         binary = find_codex()
         return [binary] if binary else None
+    if provider == 'antigravity':
+        binary = shutil.which('agy')
+        return [binary] if binary and Path(binary).suffix.lower() not in ('.cmd', '.bat', '.ps1') else None
     binary = shutil.which(provider)
     if binary and Path(binary).suffix.lower() not in ('.cmd', '.bat', '.ps1'):
         return [binary]
@@ -86,6 +89,9 @@ def repair_command(prefix, provider, model, root, schema, report):
         if sys.platform == 'win32':
             # Isolated CLI sessions do not inherit the desktop sandbox backend.
             args += ['-c', 'windows.sandbox="mxc"']
+    elif provider == 'antigravity':
+        args = ['--print', '--input-format', 'text', '--output-format', 'json', '--sandbox',
+                '--json-schema', json.dumps(RESULT_SCHEMA), '--print-timeout', '12m']
     elif provider == 'gemini':
         args = ['--sandbox', '--approval-mode', 'auto_edit', '--output-format', 'json']
     else:
@@ -106,7 +112,12 @@ def read_provider_output(provider, report, output):
     envelope = json.loads(output.read_text(encoding='utf-8-sig'))
     if provider == 'claude' and isinstance(envelope.get('structured_output'), dict):
         return envelope['structured_output']
-    value = envelope.get('response' if provider == 'gemini' else 'result', '')
+    if provider == 'antigravity':
+        value = envelope.get('response', envelope.get('result', ''))
+        if isinstance(value, dict):
+            return value
+    else:
+        value = envelope.get('response' if provider == 'gemini' else 'result', '')
     match = re.fullmatch(r'```(?:json)?\s*(.*?)\s*```', value.strip(), flags=re.S)
     return json.loads(match[1] if match else value)
 
