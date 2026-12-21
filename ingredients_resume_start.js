@@ -10,23 +10,28 @@ function gridState(){
   composer:!!document.querySelector('.ProseMirror,[contenteditable="true"],textarea'),
   loading:!!document.querySelector('flow-project-page mat-progress-spinner')};
 }
-async function resumeCount(engine, wait) {
- if (/omni/i.test(engine.extendModel || '') && engine.omniContinuationCheckpoint()) {
-  // The timeline may mount before the selected video has a readable duration.
-  // A combined asset can look like one ordinary clip during that interval.
-  for (let attempt=0;attempt<10;attempt++) {
-   const combined=await engine.inspectOmniCombined();
-   if (combined) return combined.count;
-   await wait(500);
+async function resumeCount(engine, wait, log, timeout) {
+ const checkpoint = /omni/i.test(engine.extendModel || '') && engine.omniContinuationCheckpoint();
+ if (!checkpoint) return engine.countCompletedClips();
+
+ // Resume polling a submitted extension without clicking Generate again.
+ const pending = !checkpoint.completed;
+ const deadline = Date.now() + (pending ? timeout : 5000);
+ if (pending) log('Waiting for the previously submitted Omni scene ' + checkpoint.scene + '. No prompt repeated.');
+ do {
+  const combined = await engine.inspectOmniCombined();
+  if (combined && (!pending || combined.count === checkpoint.scene)) return combined.count;
+  if (pending && (await engine.readState())?.failed) {
+   throw Error('RECOVERY_REVIEW_REQUIRED: Flow reports that the saved Omni continuation failed. Existing footage is preserved.');
   }
-  throw Error('RECOVERY_REVIEW_REQUIRED: The saved Omni continuation could not be matched to the open timeline. Open the editor containing the saved split and its short tail before retrying. Nothing submitted.');
- }
- return engine.countCompletedClips();
+  await wait(pending ? 2500 : 500);
+ } while (Date.now() < deadline);
+ throw Error('RECOVERY_REVIEW_REQUIRED: Could not confirm the saved Omni continuation in this editor. No duplicate was submitted.');
 }
 async function prepare(engine,{log=()=>{},wait=ms=>new Promise(r=>setTimeout(r,ms)),timeout=720000}={}){
  const pages=await engine.browser.pages();
  const editor=pages.find(p=>engine.isEditorUrl(p.url())&&(!engine.projectUrl||p.url().startsWith(engine.projectUrl+'/')));
- if(editor){engine.page=editor;await engine.ensureEditor();return resumeCount(engine,wait);}
+ if(editor){engine.page=editor;await engine.ensureEditor();return resumeCount(engine,wait,log,timeout);}
  if(engine.projectUrl&&!engine.page.url().startsWith(engine.projectUrl))await engine.gotoProject();
  await engine.page.waitForSelector('flow-video-tile,flow-image-tile,.ProseMirror,textarea',{timeout:30000});
  const deadline=Date.now()+timeout;let last='';
@@ -43,7 +48,7 @@ async function prepare(engine,{log=()=>{},wait=ms=>new Promise(r=>setTimeout(r,m
    const tiles=await require('./ingredients_first_clip').snapshot(engine.page);
    const ready=tiles.filter(t=>t.ready&&!t.busy&&!t.failed);
    if(ready.length!==1)throw Error('RECOVERY_REVIEW_REQUIRED: The project has multiple video assets but no open timeline. Open the intended existing clip; no new clip submitted.');
-   await require('./ingredients_first_clip').openCompleted(engine,ready[0],{log,wait});return resumeCount(engine,wait);
+   await require('./ingredients_first_clip').openCompleted(engine,ready[0],{log,wait});return resumeCount(engine,wait,log,timeout);
   }
   const status=`${state.videos} video(s), ${state.ready} completed`;
   if(status!==last){log('Waiting for the previously submitted first clip: '+status+'. No prompt repeated.');last=status;}

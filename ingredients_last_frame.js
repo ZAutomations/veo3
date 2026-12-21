@@ -225,7 +225,7 @@ async function run(engine, log) {
             let error = initialError;
             while (!checkpoint[n]?.tile) {
                 const receipt = checkpoint[n];
-                if (!receipt || !/third.party content providers/i.test(error.failedTile?.failureReason || '')) throw error;
+                if (!receipt || !require('./ingredients_revision_author').isPolicyRefusal(error.failedTile?.failureReason)) throw error;
                 const attempts = receipt.revisionAttempts ?? (receipt.revisionAttempted ? 1 : 0);
                 if (attempts >= 2) stop(`Scene ${n}: Flow refused both original revisions. Review the scene and its references before continuing.`);
                 if (attempts && !receipt.revisionPrompt) throw error;
@@ -239,11 +239,20 @@ async function run(engine, log) {
                 let revision = attempt === 1 && valid(revisions[n]) ? revisions[n] : valid(cached) ? cached : null;
                 if (!revision) {
                     log(`Scene ${n}: asking the configured revision model to author an original environment insert for the confirmed refusal.`);
-                    revision = await require('./ingredients_revision_author').authorRevision({
+                    const author = require('./ingredients_revision_author');
+                    const options = {
                         story: engine.story, sceneNumber: n, aspect: engine.opts.aspect || engine.story.aspect || '9:16',
                         seconds: engine.sceneSeconds, sourceHash: hash, refusal: error.failedTile.failureReason,
                         previousRevision: receipt.revisionPrompt,
-                    });
+                    };
+                    if (engine.story.narrated === false && !source.dialogue?.length) {
+                        revision = await author.authorRevision(options);
+                    } else {
+                        if (attempt > 1) stop(`Scene ${n}: the narrated or dialogue revision was refused. Review the exact spoken content.`);
+                        const replacement = await author.authorVidsRevision(options);
+                        if (!replacement) stop(`Scene ${n}: MCP could not preserve the approved audio in a compliant revision.`);
+                        revision = {mode:'original-environment-insert', sourceHash:hash, prompt:replacement};
+                    }
                     const temp = cachedPath + '.' + process.pid + '.tmp';
                     fs.writeFileSync(temp, JSON.stringify(revision, null, 2));
                     fs.renameSync(temp, cachedPath);
@@ -272,7 +281,7 @@ async function run(engine, log) {
                     if (!refusalConfirmed) {
                         stop(`Scene ${n}: the verified refusal is no longer visible. No revised prompt was submitted.`);
                     }
-                    log(`Scene ${n}: submitting original revision ${attempt}/2 after Flow's third-party refusal.`);
+                    log(`Scene ${n}: submitting original revision ${attempt}/2 after Flow's confirmed policy refusal.`);
                     try { await submit(revision.prompt, attempt); }
                     catch (nextError) {
                         if (checkpoint[n]?.revisionAttempts !== attempt) throw nextError;

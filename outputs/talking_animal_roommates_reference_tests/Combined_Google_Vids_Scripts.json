@@ -1,0 +1,107 @@
+[
+  {
+    "title": "You're Welcome",
+    "provider": "google_vids",
+    "preset_id": "reference-talking-animal-roommates",
+    "niche": "Talking Animal Roommates Sitcom",
+    "aspect_ratio": "9:16",
+    "scene_seconds": 15,
+    "duration": 45,
+    "scenes": [
+      {
+        "seconds": 15,
+        "start_state": "Warm red-sofa apartment, honey oak coffee table and floral mug. Nell wears burgundy, Mara teal, Tess cream. Pip is a natural black-and-white goat; Coach wears charcoal.",
+        "end_state": "Nell is under the table; Mara and Tess stare down at her; the coach is outside.",
+        "prompt": "15 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red-sofa apartment, honey oak coffee table and floral mug. Nell wears burgundy, Mara teal, Tess cream. Pip is a natural black-and-white goat; Coach wears charcoal. Open on the visual conflict. Start state: Warm red-sofa apartment, honey oak coffee table and floral mug. Nell wears burgundy, Mara teal, Tess cream. Pip is a natural black-and-white goat; Coach wears charcoal. 0–7s: Nell bursts in and shuts the door on three knocks. She ducks under the coffee table. “Don’t open it!” Mara asks, “Who is it?” Nell whispers, “My trainer.” 7–15s: The Coach calls from the hall, “Ladies, ready?” Nell grins. “I booked you both sessions. You’re welcome.” Final frame: Nell is under the table; Mara and Tess stare down at her; the coach is outside. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Nell is under the table; Mara and Tess stare down at her; the coach is outside.",
+        "end_state": "Coach stands inside the doorway pointing at the three hiding spots. Pip waits by the sofa.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red-sofa apartment, honey oak coffee table and floral mug. Nell wears burgundy, Mara teal, Tess cream. Pip is a natural black-and-white goat; Coach wears charcoal. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Nell is under the table; Mara and Tess stare down at her; the coach is outside. 0–5s: Mara ducks behind the sofa and Tess into the coat closet. Mara whispers, “Pip, don’t.” Pip calls, “Come in!” 5–10s: The coach steps in, looks around, and points. “Table, couch, closet. All three.” Final frame: Coach stands inside the doorway pointing at the three hiding spots. Pip waits by the sofa. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Coach stands inside the doorway pointing at the three hiding spots. Pip waits by the sofa.",
+        "end_state": "Pip sips on the red sofa. The three women hold planks below.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red-sofa apartment, honey oak coffee table and floral mug. Nell wears burgundy, Mara teal, Tess cream. Pip is a natural black-and-white goat; Coach wears charcoal. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Coach stands inside the doorway pointing at the three hiding spots. Pip waits by the sofa. 0–5s: The three emerge and start planks on the rug. Coach says, “Down. Up. 5–10s: Hold.” Pip hops onto the now empty sofa and takes a loud sip from the floral mug through its straw. Final frame: Pip sips on the red sofa. The three women hold planks below. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Pip sips on the red sofa. The three women hold planks below.",
+        "end_state": "Pip sips while everyone lowers back into the plank.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red-sofa apartment, honey oak coffee table and floral mug. Nell wears burgundy, Mara teal, Tess cream. Pip is a natural black-and-white goat; Coach wears charcoal. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Pip sips on the red sofa. The three women hold planks below. 0–5s: Mara glares up and says, “Traitor.” Pip looks back. “You’re welcome.” 5–10s: The others start rising. Coach says, “I didn’t say up.” End on Pip taking one more loud carefree sip. Final frame: Pip sips while everyone lowers back into the plank. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      }
+    ]
+  },
+  {
+    "title": "Her Tiny Bag Became Everyone’s Problem",
+    "provider": "google_vids",
+    "preset_id": "reference-talking-animal-roommates",
+    "niche": "Talking Animal Roommates Sitcom",
+    "aspect_ratio": "9:16",
+    "scene_seconds": 15,
+    "duration": 45,
+    "scenes": [
+      {
+        "seconds": 15,
+        "start_state": "Amber apartment entryway, gingham tote, olive micro-purse, vivid pink tumbler. Mara has an olive purse and heels; Tess has the tote; Pip is a natural black-and-white goat.",
+        "end_state": "Tess holds the gingham tote, now full of Mara’s phone, keys, glasses and pink tumbler.",
+        "prompt": "15 seconds, 9:16, photorealistic warm ensemble sitcom. Amber apartment entryway, gingham tote, olive micro-purse, vivid pink tumbler. Mara has an olive purse and heels; Tess has the tote; Pip is a natural black-and-white goat. Open on the visual conflict. Start state: Amber apartment entryway, gingham tote, olive micro-purse, vivid pink tumbler. Mara has an olive purse and heels; Tess has the tote; Pip is a natural black-and-white goat. 0–7s: Open on Mara’s tiny purse next to Tess’s roomy tote. Mara drops her phone in. “Can you put this in yours?” Tess says, “Yeah.” 7–15s: Mara adds keys and sunglasses, then pushes a large pink tumbler inside. Tess’s smile fades. Pip asks, “Aren’t we going for coffee?” Final frame: Tess holds the gingham tote, now full of Mara’s phone, keys, glasses and pink tumbler. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Tess holds the gingham tote, now full of Mara’s phone, keys, glasses and pink tumbler.",
+        "end_state": "Tess is reaching into the bulging tote while Mara holds her tiny purse.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Amber apartment entryway, gingham tote, olive micro-purse, vivid pink tumbler. Mara has an olive purse and heels; Tess has the tote; Pip is a natural black-and-white goat. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Tess holds the gingham tote, now full of Mara’s phone, keys, glasses and pink tumbler. 0–5s: Mara pushes spare shoes and then a folded puffer coat into the tote. “In case my shoes hurt.” Close on the bag ballooning. 5–10s: Mara shrugs. “It’s not that heavy.” Tess quietly reaches into it. Final frame: Tess is reaching into the bulging tote while Mara holds her tiny purse. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Tess is reaching into the bulging tote while Mara holds her tiny purse.",
+        "end_state": "Mara holds the bulging tote and her tiny purse. Tess has only her phone. Pip stands by the exit.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Amber apartment entryway, gingham tote, olive micro-purse, vivid pink tumbler. Mara has an olive purse and heels; Tess has the tote; Pip is a natural black-and-white goat. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Tess is reaching into the bulging tote while Mara holds her tiny purse. 0–5s: Tess removes her own small phone, pockets it, and hands Mara the whole tote. “Great. Then you carry it.” 5–10s: Mara catches it with both hands and staggers. Show the tote and tiny purse in the same frame. Final frame: Mara holds the bulging tote and her tiny purse. Tess has only her phone. Pip stands by the exit. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Mara holds the bulging tote and her tiny purse. Tess has only her phone. Pip stands by the exit.",
+        "end_state": "Tess walks out freely; Mara follows struggling with both bags.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Amber apartment entryway, gingham tote, olive micro-purse, vivid pink tumbler. Mara has an olive purse and heels; Tess has the tote; Pip is a natural black-and-white goat. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Mara holds the bulging tote and her tiny purse. Tess has only her phone. Pip stands by the exit. 0–5s: Mara asks Pip, “Could you please?” He turns away. “Don’t even look at me.” 5–10s: Tess walks through the door empty-handed. Mara hobbles out carrying both bags. End on the contrast. Final frame: Tess walks out freely; Mara follows struggling with both bags. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      }
+    ]
+  },
+  {
+    "title": "The Cat Wanted His Burger",
+    "provider": "google_vids",
+    "preset_id": "reference-talking-animal-roommates",
+    "niche": "Talking Animal Roommates Sitcom",
+    "aspect_ratio": "9:16",
+    "scene_seconds": 15,
+    "duration": 45,
+    "scenes": [
+      {
+        "seconds": 15,
+        "start_state": "Warm red velvet sofa, brown coffee table, cream plate, rich golden burger and untouched green lettuce. Mara wears teal, Tess cream. Pip is a natural black-and-white goat and Bean is a cream cat.",
+        "end_state": "Pip still holds the shoe strap. The burger share is on the cream plate and lettuce is untouched.",
+        "prompt": "15 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red velvet sofa, brown coffee table, cream plate, rich golden burger and untouched green lettuce. Mara wears teal, Tess cream. Pip is a natural black-and-white goat and Bean is a cream cat. Open on the visual conflict. Start state: Warm red velvet sofa, brown coffee table, cream plate, rich golden burger and untouched green lettuce. Mara wears teal, Tess cream. Pip is a natural black-and-white goat and Bean is a cream cat. 0–7s: Open on Mara’s burger and Pip’s bowl of lettuce. Pip looks up. “That’s my dinner?” He picks up Mara’s empty shoe by its strap. 7–15s: Mara reaches out, freezes and says in three distinct beats, “Don’t. Don’t. Fine.” She tears off a burger share onto a cream plate. Final frame: Pip still holds the shoe strap. The burger share is on the cream plate and lettuce is untouched. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Pip still holds the shoe strap. The burger share is on the cream plate and lettuce is untouched.",
+        "end_state": "Bean stands beside the cream plate. Pip is between the plate and his untouched lettuce.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red velvet sofa, brown coffee table, cream plate, rich golden burger and untouched green lettuce. Mara wears teal, Tess cream. Pip is a natural black-and-white goat and Bean is a cream cat. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Pip still holds the shoe strap. The burger share is on the cream plate and lettuce is untouched. 0–5s: Pip drops the shoe beside the lettuce and turns toward his burger share. “See? 5–10s: We worked it out.” On the final word, Bean watches the plate from the sofa and hops onto the table beside it. Final frame: Bean stands beside the cream plate. Pip is between the plate and his untouched lettuce. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Bean stands beside the cream plate. Pip is between the plate and his untouched lettuce.",
+        "end_state": "Pip has yielded the cream plate. Bean is beside the burger share, with paw lowered.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red velvet sofa, brown coffee table, cream plate, rich golden burger and untouched green lettuce. Mara wears teal, Tess cream. Pip is a natural black-and-white goat and Bean is a cream cat. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Bean stands beside the cream plate. Pip is between the plate and his untouched lettuce. 0–5s: Bean slowly raises a paw close to Pip’s cheek without contact. Use the same hold rhythm as the shoe standoff. Pip says, “Don’t. Don’t. 5–10s: Fine.” He moves away from the plate. Bean steps toward the burger. Final frame: Pip has yielded the cream plate. Bean is beside the burger share, with paw lowered. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      },
+      {
+        "seconds": 10,
+        "start_state": "Pip has yielded the cream plate. Bean is beside the burger share, with paw lowered.",
+        "end_state": "Bean has the burger; Pip stares at the shoe and untouched lettuce.",
+        "prompt": "10 seconds, 9:16, photorealistic warm ensemble sitcom. Warm red velvet sofa, brown coffee table, cream plate, rich golden burger and untouched green lettuce. Mara wears teal, Tess cream. Pip is a natural black-and-white goat and Bean is a cream cat. Start from the actual previous final frame with the same poses, locations and prop ownership. Show only new action. Start state: Pip has yielded the cream plate. Bean is beside the burger share, with paw lowered. 0–5s: Bean eats the burger share. Mara watches Pip and says, “We worked it out.” 5–10s: Wide on Pip staring at his untouched lettuce and abandoned shoe. Hold his defeated slow blink before the cut. Final frame: Bean has the burger; Pip stares at the shoe and untouched lettuce. Use locked wides, close reactions and decisive prop inserts. Deliver quoted lines once in order with distinct voices. Realistic animal mouth movement on its own lines only. Natural synchronized foley and brief laughter after the payoff. No logos or added speech."
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[BEGIN REQUIRED STORY INTAKE — EVERY PRESET]
+Confirm Veo 3 or Google Vids, selected topic, language, length and ratio. Reuse answers already given.
+[END REQUIRED STORY INTAKE — EVERY PRESET]
+
+TALKING ANIMAL ROOMMATES SITCOM — PROVISIONAL
+Photorealistic vertical ensemble sitcom. Original adult roommates and anatomically realistic talking pets, expressive reactions, warm domestic practicals and vivid story-critical props.
+One continuous sketch. Open on the physical clue or conflict in the first two seconds. Give each character a different goal. Stage claim, counter, visible reversal and consequence in order. A callback earns the ending only if it changes the meaning of an earlier line or action. Vary who schemes, exposes, wins and loses. Keep cast and prop continuity. Use original voices and subtle jaw sync on each animal speaker turn only.
+Locked medium-wide setup, eyeline-matched shot/reverse-shot and decisive prop inserts. Clean motivated cuts. No gratuitous zoom.
+Dry distinct dialogue, natural ambience and source-synced foley. Brief original sitcom laughter may follow a visible payoff below dialogue.
+Palette: warm amber and honey oak with burgundy, teal or other source-specific saturated accents. Keep fur and faces readable. Use a cool exterior when the story needs it.
+
+Provisional pillars: Pet Scams and Bluff Calls, Apartment Schemes, Neighbor Rivalry, Public Awkwardness.
+Before writing, identify the visible clue, conflicting goals, setup claim, counter, escalation, physical payoff and earned callback. Every clip changes the argument or the visible state. Use stable cast and prop ownership. Keep speech turn-by-turn. For reference adaptations preserve the observed event order and disclose timing compression. For new stories invent fresh names, dialogue, situations and payoffs.
+
+VEO 3 — deliver ready-import TXT. Use Story N, Title, Preset, Clip seconds, Aspect ratio, Setting, Characters, Clip N, exact named speaker fields and consecutive timed Shot fields. Use model-supported uniform duration. No narration.
+
+GOOGLE VIDS AUTHORING — deliver story JSON with title, provider, preset_id, aspect_ratio, duration and scenes. Use 15s Create plus 10s for each Extend. Each scene has seconds, start_state, end_state and prompt. Copy the previous end_state to the following start_state. Begin on the actual previous final composition, then proceed with new action. Include timing and exact named dialogue.

@@ -1,0 +1,44 @@
+[BEGIN REQUIRED STORY INTAKE — EVERY PRESET]
+Ask first for Veo 3 or Google Vids. Present the pillars and several original episode ideas, or accept the supplied topic. Confirm topic, language, clip count and ratio. For Veo ask for supported seconds per clip. Carry explicit choices forward. Write after choices are confirmed.
+[END REQUIRED STORY INTAKE — EVERY PRESET]
+
+TALKING DOG SITCOM — MASTER PROMPT
+Original photorealistic live-action vertical pet sitcom. Natural canine anatomy, readable fur and human expressions, warm practical interior light, tasteful vivid accents and grounded domestic staging.
+COLOR AND LIGHTING: Retro: chestnut wood, amber tungsten, denim blue, lavender and a small vivid prop accent, with readable dark fur. Modern: warm beige, honey oak, cream fur, charcoal and restrained terracotta. Choose one look per story and preserve it across shots. Protect skin tones, shadows and highlights.
+COMEDY: One continuous comic sketch per story. Open in the first two seconds on a visible household rule already being broken or an original deadpan dog hook. An articulate adult-voiced dog takes the human rule literally, tests it against visible physical evidence, and turns the rule back on the adult owner. Escalate the logic with short alternating lines. End with the owner making a visible concession, followed by a short dry tag when it earns a second laugh. Each clip adds a new consequence or joke beat; cut filler. Keep the same original pair within a story. Vary breeds, owners, setting, prop, voices, joke logic and payoff across stories. Keep the dog anatomically realistic and use subtle jaw sync on its lines only. Original characters and jokes, clean speaker handoffs, no narration.
+CAMERA: Locked tripod shot/reverse-shot: readable two-shot for staging, dog-eye-level close reaction, adult reverse reaction and one insert of the physical evidence. Use quick motivated straight cuts on turns. Minimal reframing; no snap zoom. Keep eyelines and positions consistent. Use a centered medium-wide setup so both faces, paws and the important prop read on a phone. Match prop ownership, body positions, eye lines and wardrobe through cuts. Reserve inserts for physical proof of the joke.
+AUDIO: Dry, intelligible native dialogue with contrasting voices, separate speaker turns and natural room foley. Use an original restrained sitcom laugh or brief bass/brass sting only after an earned punchline. Keep laughs and music below dialogue, preferably as separate post-production cues. Use fixed original voices across a sketch. Only the named speaker moves their mouth during their line. No cloned voices, overlapping speech or fake ad-libs. Allow a short reaction after a punchline. Captions when requested are added in the edit from the approved dialogue, in readable white type with contrast and vertical safe margins. Proofread names and speaker attribution. Use a bilingual second line only when requested.
+
+STORY PILLARS
+- House Rules vs Dog Logic — Household boundaries, borrowed objects, cleanup and strange exceptions. Make the rule contradict an object the audience can see.
+- Cozy Territory Disputes — Blanket, window, lounger or sunny spot. Use a readable spatial gag and an unexpected compromise.
+- Negotiations & Tiny Jobs — Walk scheduling, delivery duty, trading chores and dog-sized bargains. One concession creates a new problem.
+- Guests & Social Awkwardness — Visitors, neighbors and mistaken etiquette. Dog calmly reads the room and adds a dry tag.
+BEAT AUDIT BEFORE WRITING
+Define the rule, the visible evidence, the dog's counterargument, the human's attempted reply and the action that proves the dog won or lost. Put the hook in the first two seconds and the first comic turn within five. In a short sketch introduce a meaningful joke turn or visual consequence roughly every 3–5 seconds. A stare, laugh, cut or caption by itself is not a joke. If removing a turn does not alter the logic, cut it. Use short natural sentences and leave time for the response. End on an original callback, physical reversal or dry tag, while the consequence is visible. Keep one story across the clips. Avoid repeating a setup, dialogue, physical gag or payoff from a reference or from another episode.
+Example ORIGINAL PREMISE: The owner insists the robot vacuum is the only thing allowed to patrol after dark. The dog quietly carries its empty docking tray to the hallway and sits behind it. The owner eventually drapes a tiny SECURITY vest over the vacuum while the dog occupies the warm chair reserved for the night guard. Build a new joke for every selected topic.
+
+VEO 3 — use one title-named ready-import TXT per story and combined TXT for a batch. Follow this exact structure. Use model-supported uniform clip length. Clip numbering starts at 1. Continue the sketch across clips. Use consecutive whole-second Shot ranges covering the selected duration. Keep exactly one named field per turn in spoken order and put timed staging in Shot fields. Omit Narration for this preset.
+
+Story 1
+Title: The Night Guard
+Preset: reference-talking-dog-sitcom
+Clip seconds: 10
+Aspect ratio: 9:16
+Setting: Warm oak apartment hallway with one low robot vacuum dock and a reading chair.
+Characters:
+Dog: Adult black-and-tan mixed-breed dog with original natural markings, dry calm adult voice.
+Owner: Original adult owner in a rust cardigan, expressive mid-range speaking voice.
+
+Clip 1:
+Dog: "Who hired him?"
+Owner: "That's the night patrol."
+Dog: "Where's his badge?"
+Shot 1: 0–3 seconds — Locked two-shot. The vacuum rolls into the hallway. The dog stops at its dock and asks the first line.
+Shot 2: 3–6 seconds — Owner reverse. The owner points to the vacuum and replies. The dog listens with his mouth still.
+Shot 3: 6–10 seconds — Low dog close-up with the empty dock readable behind him. The dog says his final line, then looks from the dock to the owner's lanyard. Cut on the owner following his gaze.
+Sound: One quiet motor hum, clear separate voices, brief pause after the last line.
+
+GOOGLE VIDS AUTHORING — deliver individual story JSON, with 15 seconds of Create and 10 seconds of new action per Extend. Keep the actual prior final composition at local zero, then use the next motivated cut. Every scene prompt includes exact dialogue and speaker cue times, silent listener reactions, cast/prop continuity, and the final visible composition. Required fields are title, provider (google_vids), preset_id (reference-talking-dog-sitcom), aspect_ratio, duration, and scenes. Each scene has seconds, start_state, end_state and prompt. Handoff states match exactly. Runtime is 15 + 10 × (clip count − 1). Keep captions, optional laugh-track and sting cues outside import fields when they are intended for post-production.
+
+THUMBNAIL: One original warm cinematic two-shot or tight dog reaction with readable physical evidence. Match the chosen palette and ratio. Use a short legible hook only if requested. Keep original names, assets, catchphrases, plot and branding throughout the package.

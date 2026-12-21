@@ -1,0 +1,101 @@
+Story 1
+Title: Five Minutes of Peace
+Preset: reference-talking-animal-roommates
+Clip seconds: 10
+Aspect ratio: 9:16
+Setting: Parked car with warm woven seats and a vivid pink gum bubble.
+Characters:
+Mara: Adult roommate in a teal sweater with a dry alto voice.
+Tess: Adult roommate in a cream cardigan with a clear bright voice.
+Pip: Adult black-and-white miniature goat with natural animal proportions and a dry adult male voice.
+
+Clip 1:
+Mara: "Oh!"
+Shot 1: 0–5 seconds — Open on the goat between the roommates as a pink gum bubble pops. He pops a second beside Tess, who stares forward.
+Shot 2: 5–10 seconds — He leans toward Mara and pops a bubble near her glasses. She snaps her head toward him. Mara says "Oh!".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 2:
+Mara: "Can you just be quiet for five minutes?"
+Shot 1: 0–5 seconds — Mara faces the goat. The goat listens with his mouth still. Mara says "Can you just be quiet for five minutes?".
+Shot 2: 5–10 seconds — Tight close-up of his mournful stare. Tess gives Mara a judging look. Mara softens.
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 3:
+Mara: "Thank you."
+Mara: "Ah!"
+Shot 1: 0–5 seconds — Wide hold. Everyone faces forward quietly. The goat inches his nose back toward Mara. Mara says "Thank you.".
+Shot 2: 5–10 seconds — A giant pink bubble grows by her ear and bursts. Mara throws her hand up. Hard cut mid-flinch. Mara says "Ah!".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Story 2
+Title: She Took the Jacket Back
+Preset: reference-talking-animal-roommates
+Clip seconds: 10
+Aspect ratio: 9:16
+Setting: Amber living room, dark oak table, rust sofa and a vivid burgundy leather jacket.
+Characters:
+Mara: Adult roommate in a teal sweater with a dry alto voice.
+Tess: Adult roommate in a cream cardigan with a clear bright voice.
+Pip: Adult black-and-white miniature goat with natural animal proportions and a dry adult male voice.
+
+Clip 1:
+Mara: "Here. I never wear this."
+Tess: "Oh, I love it."
+Shot 1: 0–5 seconds — Mara pulls the jacket from a cream tote and gives it to Tess while the goat watches. Mara says "Here. I never wear this.".
+Shot 2: 5–10 seconds — Tess puts it on and spins. Mara smiles until she sees how well it fits. Tess says "Oh, I love it.".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 2:
+Mara: "Actually, give it back."
+Tess: "You just gave it to me."
+Mara: "Before you put it on."
+Pip: "You almost did something nice."
+Shot 1: 0–5 seconds — Mara holds out her palm. Tess stops and looks at her. Mara says "Actually, give it back.". Tess says "You just gave it to me.".
+Shot 2: 5–10 seconds — Mara shrugs. Reverse to goat on sofa, watching her. Mara says "Before you put it on.". Pip says "You almost did something nice.".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 3:
+Tess: "You’re such a good friend."
+Mara: "Aw, thanks. Now take it off."
+Shot 1: 0–5 seconds — Tess smiles sarcastically. Mara beams and opens her hands expectantly. Tess says "You’re such a good friend.". Mara says "Aw, thanks. Now take it off.".
+Shot 2: 5–10 seconds — Tess removes the jacket and gives it back. Mara shakes it out proudly. The goat gives Tess a long look.
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Story 3
+Title: Built for This
+Preset: reference-talking-animal-roommates
+Clip seconds: 8
+Aspect ratio: 9:16
+Setting: Amber-lit entryway, a crimson knit hat and boots, and an icy blue snowy porch.
+Characters:
+Mara: Adult roommate in a teal sweater with a dry alto voice.
+Tess: Adult roommate in a cream cardigan with a clear bright voice.
+Pip: Adult black-and-white miniature goat with natural animal proportions and a dry adult male voice.
+
+Clip 1:
+Pip: "Absolutely not."
+Mara: "You’ll freeze out there."
+Shot 1: 0–4 seconds — Open with a little crimson hat beside the goat’s horns. He leans away as Mara holds it out. Pip says "Absolutely not.".
+Shot 2: 4–8 seconds — Mara lines up matching boots by the front door. Goat looks from the boots to the snow. Mara says "You’ll freeze out there.".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 2:
+Pip: "I’m built for this."
+Shot 1: 0–4 seconds — Goat lifts his chin and walks to the open door, refusing the gear. Pip says "I’m built for this.".
+Shot 2: 4–8 seconds — He takes one step onto the porch. Wind ripples his fur and he instantly goes stiff.
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 3:
+Pip: "I would like the hat."
+Pip: "And I’m a good boy."
+Shot 1: 0–4 seconds — He backs through the door and sits beside the boots with an embarrassed look. Pip says "I would like the hat.".
+Shot 2: 4–8 seconds — Mara raises the hat but waits. Goat lowers his head and gives in. Pip says "And I’m a good boy.".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.
+
+Clip 4:
+Tess: "Now we match."
+Pip: "I’m staying right here."
+Shot 1: 0–4 seconds — Goat is dressed in matching hat and boots. Tess joins him in matching crimson knitwear. Tess says "Now we match.".
+Shot 2: 4–8 seconds — In the stable wide shot goat looks at the snow, then settles onto the warm rug beside Tess. Pip says "I’m staying right here.".
+Sound: Clear named dialogue, natural foley and ambience. Hold the reaction before any laugh cue.

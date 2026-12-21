@@ -64,7 +64,7 @@ STORY_PICKER_STATE = ROOT / 'desktop_story_picker.json'
 STORY_PICKER_STATE = ROOT / 'desktop_story_picker.json'
 PRESET_FAVORITES = ROOT / 'desktop_preset_favorites.json'
 WRITER_STATE = ROOT / 'desktop_writer_settings.json'
-STANDALONE_STATES = {'writer': WRITER_STATE, 'dubbing': ROOT / 'desktop_dubbing_settings.json'}
+STANDALONE_STATES = {'writer': WRITER_STATE, 'dubbing': ROOT / 'desktop_dubbing_settings.json', 'vids': ROOT / 'desktop_google_vids_settings.json'}
 TOKEN = secrets.token_urlsafe(32)
 MODELS = ['Omni 1.2 Flash', 'Veo 3.1 - Lite']
 lock = threading.RLock()
@@ -307,10 +307,9 @@ def plan_action(action, p):
             if path in selected:
                 continue
             selected.add(path)
-            _, planned = plan_action('google_vids_resume', dict(p, vidsStory=str(path), vidsProject='', vidsResumeThrough=''))
-            for kind, spec in planned:
-                operations.append((kind, [*spec, '--skip-final']))
-        return 'flow', operations
+            _, planned = plan_action('google_vids_resume', dict(p, vidsStory=str(path), vidsResumeThrough=''))
+            operations.extend(planned)
+        return ('vids' if p.get('vidsStandalone') else 'flow'), operations
     if action in ('google_vids_prepare', 'google_vids_extend', 'google_vids_insert', 'google_vids_download', 'google_vids_watch', 'google_vids_resume'):
         mode = action.removeprefix('google_vids_')
         path, number = '', 0
@@ -323,13 +322,24 @@ def plan_action(action, p):
             if mode == 'extend' and number < 2:
                 raise ValueError('Select clip 2 or later for an Extend prompt.')
         port = global_workflow_settings(p.get('_globalWorkflow'))['automationCdp']
+        isolated = p.get('vidsStandalone') is True
+        if isolated:
+            port = integer(p.get('vidsStandalonePort') or 9323, 1024, 65535, 'Google Vids browser port')
+            if port == global_workflow_settings(p.get('_globalWorkflow'))['automationCdp']:
+                raise ValueError('Google Vids Standalone needs a different browser port from Flow.')
         ratio = str(p.get('vidsRatio') or '')
         resolution = str(p.get('vidsResolution') or '720p')
         duration = 10 if mode == 'extend' else 15
         if ratio not in ('', '9:16', '16:9') or resolution not in ('720p', '1080p'):
             raise ValueError('Choose a supported Google Vids ratio and resolution.')
-        return 'flow', [('cli', command('google_vids_prepare.js', path, number, port, mode,
-                                        str(p.get('vidsProject') or '').strip(), ratio, resolution, duration, sys.executable))]
+        project = '' if mode == 'resume' else str(p.get('vidsProject') or '').strip()
+        args = command('google_vids_prepare.js', path, number, port, mode,
+                       project, ratio, resolution, duration, sys.executable)
+        if mode == 'resume':
+            args.append(f'--run-id={uuid.uuid4().hex}')
+        if isolated:
+            args.append('--standalone-vids')
+        return ('vids' if isolated else 'flow'), [('cli', args)]
     if action == 'google_vids_stitch':
         entries = [line.strip() for line in str(p.get('vidsClips', '')).splitlines() if line.strip()]
         starts = str(p.get('vidsSceneStarts', '')).strip()
@@ -867,7 +877,7 @@ def automatic_retry_allowed(action, lane):
     # Use the same action allowlist as manual Retry / Continue. Any error in
     # these workflows is eligible; checkpoint planning still prevents replay
     # of destructive actions or an unverified generation submission.
-    return lane in {'flow', 'writer'} and action in RETRY_ACTIONS
+    return lane in {'flow', 'writer', 'vids'} and action in RETRY_ACTIONS
 
 
 def retry_missing_agent_batch(record, remaining):
@@ -1098,7 +1108,9 @@ class Job:
 
     def save_progress(self):
         view = 'dubbing' if self.lane == 'dubbing' else self.payload.get('view', 'writer' if self.lane == 'writer' else '')
-        if view in ('writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing', 'vids') and self.action in RETRY_ACTIONS:
+        if view == 'vids' and self.payload.get('vidsStandalone'):
+            view = 'vids_standalone'
+        if view in ('vids_standalone', 'writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing', 'vids') and self.action in RETRY_ACTIONS:
             save_json(ROOT / 'logs' / 'desktop' / f'last_{view}_job.json',
                       dict(id=self.id, action=self.action, payload=self.payload, lane=self.lane,
                            operations=self.operations, operation_index=self.operation_index,
@@ -1429,14 +1441,15 @@ jobs = {}
 repair_active = False
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 RETRY_ACTIONS = {'repair_english_voiceover','render_local_multilingual', 'render_multilingual', 'manual_jobs', 'reverse_video', 'write', 'import_script', 'finalize', 'generate', 'generate_queue', 'resume_generations', 'refs', 'download', 'order', 'join', 'fix_join', 'build', 'export_excel', 'retry_failed'}
-RETRY_ACTIONS.add('google_vids_batch')
+RETRY_ACTIONS.update(('google_vids_batch', 'google_vids_resume'))
 
 
 def repair_settings():
     saved = read_json(ROOT / 'logs' / 'desktop' / 'auto_repair_settings.json')
     if not isinstance(saved, dict):
         saved = {}
-    return dict(enabled=saved.get('enabled') is True, model=saved.get('model', ''), provider=saved.get('provider', 'codex'))
+    return dict(enabled=saved.get('enabled') is True, model=saved.get('model', ''), provider=saved.get('provider', 'codex'),
+                modelsByProvider=saved.get('modelsByProvider', {}))
 
 
 def run_workspace_repair(job):
@@ -1470,7 +1483,7 @@ def run_workspace_repair(job):
             job.log('Auto Repair fixed the issue. Restart Studio before Retry / Continue because its running server code changed.')
             return
         try:
-            retry_workflow({'view': job.payload.get('view'), '_repair_job_id': job.id})
+            retry_workflow({'view': job.payload.get('view'), 'vidsStandalone': job.payload.get('vidsStandalone'), '_repair_job_id': job.id})
             job.log('Auto Repair: automatically resumed the saved failed step after the verified fix.')
         except Exception as exc:
             job.log('Auto Repair automatic retry paused: ' + str(getattr(exc, 'detail', exc)))
@@ -1644,7 +1657,7 @@ def retry_plan(record, retry_inputs=None):
     cursor = record.get('operation_index', 0)
     if not isinstance(cursor, int) or cursor < 0 or cursor >= len(operations):
         raise ValueError('Saved workflow step is unavailable.')
-    if record.get('action') == 'google_vids_batch':
+    if record.get('action') in ('google_vids_batch', 'google_vids_resume'):
         return operations[cursor:]
     import audio_first
     remaining = audio_first.rebind_package_paths(json.loads(json.dumps(operations[cursor:])))
@@ -1731,9 +1744,13 @@ def retry_workflow(body: dict):
     view = body.get('view')
     if view not in ('writer', 'agent', 'ingredients', 'omni', 'reverse', 'manual', 'dubbing', 'vids'):
         raise HTTPException(400, 'Choose a workflow tab.')
+    if view == 'vids' and body.get('vidsStandalone'):
+        view = 'vids_standalone'
     record = read_json(ROOT / 'logs' / 'desktop' / f'last_{view}_job.json')
     if not record:
         # Runs made before retry progress existed still have the original inputs.
+        if view == 'vids_standalone':
+            raise HTTPException(400, 'No saved standalone Google Vids retry yet.')
         request_lane = view if view in STANDALONE_STATES else 'flow'
         old = read_json(ROOT / 'logs' / 'desktop' / f'last_{request_lane}_request.json')
         if old.get('action') not in RETRY_ACTIONS or (view != 'dubbing' and old.get('payload', {}).get('view') != view):
@@ -1829,28 +1846,77 @@ def set_auto_repair(body: dict):
         raise HTTPException(400, 'Choose an available CLI repair provider.')
     if enabled and not provider_command(provider):
         raise HTTPException(400, f'{PROVIDERS[provider]} was not found. Install its CLI and sign in before enabling Auto Repair.')
-    settings = dict(enabled=enabled, model=model, provider=provider)
     with lock:
+        previous = repair_settings()
+        models = dict(previous['modelsByProvider'])
+        models.setdefault(previous['provider'], previous['model'])
+        models[provider] = model
+        settings = dict(enabled=enabled, model=model, provider=provider, modelsByProvider=models)
         save_json(ROOT / 'logs' / 'desktop' / 'auto_repair_settings.json', settings)
     return settings
 
 
+def cli_profiles_file():
+    return ROOT / 'logs' / 'desktop' / 'mcp_cli_profiles.json'
+
+
+@app.post('/api/mcp/profiles')
+def update_mcp_profile(body: dict):
+    from workspace_auto_repair import CLI_PROFILE_HOME, cli_profile_env
+    provider, action, profile = (body.get(k) for k in ('provider', 'action', 'profile'))
+    if not isinstance(provider, str) or provider not in CLI_PROFILE_HOME or action not in ('add', 'select', 'remove'):
+        raise HTTPException(400, 'Choose a supported provider profile action.')
+    with lock:
+        ensure_no_workspace_repair()
+        config = read_json(cli_profiles_file())
+        entry = config.setdefault(provider, {'active':'', 'profiles':[]})
+        if action == 'add':
+            label = str(body.get('label') or '').strip()
+            if not label or len(label) > 80 or any(x['label'].casefold() == label.casefold() for x in entry['profiles']):
+                raise HTTPException(400, 'Enter a unique profile label from 1 to 80 characters.')
+            profile = uuid.uuid4().hex
+            cli_profile_env(ROOT, provider, profile)
+            entry['profiles'].append({'id':profile, 'label':label})
+            entry['active'] = profile
+        elif action == 'select':
+            if profile != '' and not any(x['id'] == profile for x in entry['profiles']):
+                raise HTTPException(404, 'Account profile not found.')
+            entry['active'] = profile
+        else:
+            if not any(x['id'] == profile for x in entry['profiles']):
+                raise HTTPException(404, 'Account profile not found.')
+            env = cli_profile_env(ROOT, provider, profile)
+            # Move the isolated credential directory out of service without touching the default login.
+            source = Path(env[CLI_PROFILE_HOME[provider]])
+            archived = source.with_name(source.name + '-disconnected')
+            if archived.exists():
+                raise HTTPException(409, 'This account profile already has a disconnected directory.')
+            source.rename(archived)
+            entry['profiles'] = [x for x in entry['profiles'] if x['id'] != profile]
+            if entry['active'] == profile:
+                entry['active'] = ''
+        save_json(cli_profiles_file(), config)
+    return entry
+
+
 @app.post('/api/mcp/providers/setup')
 def setup_mcp_provider(body: dict):
-    from workspace_auto_repair import PROVIDERS, provider_command
+    from workspace_auto_repair import PROVIDERS, provider_command, cli_profile_env
 
     provider = body.get('provider')
     action = body.get('action')
-    if not isinstance(provider, str) or provider not in PROVIDERS or action not in ('install', 'login'):
+    if not isinstance(provider, str) or provider not in PROVIDERS or action not in ('install', 'login', 'logout'):
         raise HTTPException(400, 'Choose a supported CLI and setup action.')
     if sys.platform != 'win32':
         raise HTTPException(400, 'Use How to install CLIs for manual setup on this computer.')
 
     prefix = provider_command(provider)
-    if action == 'login':
+    if action in ('login', 'logout'):
+        if action == 'logout' and provider != 'antigravity':
+            raise HTTPException(400, 'This sign-out control is for Antigravity.')
         if not prefix:
             raise HTTPException(409, 'The CLI is unavailable. Refresh account status before trying again.')
-        args = {'codex': ['login'], 'gemini': [], 'claude': ['auth', 'login'], 'antigravity': []}
+        args = {'codex': ['login'], 'gemini': [], 'claude': ['auth', 'login'], 'antigravity': [action]}
         quote = lambda value: "'" + str(value).replace("'", "''") + "'"
         command = '& ' + ' '.join(quote(value) for value in [*prefix, *args[provider]])
     else:
@@ -1870,28 +1936,31 @@ def setup_mcp_provider(body: dict):
     powershell = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
     try:
         subprocess.Popen([str(powershell), '-NoLogo', '-NoProfile', '-NoExit', '-EncodedCommand', encoded],
-                         cwd=Path.home(), creationflags=subprocess.CREATE_NEW_CONSOLE)
+                         cwd=Path.home(), env=cli_profile_env(ROOT, provider) if action == 'login' else None,
+                         creationflags=subprocess.CREATE_NEW_CONSOLE)
     except OSError:
         raise HTTPException(500, 'Studio could not open PowerShell. Use the commands in How to install CLIs.') from None
     return {'message': 'Installer opened. When it finishes, restart Studio and choose Open sign-in.'
-                       if action == 'install' else 'Sign-in opened in PowerShell. Follow the prompts and then refresh account status.'}
+                       if action == 'install' else 'Sign-out opened in PowerShell. Refresh account status when it finishes.' if action == 'logout'
+                       else 'Sign-in opened in PowerShell. Follow the prompts and then refresh account status.'}
 
 
 @app.get('/api/mcp/providers')
 def mcp_providers():
-    from workspace_auto_repair import PROVIDERS, provider_command
+    from workspace_auto_repair import PROVIDERS, provider_command, cli_profile_env
     from mcp_router_provider import public_config
     commands = {'codex': 'codex login', 'gemini': 'gemini', 'claude': 'claude auth login',
                 'antigravity': 'agy'}
     providers = []
+    profiles = read_json(cli_profiles_file())
     for provider, name in PROVIDERS.items():
         prefix = provider_command(provider)
         status = 'not_checked'
-        if prefix and provider in ('codex', 'claude'):
-            args = ['login', 'status'] if provider == 'codex' else ['auth', 'status']
+        if prefix and provider in ('codex', 'claude', 'antigravity'):
+            args = {'codex':['login', 'status'], 'claude':['auth', 'status'], 'antigravity':['login', '--status']}[provider]
             try:
                 result = subprocess.run(prefix + args, cwd=ROOT, stdin=subprocess.DEVNULL,
-                                        capture_output=True, text=True, errors='replace', timeout=5,
+                                        capture_output=True, text=True, errors='replace', timeout=5, env=cli_profile_env(ROOT, provider),
                                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
                 if provider == 'codex':
                     output = result.stdout.lower()
@@ -1899,6 +1968,8 @@ def mcp_providers():
                         status = 'signed_in'
                     elif 'not logged in' in output:
                         status = 'signed_out'
+                elif provider == 'antigravity':
+                    status = {0:'signed_in', 1:'signed_out'}.get(result.returncode, 'not_checked')
                 else:
                     logged_in = json.loads(result.stdout).get('loggedIn')
                     if isinstance(logged_in, bool):
@@ -1906,7 +1977,7 @@ def mcp_providers():
             except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
                 pass
         providers.append(dict(id=provider, name=name, login=commands[provider],
-                              installed=bool(prefix), authStatus=status))
+                              installed=bool(prefix), authStatus=status, profiles=profiles.get(provider)))
     return {'providers': providers, 'router': public_config()}
 
 
@@ -2391,7 +2462,7 @@ def surface_preferences(surface):
     base = read_json(STATE)
     if surface not in STANDALONE_STATES:
         return base
-    view = 'writer' if surface == 'writer' else 'audio'
+    view = {'writer':'writer', 'dubbing':'audio', 'vids':'vids'}[surface]
     saved = read_json(STANDALONE_STATES[surface])
     saved.setdefault('theme', base.get('theme', 'crimson'))
     saved.setdefault('forms', {view: base.get('forms', {}).get(view, {})})
@@ -2615,7 +2686,7 @@ def start_job(body: dict):
         ensure_no_workspace_repair()
         if any(j.status == 'running' and j.lane == lane for j in jobs.values()):
             raise HTTPException(409, f'A {lane} job is running. Stop it or wait for completion.')
-        if action in ('account_use','account_activate','account_signin','resume_generations','manual_jobs','google_vids_batch','google_vids_resume') and any(j.status == 'running' and j.lane == 'writer' for j in jobs.values()):
+        if lane != 'vids' and action in ('account_use','account_activate','account_signin','resume_generations','manual_jobs','google_vids_batch','google_vids_resume') and any(j.status == 'running' and j.lane == 'writer' for j in jobs.values()):
             # The legacy browser switch matches the flow-profiles prefix, which
             # also matches AI Studio's profile. Do not close a writing session.
             raise HTTPException(409, 'Finish or stop writing before switching the account browser.')
@@ -2824,6 +2895,9 @@ class DesktopBridge:
 
     def open_story_writer(self):
         return self._open_standalone('writer', 'VEO3 Story Writer')
+
+    def open_google_vids(self):
+        return self._open_standalone('vids', 'VEO3 Google Vids')
 
     def open_dubbing(self):
         return self._open_standalone('dubbing', 'VEO3 Dubbing')

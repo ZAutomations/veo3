@@ -1886,25 +1886,50 @@ async uploadRefViaSendKeys(filePath) {
             if (videos.length !== 1 || clips.length !== 1) return null;
             const busy = [...document.querySelectorAll('button')].some(button =>
                 visible(button) && /^stop(?: generation)?$/i.test(button.getAttribute('aria-label') || ''));
-            return { seconds: videos[0].duration, text: document.body.innerText, busy };
+            return { seconds: videos[0].duration, text: document.body.innerText, busy, redo: /\bRedo Extend\b/.test(clips[0].innerText) };
         });
         if (!snapshot || !Number.isFinite(snapshot.seconds)) return null;
-        const count = Math.round(snapshot.seconds / this.sceneSeconds);
-        if (count < 2 || Math.abs(snapshot.seconds - count * this.sceneSeconds) > 0.45) return null;
         if (snapshot.busy) return null;
-        const scene = this.scenes[count - 1];
         const checkpoint = this.omniContinuationCheckpoint();
+        const normalize = text => String(text || '').replace(/\s+/g, ' ').trim();
+        const displayed = normalize(snapshot.text);
+        const measuredCount = Math.round(snapshot.seconds / this.sceneSeconds);
+        const exactDuration = measuredCount >= 2 &&
+            Math.abs(snapshot.seconds - measuredCount * this.sceneSeconds) <= 0.45;
+        // Flow can replace the editor with a single, shorter combined asset.
+        // A matching checkpoint and distinct shot text identify the completed Extend.
+        const candidate = this.scenes[checkpoint?.scene - 1];
+        const shots = candidate?.shots?.map(shot => normalize(shot.visual)).filter(Boolean) || [];
+        const matchingScenes = this.scenes.filter(scene => shots.every(shot =>
+            scene.shots?.some(entry => normalize(entry.visual) === shot)));
+        const priorSeconds = checkpoint?.baseSeconds;
+        // The player can keep showing the verified source while Extend renders.
+        const atSavedBase = checkpoint && !checkpoint.completed &&
+            checkpoint.previous >= 1 && checkpoint.scene === checkpoint.previous + 1 &&
+            candidate && checkpoint.endState === candidate.end_state &&
+            Math.abs(snapshot.seconds - priorSeconds) < 0.05;
+        if (atSavedBase) return { count: checkpoint.previous, seconds: snapshot.seconds };
+        const grew = Number.isFinite(priorSeconds) && snapshot.seconds > priorSeconds + 0.5;
+        const savedMatch = Number.isFinite(checkpoint?.observedSeconds) &&
+            Math.abs(snapshot.seconds - checkpoint.observedSeconds) < 0.05;
+        const shortResult = snapshot.redo && checkpoint?.scene >= 2 &&
+            checkpoint.previous === checkpoint.scene - 1 &&
+            shots.length >= 2 && matchingScenes.length === 1 &&
+            shots.every(shot => displayed.includes(shot)) &&
+            (grew || savedMatch);
+        const count = shortResult ? checkpoint.scene : measuredCount;
+        if (!shortResult && !exactDuration) return null;
+        const scene = this.scenes[count - 1];
         const verifiedSubmission = checkpoint?.scene === count
             && checkpoint.previous === count - 1
             && checkpoint.endState === scene?.end_state;
-        const normalize = text => String(text || '').replace(/\s+/g, ' ').trim();
         const ending = normalize(scene?.end_state);
         const confirmed = ending && normalize(snapshot.text).includes('CLOSING FRAME: ' + ending);
         if (!confirmed && !verifiedSubmission) {
             throw Error(`RECOVERY_REVIEW_REQUIRED: Omni asset is ${snapshot.seconds.toFixed(2)}s but the displayed prompt does not confirm Scene ${count}. Open the last correctly extended version before retrying. No scene was repeated.`);
         }
         if (verifiedSubmission && !checkpoint.completed) {
-            this.omniContinuationCheckpoint({ ...checkpoint, completed: true });
+            this.omniContinuationCheckpoint({ ...checkpoint, completed: true, observedSeconds: snapshot.seconds });
         }
         return { count, seconds: snapshot.seconds };
     }
@@ -2133,7 +2158,12 @@ async doExtendScene(scene, sceneNum) {
             log('   Refreshing the verified combined Omni asset before opening Extend.');
             await this.page.reload({ waitUntil: 'domcontentloaded' });
             await this.ensureEditor();
-            if (await this.countCompletedClips() !== expectedBefore || !await this.clickNewestCompletedClip()) {
+            let restored;
+            for (let attempt = 0; attempt < 20 && !restored; attempt++) {
+                restored = await this.inspectOmniCombined();
+                if (!restored) await wait(500);
+            }
+            if (restored?.count !== expectedBefore || !await this.clickNewestCompletedClip()) {
                 throw Error('RECOVERY_REVIEW_REQUIRED: Could not verify the combined asset after refresh. Nothing submitted.');
             }
         }
@@ -2148,7 +2178,8 @@ async doExtendScene(scene, sceneNum) {
         // reuses the existing slot instead of stacking another one.
         this.clipsBeforeExtend = completedAtEntry;
         const rawPrev = await this.getTimelineSeconds();
-        const prev = this.clipsBeforeExtend * this.sceneSeconds;
+        const priorCombined = await this.inspectOmniCombined();
+        const prev = priorCombined?.seconds ?? this.clipsBeforeExtend * this.sceneSeconds;
         log(`   📏 Timeline before: ${rawPrev}s shown; ${this.clipsBeforeExtend} completed clip(s) (${prev}s)`);
         if (pendingBefore === 1) {
             log('   ♻️  Reusing the unfinished "Prompt to extend" slot from the previous attempt.');
@@ -2185,7 +2216,7 @@ async doExtendScene(scene, sceneNum) {
         const lockedPrompt = this.buildIdentityLockedExtendPrompt(scene, extendText || scene.veo3_prompt);
         await this.typePrompt(lockedPrompt);
         log(`   🧩 Extend scene ${sceneNum}: using the preceding clip for character, place and voice continuity`);
-        this.omniContinuationCheckpoint({ scene: sceneNum, previous: expectedBefore, endState: scene.end_state });
+        this.omniContinuationCheckpoint({ scene: sceneNum, previous: expectedBefore, endState: scene.end_state, baseSeconds: prev });
         await this.clickStartGeneration();
         await this.autoApproveCredits();
         const now = await this.waitForExtendComplete(sceneNum, prev, this.clipsBeforeExtend);
@@ -2272,11 +2303,27 @@ async doExtendScene(scene, sceneNum) {
             btn.click();
             return true;
         });
-        if (!opened) throw new Error('Download scene button not found');
+        if (!opened) {
+            const combined = await this.inspectOmniCombined();
+            if (!combined || combined.count !== this.okScenes.length) {
+                throw Error('Download scene button not found and no verified full-length Omni asset is selected.');
+            }
+            const { menuItems, chooseOriginal } = require('./single_clip_omni_upscaled');
+            const button = 'button[aria-label="Download media"]';
+            await this.page.bringToFront();
+            if (!(await this.page.evaluate(menuItems)).some(item => /original size/i.test(item.text))) {
+                await this.page.click(button);
+            }
+            await this.page.waitForFunction(() => [...document.querySelectorAll('.cdk-overlay-container button,.cdk-overlay-container [role="menuitem"]')]
+                .some(button => /original size/i.test(button.innerText)), { timeout: 10000 });
+            const option = chooseOriginal(await this.page.evaluate(menuItems), 360);
+            await require('./download_menu_click').clickDownloadOption(this.page, option.text);
+            log('   Downloading the verified combined Omni video from Download media.');
+        }
         await wait(4000);
 
         // dialog: pick format + click Download/Export
-        const clicked = await this.evalJs(() => {
+        const clicked = !opened || await this.evalJs(() => {
             const dlg = document.querySelector('.cdk-overlay-container');
             const scope = dlg && dlg.innerText ? dlg : document;
             const btns = [...scope.querySelectorAll('button')];
@@ -2293,7 +2340,7 @@ async doExtendScene(scene, sceneNum) {
         // arriving: Flow writes ONE FILE PER CLIP, so the set is polled until it
         // stops growing. this.okScenes.length is how many clips were asked for,
         // so the wait knows when to stop rather than guessing.
-        const expected = this.okScenes.length || 1;
+        const expected = opened ? (this.okScenes.length || 1) : 1;
         const deadline = Date.now() + 600000;
         let files = [], dir = this.downloadDir, lastKey = null, streak = 0;
         while (Date.now() < deadline) {

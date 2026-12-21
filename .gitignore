@@ -80,6 +80,7 @@ desktop_story_picker.json
 desktop_preset_favorites.json
 desktop_writer_settings.json
 desktop_dubbing_settings.json
+desktop_google_vids_settings.json
 
 # Personal preset image library (keep the empty preset folders).
 /Preset References/**/*

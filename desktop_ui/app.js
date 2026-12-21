@@ -2,7 +2,8 @@
 const surfaceParams = new URLSearchParams(window.location.search);
 const dubbingOnly = surfaceParams.get('dubbing')==='1';
 const writerOnly = !dubbingOnly&&surfaceParams.get('writer')==='1';
-const studioSurface = dubbingOnly?'dubbing':writerOnly?'writer':'studio';
+const vidsOnly = !dubbingOnly&&!writerOnly&&surfaceParams.get('vids')==='1';
+const studioSurface = dubbingOnly?'dubbing':writerOnly?'writer':vidsOnly?'vids':'studio';
 const token = document.querySelector('meta[name="app-session"]').content;
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -104,13 +105,13 @@ function bindPresetPicker(){
 function toggle(id,label,value,hint=''){return `<label class="toggle-row" for="${id}"><input id="${id}" type="checkbox" ${value?'checked':''}><span>${label}${hint?`<small>${hint}</small>`:''}</span></label>`;}
 function heading(title,subtitle,eyebrow='CREATE WITH INTENTION',right=''){return `<div class="page-heading"><div><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p>${subtitle}</p></div>${right}</div>`;}
 function panel(title,subtitle,step,body){return `<section class="panel"><div class="panel-title"><span class="step">${step}</span><div><h2>${title}</h2><small>${subtitle}</small></div></div>${body}</section>`;}
-function renderNav(){ $('navigation').innerHTML=Object.keys(names).filter(key=>!['ingredients','omni'].includes(key)&&(!writerOnly||['writer','prompts'].includes(key))&&(!dubbingOnly||key==='audio')).map(key=>`<button class="nav-item ${key===current||(key==='agent'&&current==='ingredients')?'active':''}" data-view="${key}">${icon(key)}<span>${dubbingOnly?'Dubbing':key==='agent'?'Generation':names[key]}</span>${key==='omni'?'<span class="nav-count">5×</span>':''}</button>`).join('');}
+function renderNav(){ $('navigation').innerHTML=Object.keys(names).filter(key=>!['ingredients','omni'].includes(key)&&(!writerOnly||['writer','prompts'].includes(key))&&(!dubbingOnly||key==='audio')&&(!vidsOnly||key==='vids')).map(key=>`<button class="nav-item ${key===current||(key==='agent'&&current==='ingredients')?'active':''}" data-view="${key}">${icon(key)}<span>${dubbingOnly?'Dubbing':key==='agent'?'Generation':names[key]}</span>${key==='omni'?'<span class="nav-count">5×</span>':''}</button>`).join('');}
 function remember(){
  const form=$('view-form');if(form){const data={};form.querySelectorAll('input,textarea,select').forEach(el=>{if(!['apiKeys','heygen-key'].includes(el.id)&&el.type!=='password'&&el.type!=='file'&&!el.hasAttribute('data-queue-story')&&!el.hasAttribute('data-mcp-story'))data[el.id]=el.type==='checkbox'?el.checked:el.value;});data.queue=[...form.querySelectorAll('[data-queue-story]:checked')].map(el=>el.value);data.mcpStories=[...form.querySelectorAll('[data-mcp-story]:checked')].map(el=>el.value);forms[current]=data;}
  preferences={...preferences,forms,current};api('preferences',preferences).catch(()=>{});
 }
 function restore(){const values=forms[current]||{};for(const [id,value] of Object.entries(values)){const el=$(id);if(!el)continue;if(id.startsWith('mode-toggle-')||id==='edit-cleanup_after_edit')continue;if(current==='settings'&&id.startsWith('global'))continue;if(['agent','ingredients','omni'].includes(current)&&['model','aspect','resolution','downloadVersion','seconds','cdp','manualBatchSize'].includes(id))continue;if(el.type==='checkbox')el.checked=value;else if(el.id==='seconds'&&el.tagName==='SELECT'&&!Array.from(el.options).some(o=>o.value===String(value)))el.value='8';else el.value=value;}if(current==='mcp'){const selected=new Set(values.mcpStories||[]);document.querySelectorAll('[data-mcp-story]').forEach(el=>el.checked=selected.has(el.value));} if(current==='writer')setSource($('source').value);}
-function navigate(view){if(dubbingOnly)view='audio';if(view==='omni')view='agent';if(writerOnly&&!['writer','prompts'].includes(view))view='writer';remember();current=view in names?view:'home';render();preferences.current=current;api('preferences',{...preferences,forms,current}).catch(()=>{});window.scrollTo(0,0);}
+function navigate(view){if(vidsOnly)view='vids';if(dubbingOnly)view='audio';if(view==='omni')view='agent';if(writerOnly&&!['writer','prompts'].includes(view))view='writer';remember();current=view in names?view:'home';render();preferences.current=current;api('preferences',{...preferences,forms,current}).catch(()=>{});window.scrollTo(0,0);}
 function render(){if(current==='omni')current='agent';$('main').classList.toggle('audio-settings-view',current==='audio');renderNav();$('breadcrumb').textContent=dubbingOnly?'Dubbing':names[current];if(current==='home')renderHome();else if(current==='writer')renderWriter();else if(['agent','omni','ingredients'].includes(current))renderGeneration();else if(current==='manual')renderManualJobs();else if(current==='library')renderLibrary();else if(current==='vids')renderGoogleVids();else if(current==='editing')renderVideoEditing();else if(current==='audio')renderAudioSettings();else if(current==='prompts')renderPrompts();else if(current==='reverse')renderReverse();else if(current==='mcp')renderMcp();else if(current==='accounts')renderAccounts();else renderSettings();restore();bindView();bindPresetPicker();if($('masterPreset'))loadMasterPrompt();if($('queueFilter'))filterStoryQueue($('queueFilter').value);setupCardVisibility();setupGenerationTopControls();}
 function setupGenerationTopControls(){
  const host=$('generation-top-controls');if(!host)return;
@@ -302,11 +303,11 @@ function renderGoogleVids(){
  const stories=[{id:'',name:'Select a saved story'},...available.map(story=>({id:story.path,name:story.title+' · '+story.scenes+' clips · '+story.duration+'s'}))];
  $('main').innerHTML=heading('Google Vids','Prepare a saved clip prompt and assemble downloaded continuations.')+
  '<form id="view-form">'+
- '<div class="panel"><div class="buttons"><button type="button" class="button primary" data-action="google_vids_resume" title="Start the selected story or continue its saved project">Generate Videos</button><button type="button" class="button" data-action="google_vids_batch">Start story batch</button><button type="button" class="button" data-action="retry">Retry / Continue batch</button><button type="button" class="button danger" data-stop-lane="flow">Stop</button></div>'+
+ '<div class="panel"><div class="buttons"><button type="button" class="button primary" data-action="google_vids_resume" title="Start the selected story in a new Google Vids project">Generate Videos</button><button type="button" class="button" data-action="google_vids_batch">Start story batch</button><button type="button" class="button" data-action="retry">Retry / Continue batch</button><button type="button" class="button danger" data-stop-lane="'+(vidsOnly?'vids':'flow')+'">Stop</button></div>'+
  '<div class="manual-section"><h3>Manual controls</h3><div class="buttons"><button type="button" class="button" data-action="google_vids_extend">Prepare Extend</button><button type="button" class="button" data-action="google_vids_watch">Watch progress</button><button type="button" class="button" data-action="google_vids_insert">New scene + Insert</button><button type="button" class="button" data-action="google_vids_download">Download as MP4</button><button type="button" class="button" data-action="google_vids_stitch">Auto-stitch clips</button></div></div></div>'+
  panel('Story settings','Select a saved story and its generation settings','01',
  '<div class="form-grid">'+field('Saved story','vidsStory','',{items:stories})+
- field('Clip number','vidsScene',1,{type:'number',min:1})+field('Video orientation','vidsRatio','',{items:[{id:'',name:'Use saved story ratio'},{id:'9:16',name:'Portrait (9:16)'},{id:'16:9',name:'Landscape (16:9)'}],hint:'Sets the generated clips and final project canvas.'})+
+ (vidsOnly?field('Standalone browser port','vidsStandalonePort',9323,{type:'number',min:1024,hint:'Use a different port from the Flow browser. Sign in to Google in the standalone Chrome window on first use.'}):'')+field('Clip number','vidsScene',1,{type:'number',min:1})+field('Video orientation','vidsRatio','',{items:[{id:'',name:'Use saved story ratio'},{id:'9:16',name:'Portrait (9:16)'},{id:'16:9',name:'Landscape (16:9)'}],hint:'Sets the generated clips and final project canvas.'})+
  field('Continue through clip','vidsResumeThrough','',{type:'number',min:1,placeholder:'Entire story'})+
  field('Resolution','vidsResolution','1080p',{items:['720p','1080p']})+
  field('Create duration','vidsCreateSeconds','15',{items:[{id:'15',name:'15 seconds'}]})+
@@ -366,9 +367,9 @@ function renderMcp(){
 <div class="mcp-connection-fields"><div class="field"><label for="mcp-router-endpoint">API endpoint</label><input id="mcp-router-endpoint" type="url" placeholder="https://co.agentrouter.org/v1"></div>
 <div class="field"><label for="mcp-router-model">Model ID</label><input id="mcp-router-model" placeholder="Provider model ID"></div>
 <div class="field"><label for="mcp-router-api-key">API key</label><input id="mcp-router-api-key" type="password" autocomplete="off" placeholder="Enter API key"></div></div>
-<div class="mcp-connection-actions"><label class="toggle-row"><input id="mcp-router-revisions" type="checkbox"><span>Use this connection for Ingredients scene revisions</span></label>
+<div class="mcp-connection-actions"><label class="toggle-row"><input id="mcp-router-revisions" type="checkbox"><span>Use this connection for Ingredients and Google Vids scene revisions</span></label>
 <div class="buttons"><button type="button" class="button primary" id="mcp-router-test">Test &amp; save</button></div></div>
-<div id="mcp-router-status" class="hint" role="status">Checking saved connection…</div>`)}</div><div class="mcp-main-cards">${panel('Auto Repair','Run your selected coding agent after a Studio job fails its normal retries, including Agent Mode and Ingredients Mode.','',`${toggle('mcp-auto-repair-enabled','Automatically diagnose and repair failed jobs',bootstrap.autoRepair?.enabled===true,'Sends a local MCP log summary to your selected provider and allows it to repair this repo when Studio is idle.')}<div class="mcp-repair-fields">${field('Provider','mcp-auto-repair-provider',bootstrap.autoRepair?.provider||'codex',{items:[{id:'codex',name:'Codex (ChatGPT)'},{id:'gemini',name:'Gemini CLI'},{id:'claude',name:'Claude Code'},{id:'antigravity',name:'Antigravity CLI'}]})}<div class="field"><label for="mcp-auto-repair-model-choice">Repair model</label><select id="mcp-auto-repair-model-choice"></select><small>Model availability depends on the signed-in account.</small></div><div class="field" id="mcp-custom-model-field" hidden><label for="mcp-auto-repair-model">Custom model ID</label><input id="mcp-auto-repair-model" autocomplete="off"></div></div><div class="buttons"><button type="button" class="button" id="mcp-auto-repair-save">Save Auto Repair settings</button></div><p id="mcp-auto-repair-status" class="caption" role="status"></p>`)}${panel('Local MCP server','The same stdio server used by the desktop workflows. It starts on demand and opens no network port.','01',`<div class="buttons"><button type="button" class="button primary" id="mcp-copy-config">Copy MCP config</button><button type="button" class="button" id="mcp-connect">Test connection / Refresh tools</button></div><div id="mcp-status" class="hint">Not tested in this session.</div><div class="field"><label for="mcp-config">Client configuration</label><textarea id="mcp-config" readonly class="mcp-code">${esc(JSON.stringify(mcpConfig,null,2))}</textarea><small>Use this config in an MCP-compatible client. Restart that client after adding it.</small></div>`)}${panel('Inspect a saved story','Read-only status: prompt, references, clips and final video.','02',`<div class="field"><label for="mcp-inspect-story">Story from library</label><select id="mcp-inspect-story"><option value="">Choose a story…</option>${library.map(s=>`<option value="${esc(s.path)}">${esc(s.title)} · ${esc(s.preset||'Story')}</option>`).join('')}</select></div><div class="action-bar"><button type="button" class="button" id="mcp-inspect">Inspect story status</button><button type="button" class="button" id="mcp-diagnose">Diagnose latest job</button></div><pre class="mcp-output" id="mcp-output">Select a story and inspect it, or test the connection to see available tools.</pre>`)}</div><div class="mcp-reference-cards">${panel('Available MCP tools','For MCP clients and debugging. See the tools Studio exposes and the input each tool accepts.','03',`<select id="mcp-tools" class="mcp-tools" size="16" aria-label="Available MCP tools"><option disabled>Connect to load tools</option></select><pre class="mcp-output mcp-tool-detail" id="mcp-tool-detail">Tool description and input schema will appear here.</pre>`)}${panel('Copy a workflow instruction','Prepare an instruction to paste into a connected assistant. Copying it does not run the workflow.','04',`<div class="mcp-story-list">${stories||'<div class="empty">No saved stories are available yet.</div>'}</div><div class="options-grid">${toggle('mcp-generate','Allow generation (uses Flow credits)',!!saved['mcp-generate'],'Off builds prompt files from the selected stories but does not create a Flow project or submit video clips.')}</div><div class="action-bar"><button type="button" class="button primary" id="mcp-copy-workflow">Copy workflow instruction</button><span class="caption">Uses shared model, ratio, resolution and batch-size settings</span></div><textarea id="mcp-workflow-text" class="mcp-workflow-text" readonly placeholder="The generated batch request appears here."></textarea>`)}</div></form>`;
+<div id="mcp-router-status" class="hint" role="status">Checking saved connection…</div>`)}</div><div class="mcp-main-cards">${panel('Auto Repair','Run your selected coding agent after a Studio job fails its normal retries, including Agent Mode and Ingredients Mode.','',`${toggle('mcp-auto-repair-enabled','Automatically diagnose and repair failed jobs',bootstrap.autoRepair?.enabled===true,'Sends a local MCP log summary to your selected provider and allows it to repair this repo when Studio is idle.')}<div class="mcp-repair-fields">${field('Provider','mcp-auto-repair-provider',bootstrap.autoRepair?.provider||'codex',{items:[{id:'codex',name:'Codex (ChatGPT)'},{id:'gemini',name:'Gemini CLI'},{id:'claude',name:'Claude Code'},{id:'antigravity',name:'Antigravity CLI'}]})}<div class="field"><label for="mcp-auto-repair-model-choice">Repair model</label><select id="mcp-auto-repair-model-choice"></select><small>Choose a provider model or enter a custom ID. Availability depends on the active account.</small></div><div class="field" id="mcp-custom-model-field" hidden><label for="mcp-auto-repair-model">Custom model ID</label><input id="mcp-auto-repair-model" autocomplete="off"></div></div><div class="buttons"><button type="button" class="button" id="mcp-auto-repair-save">Save Auto Repair settings</button></div><p id="mcp-auto-repair-status" class="caption" role="status"></p>`)}${panel('Local MCP server','The same stdio server used by the desktop workflows. It starts on demand and opens no network port.','01',`<div class="buttons"><button type="button" class="button primary" id="mcp-copy-config">Copy MCP config</button><button type="button" class="button" id="mcp-connect">Test connection / Refresh tools</button></div><div id="mcp-status" class="hint">Not tested in this session.</div><div class="field"><label for="mcp-config">Client configuration</label><textarea id="mcp-config" readonly class="mcp-code">${esc(JSON.stringify(mcpConfig,null,2))}</textarea><small>Use this config in an MCP-compatible client. Restart that client after adding it.</small></div>`)}${panel('Inspect a saved story','Read-only status: prompt, references, clips and final video.','02',`<div class="field"><label for="mcp-inspect-story">Story from library</label><select id="mcp-inspect-story"><option value="">Choose a story…</option>${library.map(s=>`<option value="${esc(s.path)}">${esc(s.title)} · ${esc(s.preset||'Story')}</option>`).join('')}</select></div><div class="action-bar"><button type="button" class="button" id="mcp-inspect">Inspect story status</button><button type="button" class="button" id="mcp-diagnose">Diagnose latest job</button></div><pre class="mcp-output" id="mcp-output">Select a story and inspect it, or test the connection to see available tools.</pre>`)}</div><div class="mcp-reference-cards">${panel('Available MCP tools','For MCP clients and debugging. See the tools Studio exposes and the input each tool accepts.','03',`<select id="mcp-tools" class="mcp-tools" size="16" aria-label="Available MCP tools"><option disabled>Connect to load tools</option></select><pre class="mcp-output mcp-tool-detail" id="mcp-tool-detail">Tool description and input schema will appear here.</pre>`)}${panel('Copy a workflow instruction','Prepare an instruction to paste into a connected assistant. Copying it does not run the workflow.','04',`<div class="mcp-story-list">${stories||'<div class="empty">No saved stories are available yet.</div>'}</div><div class="options-grid">${toggle('mcp-generate','Allow generation (uses Flow credits)',!!saved['mcp-generate'],'Off builds prompt files from the selected stories but does not create a Flow project or submit video clips.')}</div><div class="action-bar"><button type="button" class="button primary" id="mcp-copy-workflow">Copy workflow instruction</button><span class="caption">Uses shared model, ratio, resolution and batch-size settings</span></div><textarea id="mcp-workflow-text" class="mcp-workflow-text" readonly placeholder="The generated batch request appears here."></textarea>`)}</div></form>`;
 }
 async function showStory(path){
  const data=await api('story?path='+encodeURIComponent(path));promptData=data.prompts;preferences.selectedStory=path;api('preferences',{...preferences,forms}).catch(()=>{});
@@ -448,7 +449,7 @@ function filterStoryQueue(value,{clearExcluded=false}={}){
  if(list)list.scrollTop=0;
  updateStoryQueueCount();
 }
-function payload(){const form=$('view-form'),p={view:current};form?.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type!=='password'&&el.type!=='file'&&el.id!=='heygen-key'&&!el.hasAttribute('data-queue-story'))p[el.id]=el.type==='checkbox'?el.checked:el.value;});p.queue=[...(form?.querySelectorAll('[data-queue-story]:checked')||[])].map(el=>el.value);if(typeof p.audioFirstEnabled==='boolean')p.queueAudioMode=p.fullVoiceoverFirstEnabled?'full_voiceover':p.audioFirstEnabled?'audio_first':'native';if(p.to==='')delete p.to;return p;}
+function payload(){const form=$('view-form'),p={view:current,vidsStandalone:vidsOnly};form?.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type!=='password'&&el.type!=='file'&&el.id!=='heygen-key'&&!el.hasAttribute('data-queue-story'))p[el.id]=el.type==='checkbox'?el.checked:el.value;});p.queue=[...(form?.querySelectorAll('[data-queue-story]:checked')||[])].map(el=>el.value);if(typeof p.audioFirstEnabled==='boolean')p.queueAudioMode=p.fullVoiceoverFirstEnabled?'full_voiceover':p.audioFirstEnabled?'audio_first':'native';if(p.to==='')delete p.to;return p;}
 async function runAction(action,p=payload()){
  remember();
  if(action==='manual_jobs')p.manualJobs=JSON.parse(p.manualJobs||'[]').filter(r=>r.enabled!==false);
@@ -470,7 +471,7 @@ async function runAction(action,p=payload()){
   }catch(e){$('prompt-title').textContent='Import validation failed';$('prompt-text').value=e.message;$('prompt-dialog').showModal();}return;
  }
  if(action==='retry'){
-  const request={view:current==='audio'?'dubbing':current};
+  const request={view:current==='audio'?'dubbing':current,vidsStandalone:vidsOnly};
   if(current==='ingredients'){request.story=$('story')?.value||'';request.project=$('project')?.value||'';}
   try{const job=await api('retry',request);selectedJob=job.id;cursor=0;logLines=[];logView.reset('Resuming the saved failed step…');$('activity').classList.add('expanded');document.body.classList.add('log-open');toast('Resuming the saved workflow.');await pollJobs();}catch(e){toast(e.message,true);}return;
  }
@@ -545,15 +546,44 @@ function bindView(){
   };
   function showCliAccounts(result){
    if(!$('mcp-cli-providers')||!routerButton.isConnected)return;
-   $('mcp-cli-providers').innerHTML=result.providers.map(provider=>`<div class="mcp-provider-tile"><div><strong>${esc(provider.name)}</strong><small>${provider.installed?(provider.authStatus==='signed_in'?'Signed in':provider.authStatus==='signed_out'?'Signed out':'CLI installed · Sign-in unverified'):'CLI not found'}</small></div><button type="button" class="button" data-cli-provider="${esc(provider.id)}" data-cli-action="${provider.installed?'login':'install'}">${provider.installed?'Open sign-in':'Install CLI'}</button></div>`).join('');
+   $('mcp-cli-providers').innerHTML=result.providers.map(provider=>{
+    const entry=provider.profiles||{active:'',profiles:[]};
+    const id=esc(provider.id);
+    const canProfile=['codex','gemini'].includes(provider.id);
+    const profileControls=canProfile?`<label>Active account <select data-cli-profile-select="${id}">
+     <option value="">Default CLI account</option>${entry.profiles.map(p=>`<option value="${esc(p.id)}" ${p.id===entry.active?'selected':''}>${esc(p.label)}</option>`).join('')}</select></label>
+     <input id="mcp-profile-label-${id}" maxlength="80" placeholder="Account label">
+     <button type="button" class="button" data-cli-provider="${id}" data-cli-action="add">Add account profile</button>
+     ${entry.active?`<button type="button" class="button danger" data-cli-provider="${id}" data-cli-action="remove" data-profile="${esc(entry.active)}">Remove selected profile</button>`:''}`:'';
+    const signOut=provider.id==='antigravity'&&provider.authStatus==='signed_in'?`<button type="button" class="button" data-cli-provider="${id}" data-cli-action="logout">Sign out</button>`:'';
+    const status=provider.installed?(provider.authStatus==='signed_in'?'Signed in':provider.authStatus==='signed_out'?'Signed out':'CLI installed · Sign-in unverified'):'CLI not found';
+    return `<div class="mcp-provider-tile"><div><strong>${esc(provider.name)}</strong><small>${status}</small>${profileControls}</div>
+     <div><button type="button" class="button" data-cli-provider="${id}" data-cli-action="${provider.installed?'login':'install'}">${provider.installed?'Open sign-in':'Install CLI'}</button>${signOut}</div></div>`;
+   }).join('');
   }
+  $('mcp-cli-providers').onchange=async event=>{
+   const select=event.target.closest('[data-cli-profile-select]');
+   if(!select)return;
+   try{
+    await api('mcp/profiles',{provider:select.dataset.cliProfileSelect,action:'select',profile:select.value});
+    showCliAccounts(await api('mcp/providers'));
+   }catch(error){toast(error.message,true);}
+  };
   $('mcp-cli-providers').onclick=async event=>{
    const setup=event.target.closest('[data-cli-provider]');
    if(!setup)return;
+   const {cliProvider:provider,cliAction:action,profile}=setup.dataset;
+   if(action==='remove'&&!window.confirm('Disconnect this profile from Studio? Its local files will be kept in a disconnected folder.'))return;
    setup.disabled=true;
    try{
-    const result=await api('mcp/providers/setup',{provider:setup.dataset.cliProvider,action:setup.dataset.cliAction});
-    toast(result.message);
+    if(action==='add'||action==='remove'){
+     await api('mcp/profiles',{provider,action,profile,label:$('mcp-profile-label-'+provider)?.value.trim()});
+     showCliAccounts(await api('mcp/providers'));
+     toast(action==='add'?'Profile added. Open sign-in to connect it.':'Profile removed from Studio.');
+    }else{
+     const result=await api('mcp/providers/setup',{provider,action});
+     toast(result.message);
+    }
    }catch(error){toast(error.message,true);}
    finally{setup.disabled=false;}
   };
@@ -604,7 +634,7 @@ function bindView(){
    showCustomRepairModel();
   };
   showRepairModels(repair.model||'');
-  repairProvider.onchange=()=>showRepairModels('');
+  repairProvider.onchange=()=>showRepairModels(bootstrap.autoRepair?.modelsByProvider?.[repairProvider.value]||'');
   repairChoice.onchange=showCustomRepairModel;
   $('mcp-auto-repair-status').textContent=repair.enabled?'On for future failed jobs.':'Off.';
   $('mcp-auto-repair-save').onclick=async()=>{
@@ -746,6 +776,7 @@ document.addEventListener('click',async e=>{
 $('close-prompt').onclick=()=>$('prompt-dialog').close();
 $('copy-prompt').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt-text').value);toast('Full scene prompt copied.');}catch(_){$('prompt-text').focus();$('prompt-text').select();toast('Press Ctrl+C to copy the selected prompt.');}};
 $('open-dubbing-window').onclick=async()=>{try{await nativeBridge('open_dubbing');}catch(e){toast(e.message,true);}};
+$('open-vids-window').onclick=async()=>{try{await nativeBridge('open_google_vids');}catch(e){toast(e.message,true);}};
 $('open-writer-window').onclick=async()=>{try{await nativeBridge('open_story_writer');}catch(e){toast(e.message,true);}};
 $('legacy').onclick=async()=>{try{await nativeBridge('open_legacy');}catch(e){toast(e.message,true);}};
 $('refresh').onclick=async()=>{try{await refreshData();render();toast('Library refreshed.');}catch(e){toast(e.message,true);}};
@@ -806,7 +837,7 @@ async function pollJobs(){
 async function init(){try{bootstrap=await api('bootstrap');preferences=bootstrap.preferences;applyTheme(preferences.theme);Object.assign(forms,preferences.forms||{});
 const legacyLocalMap=forms.agent?.audioFirstLocalMap;
 if(legacyLocalMap&&forms.audio?.audioFirstLocalMap===undefined)forms.audio={...forms.editing,...forms.settings,...forms.audio,audioFirstLocalMap:legacyLocalMap};
-for(const mode of ['agent','ingredients','omni']){if(!forms[mode])forms[mode]={...bootstrap.workflowDefaults[mode]};}current=dubbingOnly?'audio':writerOnly?(['writer','prompts'].includes(preferences.current)?preferences.current:'writer'):preferences.current in names?preferences.current:'home';if(studioSurface!=='studio')$('open-dubbing-window').classList.add('hidden');if(dubbingOnly){document.title='VEO3 Dubbing';for(const id of ['legacy','open-writer-window','mark-incomplete','resume-incomplete'])$(id).classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>DUBBING</b><small>LOCAL VIDEO DUBBING</small>';$('log').textContent='Your dubbing logs will appear here.';}if(writerOnly){document.title='VEO3 Story Writer';$('legacy').classList.add('hidden');$('open-writer-window').classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>STORY WRITER</b><small>WRITE WHILE FLOW RUNS</small>';}render();refreshData().then(()=>{render();remember();}).catch(e=>toast(e.message,true));pollJobs();setInterval(pollJobs,1200);}catch(e){$('main').innerHTML=`<div class="panel"><h2>Could not load the studio</h2><p>${esc(e.message)}</p></div>`;}}
+for(const mode of ['agent','ingredients','omni']){if(!forms[mode])forms[mode]={...bootstrap.workflowDefaults[mode]};}current=vidsOnly?'vids':dubbingOnly?'audio':writerOnly?(['writer','prompts'].includes(preferences.current)?preferences.current:'writer'):preferences.current in names?preferences.current:'home';if(studioSurface!=='studio')for(const id of ['open-dubbing-window','open-vids-window'])$(id).classList.add('hidden');if(vidsOnly){document.title='VEO3 Google Vids';for(const id of ['legacy','open-writer-window','mark-incomplete','resume-incomplete'])$(id).classList.add('hidden');}if(dubbingOnly){document.title='VEO3 Dubbing';for(const id of ['legacy','open-writer-window','mark-incomplete','resume-incomplete'])$(id).classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>DUBBING</b><small>LOCAL VIDEO DUBBING</small>';$('log').textContent='Your dubbing logs will appear here.';}if(writerOnly){document.title='VEO3 Story Writer';$('legacy').classList.add('hidden');$('open-writer-window').classList.add('hidden');document.querySelector('.brand div').innerHTML='VEO3 <b>STORY WRITER</b><small>WRITE WHILE FLOW RUNS</small>';}render();refreshData().then(()=>{render();remember();}).catch(e=>toast(e.message,true));pollJobs();setInterval(pollJobs,1200);}catch(e){$('main').innerHTML=`<div class="panel"><h2>Could not load the studio</h2><p>${esc(e.message)}</p></div>`;}}
 let saveTimer;document.addEventListener('input',e=>{if(e.target.closest('#view-form')&&!['apiKeys','heygen-key'].includes(e.target.id)){clearTimeout(saveTimer);saveTimer=setTimeout(remember,600);}});
 init();
 

@@ -80,6 +80,35 @@ def provider_command(provider):
     return None
 
 
+CLI_PROFILE_HOME = {'codex': 'CODEX_HOME', 'gemini': 'GEMINI_CLI_HOME'}
+
+
+def cli_profile_env(root, provider, profile=None):
+    if provider not in CLI_PROFILE_HOME:
+        return None
+    if profile is None:
+        try:
+            config = json.loads((root / 'logs' / 'desktop' / 'mcp_cli_profiles.json').read_text(encoding='utf-8'))
+            profile = config.get(provider, {}).get('active', '')
+        except FileNotFoundError:
+            profile = ''
+    if not profile:
+        return None
+    if not isinstance(profile, str) or not re.fullmatch(r'[0-9a-f]{32}', profile):
+        raise ValueError('Invalid CLI profile identifier.')
+    directory = root / 'logs' / 'desktop' / 'mcp_cli_homes' / provider / profile
+    directory.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, CLI_PROFILE_HOME[provider]: str(directory)}
+    if provider == 'codex':
+        # Scope authentication to this profile rather than an OS-global keyring.
+        (directory / 'config.toml').open('a', encoding='utf-8').close()
+        config = directory / 'config.toml'
+        text = config.read_text(encoding='utf-8')
+        if not text.startswith('cli_auth_credentials_store = "file"'):
+            config.write_text('cli_auth_credentials_store = "file"\n' + text, encoding='utf-8')
+    return env
+
+
 def repair_command(prefix, provider, model, root, schema, report):
     if provider == 'codex':
         args = ['-a', 'never', 'exec', '--cd', str(root), '--sandbox', 'workspace-write',
@@ -168,7 +197,7 @@ def repair_job(root, job_id, model, log, provider='codex'):
     output = folder / f'{provider}.log'
     with output.open('wb') as trace, (folder / 'provider_error.log').open('wb') as errors:
         result = subprocess.run(command, cwd=root, input=(instruction + '\n\nDiagnostic JSON:\n' + json.dumps(evidence, ensure_ascii=False)).encode('utf-8'),
-                                stdout=trace, stderr=errors, timeout=900,
+                                stdout=trace, stderr=errors, timeout=900, env=cli_profile_env(root, provider),
                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     if result.returncode:
         raise ValueError(f'{label} did not return a repair result. See {output.parent}.')
