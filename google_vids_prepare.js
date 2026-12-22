@@ -613,7 +613,7 @@ async function trimTimelineScene(page, number, total) {
     console.log(`Google Vids: scene ${number} left-trimmed from ${before.seconds}s to 10.0s.`);
 }
 
-async function resumeStory(page, story, end, settings, pendingSubmissions, verifiedScenes, saveRevision) {
+async function resumeStory(page, story, end, settings, pendingSubmissions, verifiedScenes, saveRevision, saveVerifiedScene, confirmedScene) {
     await page.bringToFront();
     await page.waitForSelector('.appsFlixTimelineSceneItemBorder[aria-label]', {timeout:20000});
     await applyProjectSize(page, settings.aspect);
@@ -675,6 +675,12 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         await page.mouse.click(point.x, point.y);
         await page.waitForSelector(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${label}"]`, {timeout:10000});
     };
+    const sceneMediaObject = (number, total) => page.$eval('[aria-label="Scene ' + number + ' of ' + total + '"]', element => {
+        const thumbnail = element.closest('[data-slide-page-id]');
+        const slide = thumbnail?.querySelector('[id^="filmstrip-slide-"]');
+        const ids = [...slide?.children || []].map(item => item.id).filter(id => id && id !== slide.id + '-bg');
+        return ids.length === 1 ? ids[0].replace(/^filmstrip-slide-\d+-/, '') : '';
+    });
     const verifyMedia = (number, total, cardIndex, timeout = 10000) => page.waitForFunction((expected, count, index) => {
         const active = document.querySelector(`.appsFlixTimelineSceneItemBorder[aria-label="Scene ${expected} of ${count}"]`);
         if (!active) return false;
@@ -731,14 +737,15 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 verified = clip;
                 continue;
             }
-            const sceneObject = await page.$eval(`[aria-label="Scene ${clip} of ${scenes.length}"]`, element => {
-                const thumbnail = element.closest('[data-slide-page-id]');
-                const slide = thumbnail?.querySelector('[id^="filmstrip-slide-"]');
-                const ids = [...slide?.children || []].map(item => item.id)
-                    .filter(id => id && id !== slide.id + '-bg');
-                return ids.length === 1 ? ids[0].replace(/^filmstrip-slide-\d+-/, '') : '';
-            });
+            const sceneObject = await sceneMediaObject(clip, scenes.length);
             if (sceneObject && verifiedScenes.get(clip) === sceneObject) {
+                verified = clip;
+                continue;
+            }
+            if (cardIndex >= 0 && pendingSubmissions.has(clip) && sceneObject &&
+                confirmedScene === clip + ':' + sceneObject) {
+                saveVerifiedScene(clip, sceneObject);
+                console.log('Google Vids: using the operator-confirmed timeline object for saved clip ' + clip + '.');
                 verified = clip;
                 continue;
             }
@@ -762,7 +769,7 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 }
                 throw Error(`Timeline scene ${clip} does not contain the matching generated clip. Existing footage remains available in Google Vids.`);
             });
-            if (sceneObject) verifiedScenes.set(clip, sceneObject);
+            if (sceneObject) saveVerifiedScene(clip, sceneObject);
             verified = clip;
         }
         if (inserted >= end) {
@@ -772,39 +779,63 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         }
         if (lastResult === inserted + 1) {
             await trimTimelineScene(page, inserted, scenes.length);
-            await selectScene(scenes.length, scenes.length);
-            if (scenes.length === inserted) {
-                const addScene = await singleControl(page, '#newSceneButton[aria-label="New scene (Ctrl+M)"]');
-                await clickTransition(addScene);
-                await page.waitForSelector(`[aria-label="Scene ${inserted + 1} of ${inserted + 1}"]`, {timeout:15000});
-                await fitTimeline();
-                await selectScene(inserted + 1, inserted + 1);
-            }
             const number = inserted + 1;
             const sceneLabel = `Scene ${number} of ${number}`;
-            const updated = await timeline();
+            let updated = await timeline();
             if (await moveEmptySceneToEnd(updated)) continue;
-            if (updated.length !== number || updated.at(-1) !== false || updated.slice(0,-1).some(value => value !== true)) {
-                throw Error(`Google Vids did not append an empty scene after clip ${inserted}. The generated clip is saved.`);
+            if (updated.length === inserted && updated.every(value => value === true)) {
+                await selectScene(inserted, inserted);
+                const addScene = await singleControl(page, '#newSceneButton[aria-label="New scene (Ctrl+M)"]');
+                await clickTransition(addScene);
+                console.log(`Google Vids: waiting for the new empty scene for saved clip ${number}.`);
+                await page.waitForSelector(`.appsFlixTimelineSceneItemBorder[aria-label="${sceneLabel}"]`, {timeout:15000});
+                await fitTimeline();
             }
-            const insert = await singleControl(page, '.javascriptMaterialdesignGm3WizButtonFilled-button__label', 'Insert', true);
-            if (!await page.$(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${sceneLabel}"]`)) {
+            // The scene label can appear before the filmstrip thumbnail hydrates.
+            // Recheck the same timeline before allowing another insert or retry.
+            const deadline = Date.now() + 15000;
+            do {
+                updated = await timeline();
+                if (await moveEmptySceneToEnd(updated)) break;
+                if (updated.length === number && updated.at(-1) === false &&
+                    updated.slice(0, -1).every(value => value === true)) break;
+                await pause(500);
+            } while (Date.now() < deadline);
+            if (updated.length === number && updated.at(-1) === true) {
+                // The timeline changed while we waited. Reconcile its media from the top.
+                continue;
+            }
+            updated = await timeline();
+            if (updated.length !== number || updated.at(-1) !== false || updated.slice(0,-1).some(value => value !== true)) {
+                throw Error(`Google Vids did not confirm an empty scene after clip ${inserted}. Clip ${number} remains saved for retry.`);
+            }
+            await selectScene(number, number);
+            const insert = (await page.evaluateHandle(label => {
+                const videos = [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
+                    .filter(v => v.getClientRects().length && v.getAttribute('aria-label') === label);
+                if (videos.length !== 1) return null;
+                const card = videos[0].closest('[class*="SuccessfulvideogenerationthumbnailVideoGenerationThumbnailWithPromptContainer"]');
+                return [...card?.querySelectorAll('button') || []].find(b =>
+                    b.innerText.trim() === 'Insert' && !b.disabled && b.getClientRects().length);
+            }, results[resultNumbers.indexOf(number)])).asElement();
+            if (!insert || !await page.$(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${sceneLabel}"]`)) {
                 throw Error(`Google Vids changed the selected scene before inserting clip ${number}.`);
             }
             await clickTransition(insert);
             console.log(`Google Vids: waiting for scene ${number} to load the inserted clip.`);
-            for (let check = 1; ; check++) {
-                try {
-                    await verifyMedia(number, number, resultNumbers.indexOf(number), 30000);
-                    break;
-                } catch (error) {
-                    if (error.name !== 'TimeoutError') throw error;
-                    if (check === 4) {
-                        throw Error(`Clip ${number} insert is still unverified in scene ${number} after two minutes. The generated clip is saved.`);
-                    }
-                    console.log(`Google Vids: scene ${number} is still loading. Rechecking the same insert (${check}/3).`);
+            const insertDeadline = Date.now() + 30000;
+            let insertedObject = '';
+            while (Date.now() < insertDeadline) {
+                const live = await timeline();
+                if (live.length === number && live.every(value => value === true) &&
+                    await page.$(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${sceneLabel}"]`)) {
+                    insertedObject = await sceneMediaObject(number, number);
+                    if (insertedObject) break;
                 }
+                await pause(500);
             }
+            if (!insertedObject) throw Error(`Clip ${number} insert is still unverified in scene ${number}. The generated clip is saved.`);
+            saveVerifiedScene(number, insertedObject);
             verified = number;
             console.log(`Google Vids: verified clip ${number} in timeline scene ${number}.`);
             continue;
@@ -866,7 +897,7 @@ async function main(checkedAccounts = new Set()) {
     const checkpoint = file && path.join(path.dirname(file), standalone ? 'google_vids_standalone_project.json' : 'google_vids_project.json');
     const readProject = () => checkpoint && fs.existsSync(checkpoint)
         ? JSON.parse(fs.readFileSync(checkpoint, 'utf8')) : {};
-    const saveProject = (url, submitted, revisions) => {
+    const saveProject = (url, submitted, revisions, verifiedMedia) => {
         if (!checkpoint) return;
         const previous = readProject();
         const sameProject = previous.url?.split(/[?#]/)[0] === url.split(/[?#]/)[0];
@@ -874,9 +905,11 @@ async function main(checkedAccounts = new Set()) {
         fs.writeFileSync(temporary, JSON.stringify({
             ...(sameProject ? previous : {}), url,
             ...(runId ? {runId} : {}),
+            ...(standalone ? {standaloneProfile} : {}),
             account:standalone ? undefined : accountManager.load().browser || (sameProject ? previous.account : undefined),
             submitted:submitted ?? (sameProject ? previous.submitted : []),
             ...(revisions ? {revisions} : {}),
+            ...(verifiedMedia ? {verifiedMedia} : {}),
         }) + '\n', 'utf8');
         fs.renameSync(temporary, checkpoint);
     };
@@ -926,17 +959,16 @@ async function main(checkedAccounts = new Set()) {
         }
         if (!String(prompt || '').trim()) throw Error('The scene has no prompt.');
     }
-    const browser = await connectAutomationBrowser({
-        browserURL:'http://127.0.0.1:' + port,
-        ...(standalone ? {
-            foregroundOnLaunch:true,
-            plan:() => ({
-                exe:require('./veo3_flow_new_ui').CONFIG.CHROME_EXE,
-                dir:path.join(process.env.LOCALAPPDATA || require('os').homedir(), 'veo3-google-vids-standalone'),
-                profile:'Default',
-            }),
-        } : {}),
-    });
+    const savedStandalone = standalone ? readProject() : {};
+    const sameStandaloneProject = project && savedStandalone.url &&
+        project.split(/[?#]/)[0] === savedStandalone.url.split(/[?#]/)[0];
+    const selectedStandalone = standalone ? accountManager.currentAccount() : null;
+    const standaloneProfile = sameStandaloneProject
+        ? savedStandalone.standaloneProfile || ''
+        : selectedStandalone?.profile || '';
+    const browser = standalone
+        ? await require('./google_vids_standalone_browser').open(port, standaloneProfile)
+        : await connectAutomationBrowser({browserURL:'http://127.0.0.1:' + port});
     let resumeLock;
     try {
         const autoOpening = mode === 'resume' && !project;
@@ -983,7 +1015,12 @@ async function main(checkedAccounts = new Set()) {
                     revisions[number] = prompt;
                     saveProject(tab.url(), [...pending], revisions);
                 };
-                const verifiedScenes = new Map();
+                const verifiedScenes = new Map(Object.entries(saved.verifiedMedia || {}).map(([n, id]) => [Number(n), id]));
+                const saveVerifiedScene = (number, id) => {
+                    verifiedScenes.set(number, id);
+                    saveProject(tab.url(), [...pending], revisions, Object.fromEntries(verifiedScenes));
+                };
+                const confirmedScene = process.argv.slice(11).find(arg => arg.startsWith('--confirm-scene='))?.slice(16);
                 const pendingSubmissions = {
                     has: clip => pending.has(clip),
                     add: clip => {
@@ -1049,7 +1086,7 @@ async function main(checkedAccounts = new Set()) {
                                 throw error;
                             }
                         }
-                        await resumeStory(tab, resumePackage, index + 1, settings, pendingSubmissions, verifiedScenes, saveRevision);
+                        await resumeStory(tab, resumePackage, index + 1, settings, pendingSubmissions, verifiedScenes, saveRevision, saveVerifiedScene, confirmedScene);
                         break;
                     } catch (error) {
                         if (error.rejectedPrompt || error.needsReview || retry === 3) throw error;
@@ -1076,7 +1113,8 @@ async function main(checkedAccounts = new Set()) {
         if (!home) await page.goto(homeUrl, {waitUntil:'domcontentloaded'});
         await page.bringToFront();
         if (standalone && /accounts\.google\.com/.test(page.url())) {
-            throw Error('Sign in to Google in the standalone Chrome window, then retry.');
+            throw Error('Sign in to Google in the standalone Chrome window' +
+                (standaloneProfile && selectedStandalone?.profile === standaloneProfile ? ' using the selected account (' + selectedStandalone.label + ')' : '') + ', then retry.');
         }
         const entry = await page.waitForFunction(() => [...document.querySelectorAll(
             '.appsDocsGettingStartedEntryPointSelectionViewLabel'
@@ -1094,7 +1132,7 @@ async function main(checkedAccounts = new Set()) {
                     if (!Number.isFinite(required) || required <= 0) throw Error('The full story duration could not be calculated.');
                     const remaining = await readVidsQuota(tab);
                     const accounts = accountManager.load();
-                    const current = accounts.browser || accounts.accounts[accounts.current]?.label;
+                    const current = standalone ? (accountManager.findAccount(accounts, standaloneProfile)?.label || 'Standalone') : accounts.browser || accounts.accounts[accounts.current]?.label;
                     console.log(`Google Vids quota (${current || 'current browser'}): ${remaining}s available, ${required}s required for the full story.`);
                     if (remaining < required) {
                         if (standalone) throw Error('The standalone Google account does not have enough seconds. Switch accounts in the standalone Chrome window.');

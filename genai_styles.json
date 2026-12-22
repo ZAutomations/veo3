@@ -570,10 +570,10 @@
       "id": "reference-talking-dog-sitcom",
       "name": "Funny Talking Dogs",
       "label": "Funny Talking Dogs",
-      "style": "Original photorealistic live-action vertical pet sitcom. Natural canine anatomy, readable fur and human expressions, warm practical interior light, tasteful vivid accents and grounded domestic staging.",
+      "style": "Original photorealistic live-action vertical pet sitcom. Natural animal anatomy, readable fur and human expressions, warm practical interior light, tasteful vivid accents and grounded domestic staging.",
       "palette": "Retro: chestnut wood, amber tungsten, denim blue, lavender and a small vivid prop accent, with readable dark fur. Modern: warm beige, honey oak, cream fur, charcoal and restrained terracotta. Choose one look per story and preserve it across shots. Protect skin tones, shadows and highlights.",
-      "direction": "One continuous comic sketch per story. Open in the first two seconds on a visible household rule already being broken or an original deadpan dog hook. An articulate adult-voiced dog takes the human rule literally, tests it against visible physical evidence, and turns the rule back on the adult owner. Escalate the logic with short alternating lines. End with the owner making a visible concession, followed by a short dry tag when it earns a second laugh. Each clip adds a new consequence or joke beat; cut filler. Keep the same original pair within a story. Vary breeds, owners, setting, prop, voices, joke logic and payoff across stories. Keep the dog anatomically realistic and use subtle jaw sync on its lines only. Original characters and jokes, clean speaker handoffs, no narration.",
-      "camera": "Locked tripod shot/reverse-shot: readable two-shot for staging, dog-eye-level close reaction, adult reverse reaction and one insert of the physical evidence. Use quick motivated straight cuts on turns. Minimal reframing; no snap zoom. Keep eyelines and positions consistent.",
+      "direction": "One continuous comic sketch per story. Open in the first two seconds on a visible household rule already being broken or an original deadpan dog hook. An articulate adult-voiced dog takes the human rule literally, tests it against visible physical evidence, and turns the rule back on the adult owner. Escalate the logic with short alternating lines. End with the owner making a visible concession, followed by a short dry tag when it earns a second laugh. Each clip adds a new consequence or joke beat; cut filler. Keep the same original pair within a story. Vary breeds, owners, setting, prop, voices, joke logic and payoff across stories. Keep the dog anatomically realistic and use subtle jaw sync on its lines only. Original characters and jokes, clean speaker handoffs, no narration. Optional Boy & Boss Cat pillar only: replace the dog-owner duo with one fictional school-age boy and one deadpan tuxedo cat. Lock fur markings, one small hat, one chain, wardrobe and distinct voices throughout the sketch. Open on visible evidence. Let each spoken cue finish before the responding action. Show a physical reversal the closing line pays off. Keep comedy playful and age-appropriate.",
+      "camera": "Locked tripod shot/reverse-shot: readable two-shot for staging, animal-eye-level close reaction, human reverse reaction and one insert of the physical evidence. Use quick motivated straight cuts on turns. Minimal reframing; no snap zoom. Keep eyelines and positions consistent.",
       "sound_style": "Dry, intelligible native dialogue with contrasting voices, separate speaker turns and natural room foley. Use an original restrained sitcom laugh or brief bass/brass sting only after an earned punchline. Keep laughs and music below dialogue, preferably as separate post-production cues.",
       "narration_scope": "dialogue",
       "ready_script_mode": "dialogue",
@@ -598,6 +598,10 @@
           [
             "Guests & Social Awkwardness",
             "Visitors, neighbors and mistaken etiquette. Dog calmly reads the room and adds a dry tag."
+          ],
+          [
+            "Boy & Boss Cat",
+            "An original boy and deadpan talking tuxedo cat argue over a visible clue or everyday rule. Escalate through a physical action, then land a dry payoff tied to the opening."
           ]
         ]
       }

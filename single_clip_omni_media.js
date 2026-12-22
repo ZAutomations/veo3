@@ -26,7 +26,8 @@ function tileSnapshot(){
   const statusLines=(scope.innerText||tile.innerText||'').split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&line.length<=350);
   // Flow shows the full source prompt in some rows while a clip renders.
   // Only status-shaped UI lines count; policy wording in that prompt is content.
-  const failureReason=statusLines.find(line=>/^(?:sorry,.*failed to generate|(?:audio |video )?generation failed|(?:audio |video )?failed to generate|this prompt might violate|your prompt (?:might |may )?violate|you have not been charged|(?:we(?:'ve| have) detected )?unusual activity|I (?:can't|cannot) generate (?:the|this) video.*third.party content providers)/i.test(line))
+  const failureReason=statusLines.find(line=>/^(?:we(?:'ve| have)? (?:noticed|detected) (?:some )?)?unusual\s+activity\b/i.test(line))
+   ||statusLines.find(line=>/^(?:sorry,.*failed to generate|(?:audio |video )?generation failed|(?:audio |video )?failed to generate|this prompt might violate|your prompt (?:might |may )?violate|you have not been charged|I (?:can't|cannot) generate (?:the|this) video.*third.party content providers)/i.test(line))
    ||statusLines.find(line=>/^failed$/i.test(line));
   const failed=!!failureReason||!!scope.querySelector('[class*="generation-error"]');
   const videoSources=[...tile.querySelectorAll('video')].some(e=>!!(e.currentSrc||e.getAttribute('src')));

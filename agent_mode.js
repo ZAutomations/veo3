@@ -447,9 +447,9 @@ function retryFn() {
     // The specific Veo failure wording, NOT a bare /error/ - that appears in
     // unrelated UI and would make every page look broken.
     const FAIL = /audio generation failed|failed to generate|generation failed|something went wrong|try a different prompt|this prompt (?:might|may|could) violate|policies about generating|content polic|reputational risk|misrepresent(?:ing|ation of)? current events|third.party content providers/i;
-    const POLICY = /this prompt (?:might|may|could) violate|policies about generating|content polic|policy refusal|violates? (?:our )?(?:policy|policies|guidelines)|reputational risk|misrepresent(?:ing|ation of)? current events|third.party content providers/i;
+    const POLICY = /this prompt (?:might|may|could) violate|policies about generating|content polic|policy refusal|violates? (?:our )?(?:policy|policies|guidelines)|reputational risk|misrepresent(?:ing|ation of)? current events|third.party content providers|(?:result|generation) was blocked because it may include a prominent person/i;
     const policyScopes = [...new Set(document.querySelectorAll(
-        '.chat-error-card, [class*=error-tile], [class*=generation-error], [class*=media-error], [role=alert], .messages-list .message-row, [class*=message-row]'))]
+        'flow-video-tile, .chat-error-card, [class*=error-tile], [class*=generation-error], [class*=media-error], [role=alert], .messages-list .message-row, [class*=message-row]'))]
         .filter(vis).filter(el => POLICY.test(el.innerText || el.textContent || ''));
     const scopes = [...new Set(document.querySelectorAll('flow-video-tile, [class*=error-tile], [class*=generation-error], [class*=media-error], .chat-error-card'))]
         .filter(vis).filter(el => FAIL.test(el.innerText || el.textContent || '')
@@ -623,18 +623,39 @@ async function reviewFailedBatch(page, snapshot, {explicitRetry=false}={}) {
     const pending=missingScenes.pendingSubmission(submissionFile,snapshot);
     const recoveryControl=require('./agent_recovery_control');
     const unobserved=explicitRetry&&missingScenes.unobservedRetry(pending,snapshot);
+    const owned=missingScenes.recoveryOwnsRetries(submissionFile);
+    const confirmedNumber=Number(flag('--confirm-missing-scene', '0'));
+    const reviewedFile=flag('--reviewed-visual-file',null);
+    const reviewedRefusal=reviewedFile&&await page.evaluate(() => {
+        const messages=[...document.querySelectorAll('flow-video-tile')]
+            .filter(tile=>tile.getClientRects().length)
+            .flatMap(tile=>(tile.innerText||'').split('\n'))
+            .filter(line=>/^This result was blocked because it may include a prominent person\./i.test(line.trim()));
+        return messages.length===1?messages[0].trim():'';
+    });
+    const reviewedRetry=explicitRetry&&typeof reviewedFile==='string'&&
+        /blocked because it may include a prominent person/i.test(reviewedRefusal||'')&&
+        owned?.status==='confirmed'&&owned.attempt===2&&owned.numbers.length===1&&
+        owned.numbers[0]===confirmedNumber&&snapshot.mediaTiles?.project_scan_complete===true&&
+        !snapshot.mediaTiles?.agent_busy&&snapshot.mediaTiles?.generating_video_tile===0&&
+        snapshot.mediaTiles?.failed_video_tile===1;
+    const confirmedRetry=explicitRetry&&confirmedNumber>0&&owned?.status==='confirmed'&&owned.attempt===1&&
+        owned.numbers.length===1&&owned.numbers[0]===confirmedNumber&&
+        snapshot.mediaTiles?.project_scan_complete===true&&snapshot.mediaTiles?.agent_busy===false&&
+        snapshot.mediaTiles?.generating_video_tile===0&&snapshot.mediaTiles?.failed_video_tile===0;
     if(pending&&!unobserved){
         log('A missing-scene/safety-review submission is already pending. Not sending a duplicate while its result is unconfirmed.');
         return false;
     }
-    if(missingScenes.recoveryOwnsRetries(submissionFile)&&!unobserved){
+    if(owned&&!unobserved&&!confirmedRetry&&!reviewedRetry){
         recoveryControl.assertRecoverable(snapshot,submissionFile);
         return false;
     }
-    const refusal=recoveryControl.latestRefusal(snapshot);
+    const refusal=reviewedRetry?reviewedRefusal:recoveryControl.latestRefusal(snapshot);
     // An idle grid with missing clips belongs to normal scene recovery. That
     // route verifies the composer, model, and reference/voice attachments.
-    if(!refusal&&snapshot.mediaTiles?.failed_video_tile===0)return false;
+    if(confirmedRetry&&refusal)throw Error('FLOW_REVIEW_REQUIRED: A policy refusal is visible. Scene recovery needs review before another submission.');
+    if(!refusal&&snapshot.mediaTiles?.failed_video_tile===0&&!confirmedRetry)return false;
     if(refusal)log(`Policy refusal reason captured from Flow: ${refusal}`);
     if(/third.party content providers/i.test(refusal)){
         let wolfPreset=false;
@@ -660,6 +681,9 @@ async function reviewFailedBatch(page, snapshot, {explicitRetry=false}={}) {
         verifyUnobserved:unobserved?()=>readProjectSnapshot(page,true):undefined,
     });
     if(!plan){log('Retry preflight: all scenes in the saved batch already have a verified ready asset. No retry submitted.');return false;}
+    if((confirmedRetry||reviewedRetry)&&(plan.missing.length!==1||plan.missing[0]!==confirmedNumber)){
+        throw Error('RECOVERY_REVIEW_REQUIRED: The live audit does not match the scene authorized for retry.');
+    }
     if (refusal && (plan.missing.length !== 1 || snapshot.mediaTiles?.failed_video_tile !== 1)) {
         throw Error('FLOW_REVIEW_REQUIRED: Cannot isolate one failed scene for the confirmed policy refusal. No revision submitted.');
     }
@@ -676,12 +700,13 @@ async function reviewFailedBatch(page, snapshot, {explicitRetry=false}={}) {
             'Submit at most one compliant replacement for the verified scene. If it fails or is refused, report the result and stop. Do not retry, delete, or replace any tile.')
         : plan.prompt;
     let mcpRevision = '';
-    if (refusal) {
+    const prominentPersonRefusal=/blocked because it may include a prominent person/i.test(refusal);
+    if (refusal && (!prominentPersonRefusal || reviewedRetry)) {
         const story = JSON.parse(fs.readFileSync(storyFile, 'utf8'));
         const number = plan.missing[0];
         const scene = story.scenes[number - 1];
         const seconds = Number(scene.seconds || story.scene_seconds);
-        const revised = await require('./ingredients_revision_author').authorVidsRevision({
+        const revised = reviewedRetry ? fs.readFileSync(reviewedFile,'utf8').trim() : await require('./ingredients_revision_author').authorVidsRevision({
             story, sceneNumber:number, aspect:story.aspect_ratio || story.aspect || '9:16', seconds, refusal,
         });
         if (revised) {
@@ -689,14 +714,21 @@ async function reviewFailedBatch(page, snapshot, {explicitRetry=false}={}) {
                 + '\nUse this replacement as the visual plan for this exact scene only. Keep established safe assets and approved audio.';
         }
         const current = await readProjectSnapshot(page, true);
-        if (recoveryControl.latestRefusal(current) !== refusal || current.mediaTiles?.agent_busy ||
+        if ((!reviewedRetry && recoveryControl.latestRefusal(current) !== refusal) || current.mediaTiles?.agent_busy ||
             current.mediaTiles?.generating_video_tile ||
             current.mediaTiles?.ready_video_tile !== snapshot.mediaTiles?.ready_video_tile ||
             current.mediaTiles?.failed_video_tile !== snapshot.mediaTiles?.failed_video_tile) {
             throw Error('FLOW_REVIEW_REQUIRED: The project changed while the revision was being prepared. No scene resubmitted.');
         }
     }
-    const prompt=recoveryPrompt+refusalContext+mcpRevision+'\n\n'+require('./agent_policy_recovery')+'\n\nRECOVERY AUDIT AND REFERENCE TOOLS: Before submitting anything, inspect this batch and report each requested scene ID as completed, generating, failed with its actual displayed reason, or missing; verify the audit again immediately before generation. Preserve every completed or generating clip. For an explicit policy refusal, identify the exact rejected scene and its actual refusal reason, then make one substantive compliant revision only to that scene. Change the element the refusal actually concerns; do not blindly replace characters, remove the topic, or replay the same prompt. For a prominent-person/likeness refusal, use a clearly non-identifiable, original visual treatment that does not reproduce the person; retain factual narration only when allowed. If the text, attached reference, or subject cannot be made compliant without changing the story materially, stop and report the exact issue instead of attempting a workaround. For non-policy failures, preserve the original prompt and use the individual failed-clip retry when available. Keep the original scene ID, style, facts, narration, model, resolution, ratio and duration except for the minimum change required for compliance. Inspect the project reference library and attach only the matching required character/location images and established voice for the affected scene; verify each attachment before generation. Reuse safe existing matching references; never duplicate, attach irrelevant assets, or reuse a reference implicated in the refusal. Report exact missing references if safe attachment is unavailable. Submit only individually verified missing/refused scenes once within the saved safety-review limit, track each result and asset ID, and never repeat the full batch or successful clips. If a revised scene is refused again, stop for manual review.';
+    const prompt=reviewedRetry
+        ? require('./agent_scene_ids').inject('Scene '+confirmedNumber+'\n'+
+            'Generate exactly one 10-second 9:16 clip for this scene using Omni 1.2 Flash. Keep all completed clips. Use the established Orus narration voice and the reviewed asset-free visual plan below. Verify the generated result and stop after this single attempt.\n'+
+            fs.readFileSync(reviewedFile,'utf8').trim(),JSON.parse(fs.readFileSync(storyFile,'utf8')))
+        : prominentPersonRefusal
+            ? 'Scene '+plan.missing[0]+' failed with this Flow message: '+JSON.stringify(refusal)+
+                '. In this project, revise only that scene to remove any recognizable depiction or imitation of a real person, and submit one compliant replacement. Keep its existing scene asset ID, duration, aspect ratio and approved narration when allowed. Keep all other clips. If the replacement is refused, stop and report the reason.'
+            : recoveryPrompt+refusalContext+mcpRevision+'\n\n'+require('./agent_policy_recovery')+'\n\nRECOVERY AUDIT AND REFERENCE TOOLS: Before submitting anything, inspect this batch and report each requested scene ID as completed, generating, failed with its actual displayed reason, or missing; verify the audit again immediately before generation. Preserve every completed or generating clip. For an explicit policy refusal, identify the exact rejected scene and its actual refusal reason, then make one substantive compliant revision only to that scene. Change the element the refusal actually concerns; do not blindly replace characters, remove the topic, or replay the same prompt. For a prominent-person/likeness refusal, use a clearly non-identifiable, original visual treatment that does not reproduce the person; retain factual narration only when allowed. If the text, attached reference, or subject cannot be made compliant without changing the story materially, stop and report the exact issue instead of attempting a workaround. For non-policy failures, preserve the original prompt and use the individual failed-clip retry when available. Keep the original scene ID, style, facts, narration, model, resolution, ratio and duration except for the minimum change required for compliance. Inspect the project reference library and attach only the matching required character/location images and established voice for the affected scene; verify each attachment before generation. Reuse safe existing matching references; never duplicate, attach irrelevant assets, or reuse a reference implicated in the refusal. Report exact missing references if safe attachment is unavailable. Submit only individually verified missing/refused scenes once within the saved safety-review limit, track each result and asset ID, and never repeat the full batch or successful clips. If a revised scene is refused again, stop for manual review.';
     log(`Retry preflight verified existing assets twice. Keeping completed scenes ${plan.completed.join(', ')||'(none)'}; submitting ONLY missing scenes ${plan.missing.join(', ')} from batch ${plan.from}-${plan.to}.`);
     await require('./agent_composer').pasteAgentPrompt(page,installAgentEditor,prompt,{log,wait});
     const target=await page.evaluate(require('./agent_submission').verifiedSubmissionTarget,{text:prompt,references:0});

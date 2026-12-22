@@ -46,7 +46,12 @@ function videoInfo(file,target=720){
  if(!validation.ok)throw Error(validation.why);
  const p=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','json',file],{encoding:'utf8',timeout:30000,windowsHide:true}));
  const stream=p.streams?.[0];
- if(!stream||(target===null?Math.min(stream.width,stream.height)<720:Math.min(stream.width,stream.height)!==target))throw Error(`Upscaled file is ${stream?.width||'?'}x${stream?.height||'?'}, not ${target===null?'a supported HD output':target+'p'}. File kept for review.`);
+ if(!stream||(target===null?Math.min(stream.width,stream.height)<720:Math.min(stream.width,stream.height)!==target)){
+  const error=Error(`Upscaled file is ${stream?.width||'?'}x${stream?.height||'?'}, not ${target===null?'a supported HD output':target+'p'}. File kept for review.`);
+  const shortSide=Math.min(stream?.width,stream?.height);
+  if(shortSide>0&&shortSide<target)error.code='DOWNLOAD_UNDERSIZED';
+  throw error;
+ }
  return {...validation,width:stream.width,height:stream.height,sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')};
 }
 function verifiedExisting(entry,job,out,project,allowNative720=false,target=720,version='upscaled'){
@@ -393,12 +398,17 @@ class UpscaledDownloader{
     return await this.group(jobs,receipts);
    }
    this.log(`Upscaled downloads: up to ${workers.length} verified scene transfers in parallel.`);
+   const undersized=[];
    let stopped=false;
    const results=await Promise.allSettled(workers.map(async worker=>{
     while(!stopped&&queue.length){
      const job=queue.shift();
      try{await worker.group([job],receipts);}
      catch(error){
+      if(error.code==='DOWNLOAD_UNDERSIZED'&&this.downloadVersion==='upscaled'){
+       this.log(`Scene ${job.number}: ${error.message} Retrying on the original project tab.`);
+       undersized.push(job);worker.activeDownload=null;continue;
+      }
       if(['PARALLEL_ASSET_UNAVAILABLE','DOWNLOAD_CANCELED','DOWNLOAD_NOT_STARTED','DOWNLOAD_TIMEOUT'].includes(error.code)){this.log(`Scene ${job.number}: ${error.code}; keeping completed clips and deferring this transfer for serial retry.`);serial.push(job);worker.activeDownload=null;continue;}
       if(error.code==='DOWNLOAD_VERSION_UNAVAILABLE'){
        worker.unavailable=(worker.unavailable||[]).concat(error);
@@ -412,6 +422,7 @@ class UpscaledDownloader{
    if(rejected)throw rejected.reason;
    await Promise.allSettled(tabs.splice(0).map(page=>page.close()));
    this.downloadFrames.clear();
+   serial.push(...undersized);
    if(serial.length){
     this.log(`Parallel transfers need serial recovery for ${serial.length} scene(s); retrying only those from the original project tab.`);
     await this.group(serial,receipts);

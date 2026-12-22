@@ -43,7 +43,9 @@ function visual(story,s){
  return s.shots.map((shot,i)=>{
   const local=labels.filter(x=>x.shotIndex===i);
   const callout=local.length?` REQUIRED MAP LABELS: at ${local.map(x=>`${x.time.toFixed(1)}s pop exact, correctly spelled label “${x.label}” anchored to ${x.where}`).join('; at ')}. Put each label beside its correct landmass, flat and readable; point to that coast with a short glowing ring/leader and hold the label on screen. Do not substitute a route line, coastline highlight, or icon for these words.`:'';
-  const direction=story.preset_id==='map-animation-new'?shot.visual.replace(/Natural 2\.5D atlas terrain and ordinary blue water/gi,'Electric cobalt water and vivid emerald, jade and gold terrain'):shot.visual;
+  const direction=story.preset_id==='map-animation-new'
+   ?shot.visual.replace(/Natural 2\.5D atlas terrain and ordinary blue water/gi,'Electric cobalt water and vivid emerald, jade and gold terrain')
+   :require('./fast_camera_rhythm').mapShot(shot,i,s.shots.length);
   return `SHOT ${i+1} (${shot.start_seconds}-${shot.end_seconds}s): ${direction}${callout}`;
  }).join('\n');
 }
@@ -84,7 +86,7 @@ function scene(story,index,{aspect=story.aspect_ratio,seconds=8}={}){
   story.source_faithful_pacing&&seconds===10
    ?'SOURCE-FAITHFUL NARRATION: Read the exact supplied line naturally. Maximum 30 words. Use remaining time for the visual hold and ambient sound. Do not add, repeat or rush words.'
    :require('./narration_pace').lock(seconds),
-  require('./geography_background_prompt').cameraPlan(s,seconds,story.preset_id==='map-animation-new')?.text||'',
+  story.preset_id==='map-animation-new'?require('./geography_background_prompt').cameraPlan(s,seconds,true)?.text||'':'',
   visual(story,s),
   `NARRATION: One consistent off-screen narrator (${story.narrator_voice||'clear energetic documentary voice'}). Read exactly: ${JSON.stringify(s.script_line)}. No character dialogue.`,
   `SOUND: ${s.sound||'None'}. REQUIRED BADGE POPUP SFX: ${require('./geography_overlay_contract').cues(s,seconds).map(c=>`${c.time.toFixed(1)}s (align to "${c.phrase}"): distinct audible entry popup with perfectly round ${c.icon} medallion, spring bounce + multicolour neon rim; on its exit, audible short swoosh with ring contraction and shrink-out`).join('; ')||'Pair every round icon/badge/sign spring-bounce entrance with a distinct audible popup and every contracting shrink-out exit with a short audible swoosh.'} CALLOUT SFX CUES, distinct from the BGM: ${calloutSound(story,s)}. Make these short effects audible under, never over, narration; keep the supplied BGM identity and level.`,

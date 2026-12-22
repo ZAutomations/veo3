@@ -597,10 +597,25 @@ class Veo3FlowNewUI {
         if (r.missingCast.length) {
             log(`   (no reference image declared for: ${r.missingCast.join(', ')})`);
         }
-        if (r.overCap) {
-            log(`   ${r.refs.length} refs for this scene, over the model's ${MAX_INGREDIENTS} - some may be ignored`);
+        let refs = r.refs;
+        if (r.overCap && this.story?.generic_ready_import && scene.shots?.length) {
+            // Generic imports list the full cast on every scene. Use the
+            // actual timed staging and speakers to identify the opening cast.
+            const staged = [scene.start_state, ...scene.shots.map(shot => shot.visual), scene.end_state]
+                .filter(Boolean).join(' ').toLowerCase();
+            const speakers = new Set((scene.dialogue || []).map(turn => turn.speaker.toLowerCase()));
+            const active = refs.filter(ref => ref.kind !== 'place' && (
+                speakers.has(ref.name.toLowerCase()) ||
+                new RegExp('(?:^|[^\\p{L}\\p{N}])' +
+                    ref.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+                    '(?=$|[^\\p{L}\\p{N}])', 'u').test(staged)
+            ));
+            if (active.length) refs = refs.filter(ref => ref.kind === 'place' || active.includes(ref));
         }
-        return r.refs;
+        if (refs.length > MAX_INGREDIENTS) {
+            log(`   ${refs.length} refs for this scene, over the model's ${MAX_INGREDIENTS} - some may be ignored`);
+        }
+        return refs;
     }
 
     // What is actually in the prompt box right now: its plain text (an attached
@@ -1049,7 +1064,8 @@ async uploadRefViaSendKeys(filePath) {
         // "+" click shut it, and the log read "+ clicked but asset list not
         // rendered (attempt 1/4)" four times before the scene gave up.
         const isOpen = () => this.evalJs(() =>
-            !!document.querySelector('cdk-virtual-scroll-viewport[aria-label="Asset list"]'));
+            [...document.querySelectorAll('cdk-virtual-scroll-viewport[aria-label="Asset list"], .asset-list-viewport')]
+                .some(viewport => viewport.getClientRects().length && !viewport.closest('[aria-hidden="true"]')));
         const ready = async () => {
             if (this.opts.lastFrameIngredients) {
                 const clear = await this.page.$('.cdk-overlay-container button[aria-label="Clear search"]');
@@ -1120,8 +1136,8 @@ async uploadRefViaSendKeys(filePath) {
         if (!list.length) return 'no-name';
         const LOCATE = (names, imagesOnly) => {
             const keys = names.map(s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean);
-            const vp = document.querySelector('cdk-virtual-scroll-viewport[aria-label="Asset list"]')
-                    || document.querySelector('.asset-list-viewport');
+            const vp = [...document.querySelectorAll('cdk-virtual-scroll-viewport[aria-label="Asset list"], .asset-list-viewport')]
+                .find(viewport => viewport.getClientRects().length && !viewport.closest('[aria-hidden="true"]'));
             if (!vp) return { state: 'no-picker' };
             const items = [...vp.querySelectorAll('button.asset-item')];
             const hit = items.find(b => {
@@ -1170,9 +1186,10 @@ async uploadRefViaSendKeys(filePath) {
             if (st.state === 'no-picker') return st.state;
             if (st.state === 'already') return 'already';
             if (st.state === 'hit') {
-                const handles = await this.page.$$('cdk-virtual-scroll-viewport[aria-label="Asset list"] button.asset-item');
+                const handles = await this.page.$$('cdk-virtual-scroll-viewport[aria-label="Asset list"] button.asset-item, .asset-list-viewport button.asset-item');
                 let hit = null;
                 for (const h of handles) {
+                    if (!await h.evaluate(el => !!el.getClientRects().length && !el.closest('[aria-hidden="true"]')).catch(() => false)) continue;
                     const title = await h.$eval('.asset-title', e => (e.textContent || '').trim()).catch(() => '');
                     if (title === st.key) { hit = h; break; }
                 }
@@ -1215,7 +1232,8 @@ async uploadRefViaSendKeys(filePath) {
         // Godwin replaces Godwin (asset-item-active moves to the new row), so
         // each ingredient must be applied in its own picker transaction.
         const attachedNames = new Set();
-        for (const ref of want) {
+        const ordered = [...want.filter(ref => ref.kind === 'place'), ...want.filter(ref => ref.kind !== 'place')];
+        for (const ref of ordered) {
             let landed = false;
             if (this.opts.lastFrameIngredients) {
                 const state = await this.ingredientChipState();
@@ -1241,7 +1259,12 @@ async uploadRefViaSendKeys(filePath) {
                     log(`      ${ref.name}: ingredient picker did not open`);
                     continue;
                 }
-                const picked = await this.findAssetItem(refAliases(ref, this.characterReferences));
+                const aliases = refAliases(ref, this.characterReferences);
+                let picked = await this.findAssetItem(aliases);
+                if (picked === 'no-picker' && await this.openAssetPicker()) {
+                    log(`      ${ref.name}: reopened asset picker; using the already named reference`);
+                    picked = await this.findAssetItem(aliases);
+                }
                 log(`      ${ref.name}: ${picked}`);
                 if (picked !== 'already' && picked !== 'clicked') {
                     await this.closeStrayOverlay();
@@ -1373,6 +1396,22 @@ async uploadRefViaSendKeys(filePath) {
             this.skipRefs=false;this.opts.noUploadRefs=true;this._refsGenerated=true;
             log('Reusing existing project reference images; attaching them to clip 1 without uploading or regenerating them.');
         }
+        const required = this.refsOnClip1 && !handoff?.standaloneRevision ? this.refsFor(scene) : [];
+        const places = required.filter(ref => ref.kind === 'place');
+        if (places.length && this._refsGenerated) {
+            const GR = require('./generate_refs');
+            const recovery = require('./reference_project_recovery');
+            const project = this.page.url().split('?')[0];
+            for (const place of places) {
+                const receipt = require('./reference_generation_receipt').receiptFor(project, place);
+                const result = await recovery.auditExisting(this.page, this.storyRefs, this.storyRefs.indexOf(place),
+                    receipt, GR.tileName, GR.renameNewest, log);
+                if (!result?.ok) {
+                    throw Error('RECOVERY_REVIEW_REQUIRED: ' + (result?.why ||
+                        'Could not verify the saved location "' + place.name + '" after opening the project. No new reference submitted.'));
+                }
+            }
+        }
         // prompt box must be the "What do you want to create?" one
         if (this.opts.videoModel || this.opts.aspect || this._refsGenerated) {
             await require('./ingredients_setup').prepareVideo(this.page, {
@@ -1398,12 +1437,16 @@ async uploadRefViaSendKeys(filePath) {
         const brightInitial = require('./location_style').withBrightLocation(this.story, initialAudio);
         const directedInitial = require('./dialogue_shot_plan').shotPlan(this.story, scene);
         if (handoff?.standaloneRevision) await this.typePrompt(scene.veo3_prompt, { identity:false });
-        else await this.typePrompt(directedInitial ? directedInitial.prompt : require('./ingredients_camera').ingredientsCameraPrompt(this.story, scene, brightInitial));
+        else {
+            const prepared = directedInitial ? directedInitial.prompt : require('./ingredients_camera').ingredientsCameraPrompt(this.story, scene, brightInitial);
+            await this.typePrompt(handoff?.frame
+                ? require('./extend_prompts').immediateContinuation('Use the attached last-frame image as the exact opening composition. Keep the current scene’s spoken lines and sound cues.\n' + prepared)
+                : prepared);
+        }
         // The sheets attached to clip 1 as well, when asked for. See the
         // refsOnClip1 comment in the constructor.
         if (this.refsOnClip1 && !handoff?.standaloneRevision) {
-            const required = this.refsFor(scene);
-            const attached = await this.selectRefsForScene(scene, handoff?.sceneNumber || 1);
+            const attached = await this.selectRefsForScene(scene, handoff?.sceneNumber || 1, required);
             if (!this.skipRefs && required.length && !attached) {
                 throw Error(`Scene ${sceneNumber}: required ingredients were not all attached; generation was not started.`);
             }
@@ -2018,6 +2061,10 @@ async uploadRefViaSendKeys(filePath) {
             await wait(CONFIG.timelinePollMs);
         }
         if (failedEarly) throw new Error(`Scene ${sceneNum} generation FAILED (page reported an error)`);
+        const pending = this.omniContinuationCheckpoint();
+        if (pending?.scene === sceneNum && !pending.completed) {
+            return this.waitForPendingOmni(sceneNum, pending);
+        }
         throw new Error(`Scene ${sceneNum}: TIMEOUT waiting for generation`);
     }
     // The timeline scrolls horizontally and is usually zoomed IN, so pinning
@@ -2141,13 +2188,36 @@ async uploadRefViaSendKeys(filePath) {
         log(`   WARN: could not select newest completed clip (${pt.index}/${pt.count})`);
         return false;
     }
-async doExtendScene(scene, sceneNum) {
-        const completedAtEntry = await this.countCompletedClips();
+    async waitForPendingOmni(sceneNum, pending) {
+        const deadline = Date.now() + 60000;
+        while (pending.scene === sceneNum && pending.previous === sceneNum - 1 &&
+               pending.endState === this.scenes[sceneNum - 1]?.end_state && Date.now() < deadline) {
+            const state = await this.readState();
+            if (state?.creditsOut) throw Error('CREDITS_EXHAUSTED');
+            if (state?.failed) break;
+            if (state && !state.generating) {
+                const result = await this.inspectOmniCombined();
+                const saved = this.omniContinuationCheckpoint();
+                if (result?.count === sceneNum && saved?.completed && saved.scene === sceneNum &&
+                    saved.url === pending.url && saved.observedSeconds === result.seconds) {
+                    return result.seconds;
+                }
+            }
+            await wait(CONFIG.timelinePollMs);
+        }
+        throw Error(`RECOVERY_REVIEW_REQUIRED: Omni Scene ${pending.scene} already has a submitted continuation checkpoint. Wait for its result before retrying; no duplicate was submitted.`);
+    }
+
+    async doExtendScene(scene, sceneNum) {
         const expectedBefore = sceneNum - 1;
         const pending = this.omniContinuationCheckpoint();
         if (pending && !pending.completed && pending.scene >= sceneNum) {
-            throw Error(`RECOVERY_REVIEW_REQUIRED: Omni Scene ${pending.scene} already has a submitted continuation checkpoint. Wait for its result before retrying; no duplicate was submitted.`);
+            const seconds = await this.waitForPendingOmni(sceneNum, pending);
+            this.okScenes.push(sceneNum);
+            this._countClip();
+            return seconds;
         }
+        const completedAtEntry = await this.countCompletedClips();
         if (completedAtEntry !== expectedBefore) {
             throw new Error(`scene ${sceneNum}: timeline has ${completedAtEntry} completed clips; expected ${expectedBefore}. ` +
                 'Stopping before another prompt is added.');
@@ -2549,7 +2619,7 @@ async doExtendScene(scene, sceneNum) {
             const msg = e.message || String(e);
             // A drained account cannot make the remaining scenes either -
             // bubble up so run() can export what exists and hand over.
-            if (/CREDITS_EXHAUSTED|RECOVERY_REVIEW_REQUIRED/.test(msg)) throw e;
+            if (/CREDITS_EXHAUSTED|RECOVERY_REVIEW_REQUIRED|FLOW_UNUSUAL_ACTIVITY/.test(msg)) throw e;
             log(`\n   SCENE ${sceneNum} attempt failed: ${msg}`);
             // Rethrow and let processSceneWithRetry decide whether this was
             // the last attempt. Recording the failure here would leave a note
@@ -2576,7 +2646,7 @@ async doExtendScene(scene, sceneNum) {
                 return true;
             } catch (e) {
                 const msg = e.message || String(e);
-                if (/CREDITS_EXHAUSTED|RECOVERY_REVIEW_REQUIRED:/.test(msg)) throw e;
+                if (/CREDITS_EXHAUSTED|RECOVERY_REVIEW_REQUIRED:|FLOW_UNUSUAL_ACTIVITY/.test(msg)) throw e;
                 lastMsg = msg;
                 // These failures happen before a generation was safely
                 // submitted. Repeating clicks cannot repair a missing asset or
@@ -2643,6 +2713,9 @@ ${'='.repeat(70)}
     async run() {
         banner('🎬 VEO3 FLOW NEW-UI ENGINE');
         await this.loadScenes();
+        if (this.opts.lastFrameIngredients && !this.opts.refsOnly) {
+            require('./ingredients_last_frame').validateStory(this);
+        }
         await this.initializeFailedPromptsLog();
         require('./ingredients_resume_start').checkModel(this.opts);
         if (!this.opts.refsOnly && !this.opts.exportOnly

@@ -110,11 +110,24 @@ function extractFrame(video, frame) {
     fs.renameSync(temp, frame);
 }
 
-async function run(engine, log) {
+function validateStory(engine) {
     if (!/omni/i.test(engine.opts.videoModel || '')) stop('Last-frame Ingredients requires Omni Flash 1.2.');
-    if (engine.story.narrated !== false || engine.scenes.some(s => s.dialogue?.length)) {
-        stop('Last-frame Ingredients currently supports visual stories with no narration or dialogue.');
-    }
+}
+
+function scenePrompt(engine, n) {
+    const scene = engine.scenes[n - 1];
+    if (n === 1) return scene.veo3_prompt;
+    const spokenStory = engine.story.narration_scope === 'dialogue' ||
+        engine.story.narrated !== false || engine.scenes.some(s => s.dialogue?.length);
+    // A frame ingredient carries no audio. Use the complete per-scene prompt
+    // for spoken stories so dialogue, native narration and sound cues survive.
+    const next = spokenStory ? scene.veo3_prompt : engine.extendPrompts?.[n] || scene.veo3_prompt;
+    if (!String(next || '').trim()) stop(`Scene ${n} has no prompt for last-frame continuation.`);
+    return 'The last-frame ingredient shows the exact opening composition. Match it before continuing.\n' + next;
+}
+
+async function run(engine, log) {
+    validateStory(engine);
     const project = require('./flow_project').normalizeProjectUrl(engine.projectUrl || engine.page.url());
     if (!project) stop('Open an existing Flow project or enable Create a new project.');
     engine.projectUrl = project;
@@ -133,14 +146,9 @@ async function run(engine, log) {
     const label = n => 'scene-' + String(n).padStart(2, '0');
     const videoPath = n => path.join(folder, label(n) + '.mp4');
     const framePath = n => path.join(folder, label(n) + '-last-frame.png');
-    const prompts = engine.extendPrompts;
-    if (engine.scenes.slice(1, engine.toScene).some((_, i) => !prompts[i + 2])) {
-        stop('The story lacks continuation prompts for the requested scenes.');
-    }
     for (let n = engine.opts.resumeAuto ? 1 : engine.fromScene; n <= engine.toScene; n++) {
         const source = engine.scenes[n - 1];
-        const prompt = n === 1 ? source.veo3_prompt
-            : 'The last-frame ingredient shows the exact opening composition. Match it before continuing.\n' + prompts[n];
+        const prompt = scenePrompt(engine, n);
         const hash = require('crypto').createHash('sha256').update(prompt).digest('hex');
         if (checkpoint[n] && checkpoint[n].hash !== hash) stop('The saved scene prompt changed. Start a new Flow project for this revision.');
         if (fs.existsSync(videoPath(n))) {
@@ -208,6 +216,7 @@ async function run(engine, log) {
                 await first.openCompleted(engine, tile, { log });
             } else {
                 const opening = n === 1 && engine.story.preset_id === 'reference-emotional-fantasy-drama'
+                    && engine.story.narrated === false && !source.dialogue?.length
                     ? [
                         `One ${engine.sceneSeconds}-second ${engine.opts.aspect || engine.story.aspect || '9:16'} original cinematic fantasy scene.`,
                         engine.story.reference_preset?.style || 'Cinematic 3D fantasy with readable character reactions.',
@@ -219,7 +228,7 @@ async function run(engine, log) {
                         'Maintain the approved original character designs. No narration, dialogue, singing, music, logos or on-screen text.',
                     ].filter(Boolean).join('\n')
                     : prompt;
-                await submit(n === 1 ? opening : require('./extend_prompts').immediateContinuation(prompts[n]));
+                await submit(n === 1 ? opening : prompt);
             }
         } catch (initialError) {
             let error = initialError;
@@ -300,11 +309,13 @@ async function run(engine, log) {
     if (engine.opts.join) {
         const files = Array.from({ length: engine.toScene }, (_, index) => videoPath(index + 1));
         if (!files.every(f => fs.existsSync(f))) stop('The sequence is incomplete. Available clips are preserved.');
+        const { storyTitleBase, fullVoiceoverMediaFolder } = require('./story_output_name');
+        const output = path.join(fullVoiceoverMediaFolder(engine.jsonFilePath), storyTitleBase(engine.jsonFilePath) + '.mp4');
         execFileSync(process.execPath, [path.join(__dirname, 'join_clips.js'), folder, '--order',
-            files.map(f => path.basename(f)).join(','), '--out', path.join(folder, 'Joined.mp4'),
+            files.map(f => path.basename(f)).join(','), '--out', output,
             '--story-json', engine.jsonFilePath], { stdio: 'inherit' });
     }
     log('Last-frame Ingredients clips: ' + folder);
 }
 
-module.exports = { run, extractFrame };
+module.exports = { run, extractFrame, validateStory, scenePrompt };

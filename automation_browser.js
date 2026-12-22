@@ -59,7 +59,7 @@ function launchPlan(account){
 async function occupied(url){
  return new Promise(resolve=>{const s=net.connect({host:url.hostname,port:Number(url.port)||80});s.setTimeout(1200);s.once('connect',()=>{s.destroy();resolve(true)});s.once('error',()=>resolve(false));s.once('timeout',()=>{s.destroy();resolve(false)});});
 }
-async function connectAutomationBrowser({browserURL='http://127.0.0.1:9222',account='',log=()=>{},timeout=30000,foregroundOnLaunch=false,connect,plan,spawn,portOccupied,wait=sleep}={}){
+async function connectAutomationBrowser({browserURL='http://127.0.0.1:9222',account='',log=()=>{},timeout=30000,foregroundOnLaunch=false,launchArgs=[],connect,plan,spawn,portOccupied,wait=sleep}={}){
  connect=connect||require('puppeteer').connect;
  const options={browserURL,defaultViewport:null};
  try{return await prepareBackground(await connect(options),log);}catch(initial){
@@ -72,7 +72,7 @@ async function connectAutomationBrowser({browserURL='http://127.0.0.1:9222',acco
   }
   const target=(plan||launchPlan)(account);
   log('Automation Chrome is closed; opening the configured profile automatically...');
-  const args=['--remote-debugging-port='+(url.port||9222),'--user-data-dir='+target.dir,'--profile-directory='+target.profile,'--no-first-run','--no-default-browser-check','--disable-blink-features=AutomationControlled','--window-size=1920,1080',...backgroundArgs];
+  const args=['--remote-debugging-port='+(url.port||9222),'--user-data-dir='+target.dir,'--profile-directory='+target.profile,'--no-first-run','--no-default-browser-check','--disable-blink-features=AutomationControlled','--window-size=1920,1080',...backgroundArgs,...launchArgs];
   const child=(spawn||require('child_process').spawn)(target.exe,args,{detached:true,stdio:'ignore',windowsHide:!foregroundOnLaunch});
   let launchError;child.on('error',e=>{launchError=e});child.unref();
   let last=initial;

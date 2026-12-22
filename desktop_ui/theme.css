@@ -114,6 +114,8 @@ dialog::backdrop{background:#0008}.dialog-icon{background:var(--hot);color:var(-
 
 /* Errors stay conspicuous in every theme while copied logs remain plain text. */
 #log .log-error{color:#ff6b72;font-weight:600}
+#log .log-mcp{color:#79b8ff;font-weight:600}
+#log .log-llm{color:#e6a3ff;font-weight:700}
 
 /* Saved-story status actions */
 .story-queue .button[data-story-done],

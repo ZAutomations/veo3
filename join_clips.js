@@ -336,17 +336,19 @@ ordered.forEach((f, i) => {
 });
 log('');
 log(`Total      : ${total ? total.toFixed(2) + 's (about ' + Math.round(total) + 's)' : 'unknown'}`);
-const storyTitleBase = require('./story_output_name').storyTitleBase;
-const outputTitle = storyTitleBase(path.dirname(path.resolve(DIR)));
+const { storyTitleBase, fullVoiceoverMediaFolder } = require('./story_output_name');
+const explicitStory = typeof flag('--story-json') === 'string' ? path.resolve(flag('--story-json')) : null;
+const storyFolder = explicitStory ? fullVoiceoverMediaFolder(explicitStory) : path.dirname(path.resolve(DIR));
+const outputTitle = storyTitleBase(explicitStory || storyFolder);
 const thumbnailNames = [...['',' English'].flatMap(suffix=>['.png','.jpg','.jpeg','.webp'].map(ext => `${outputTitle}${suffix}${ext}`)),
     'thumbnail_downloaded.png','thumbnail_downloaded.jpg','thumbnail_downloaded.jpeg','thumbnail_downloaded.webp'];
 const thumbnailCandidates = NO_THUMBNAIL ? [] : thumbnailNames
-    .map(name => path.join(path.dirname(path.resolve(DIR)), name)).concat(
+    .map(name => path.join(storyFolder, name)).concat(
         NO_THUMBNAIL ? [] : thumbnailNames.map(name => path.join(path.resolve(DIR),name)));
 let thumbnailPath = thumbnailCandidates.find(file => fs.existsSync(file) && fs.statSync(file).size > 2048) || null;
 if (!thumbnailPath && !NO_THUMBNAIL && !DRY_RUN) {
     // Manual Join must enforce the same preset-thumbnail step as batch download.
-    execFileSync(process.execPath, [path.join(__dirname,'ensure_story_thumbnail.js'), path.dirname(path.resolve(DIR))],
+    execFileSync(process.execPath, [path.join(__dirname,'ensure_story_thumbnail.js'), storyFolder],
         {stdio:'inherit',windowsHide:true,timeout:240000});
     thumbnailPath = thumbnailCandidates.find(file => fs.existsSync(file) && fs.statSync(file).size > 2048) || null;
 }
@@ -376,7 +378,6 @@ if (MISMATCH) {
 // --copy forces the stream copy even on a mismatch, for anyone who knows better.
 const FORCE_COPY = !!flag('--copy', false);
 let dialogueStory = false;
-const storyFolder = path.dirname(path.resolve(DIR));
 const storyFiles = fs.readdirSync(storyFolder).filter(f => /_story\.json$/i.test(f));
 if (storyFiles.length === 1) {
     try { dialogueStory = JSON.parse(fs.readFileSync(path.join(storyFolder, storyFiles[0]), 'utf8')).narration_scope === 'dialogue'; } catch {}
@@ -470,7 +471,7 @@ const listBody = ordered
 fs.writeFileSync(listPath, listBody, 'utf8');
 
 const outputBase = outputTitle + ' raw';
-const outPath = OUT_FLAG || path.join(path.dirname(path.resolve(DIR)),
+const outPath = OUT_FLAG || path.join(storyFolder,
     outputBase + (partialExport ? '_partial.mp4' : '.mp4'));
 // Keep the last complete export playable while the replacement is encoding.
 const workingPath = outPath.replace(/\.mp4$/i, '') + `.building_${process.pid}.mp4`;

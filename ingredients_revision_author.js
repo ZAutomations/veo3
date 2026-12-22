@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const isPolicyRefusal = message => /goes against our terms|(?:this )?prompt (?:might|may|could) violate|policies about generating|third.party content providers|reputational risk|misrepresent(?:ing|ation of)? current events|violat(?:es?|ion of) (?:our |the )?(?:(?:content|safety) )?polic(?:y|ies)|(?:blocked|refused|rejected) (?:by|for) (?:our )?(?:content |safety )?polic(?:y|ies)/i.test(message || '');
+const isPolicyRefusal = message => /(?:result|generation) was blocked because it may include a prominent person|goes against our terms|(?:this )?prompt (?:might|may|could) violate|policies about generating|third.party content providers|reputational risk|misrepresent(?:ing|ation of)? current events|violat(?:es?|ion of) (?:our |the )?(?:(?:content|safety) )?polic(?:y|ies)|(?:blocked|refused|rejected) (?:by|for) (?:our )?(?:content |safety )?polic(?:y|ies)/i.test(message || '');
 
 const review = message => Error('RECOVERY_REVIEW_REQUIRED: ' + message);
 

@@ -1,4 +1,5 @@
 const media=require('./single_clip_omni_media');
+const unusualActivity=reason=>/^(?:we(?:'ve| have)? (?:noticed|detected) (?:some )?)?unusual\s+activity\b/i.test(reason||'');
 function newlyCompleted(tiles,before=[],sceneNumber=1,{reconcileReload=false}={}){
  const previousIds=new Set(before.map(t=>t.assetId).filter(Boolean));
  const previousKeys=new Set(before.map(t=>t.key).filter(Boolean));
@@ -21,6 +22,7 @@ function newlyCompleted(tiles,before=[],sceneNumber=1,{reconcileReload=false}={}
  if(failures.length){
   const failure=failures[0];
   const reason=failure.failureReason || failure.text?.match(/^This prompt might violate[^.]*\./i)?.[0];
+  if(unusualActivity(reason))throw Error('FLOW_UNUSUAL_ACTIVITY: '+reason);
   const error=Error(`RECOVERY_REVIEW_REQUIRED: Flow reported a failed request for scene ${sceneNumber}. ${reason||'Check its existing tile before retrying.'}`);
   if(failures.length===1&&!fresh.some(t=>t.ready||t.busy))error.failedTile=failure;
   throw error;
@@ -47,4 +49,4 @@ async function openCompleted(engine,tile,{log=()=>{},wait=ms=>new Promise(r=>set
  }
  throw Error('RECOVERY_REVIEW_REQUIRED: First clip is already generated, but its editor did not open. Retry will reuse the existing clip, not generate it again.');
 }
-module.exports={newlyCompleted,clickTile,openCompleted,snapshot:media.snapshot};
+module.exports={newlyCompleted,clickTile,openCompleted,snapshot:media.snapshot,unusualActivity};

@@ -996,10 +996,8 @@ async function generateRefs(page, refs, opts = {}) {
             // film can proceed. Stop at the first unverified asset.
             break;
         }
+        if (result.imageKey) receipt.write({ status:'completed', imageKey:result.imageKey });
         if (result.alreadyNamed) {
-            const state=await page.evaluate(RI.referenceState);
-            const image=state.images.find(x=>x.tileIndex===result.tileIndex);
-            if(image)receipt.write({status:'completed',imageKey:image.key});
             made++;
             log(`  final audit confirmed the image is already named "${name}"; skipping rename.`);
             continue;
@@ -1008,9 +1006,6 @@ async function generateRefs(page, refs, opts = {}) {
         const ren = await renameNewest(page, name, result.tileIndex);
         if (ren.ok) {
             made++;
-            const state=await page.evaluate(RI.referenceState);
-            const image=state.images.find(x=>x.tileIndex===result.tileIndex);
-            if(image)receipt.write({status:'completed',imageKey:image.key});
             log(`  ok - tile renamed "${name}"${ren.verified ? ` (read back from the ${ren.verified})` : ''}`);
             // Worth saying out loud: the rename box is the authority, but if the
             // tile is still drawing the old label the later @mention has nothing
