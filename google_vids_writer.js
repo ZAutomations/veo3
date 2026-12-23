@@ -42,7 +42,7 @@ async function write(request, root = path.join(__dirname,'stories')) {
         const parsed = readImport(request.text);
         stories = Array.isArray(parsed) ? parsed : [parsed];
     } else {
-        const style = Object.fromEntries(['label','style','direction','camera','sound_style','narration_scope',
+        const style = Object.fromEntries(['label','style','direction','camera','sound_style','dialogue_delivery','narration_scope',
             'ready_script_mode','reference_cast','analysis_dna'].map(key => [key,preset[key]]));
         const keys = request.transport === 'web' ? [] : W.apiKeys();
         if (request.transport === 'api' && !keys.length) throw Error('Configure a Gemini API key or select AI Studio browser.');

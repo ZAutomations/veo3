@@ -209,3 +209,38 @@ button.button.primary:hover:not(:disabled){
   flex-wrap: wrap;
   margin: 4px 0 10px;
 }
+
+/* Shared by the integrated and standalone Google Vids views. */
+#view-form.vids-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.vids-workspace > .panel { min-width: 0; margin: 0; }
+.vids-workspace > .vids-options,
+.vids-workspace > .panel:has(.vids-story-fields) { grid-column: 1 / -1; }
+.vids-options h2 { margin: 0 0 10px; }
+.vids-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+}
+.vids-actions > .button { flex: 0 0 auto; white-space: nowrap; }
+.vids-story-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  align-items: start;
+}
+.vids-story-fields > .field { min-width: 0; margin: 0; }
+@media (max-width: 900px) {
+  .vids-story-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .vids-story-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vids-story-fields > .field:has(#vidsPresetFilter, #vidsStory) { grid-column: 1 / -1; }
+}

@@ -218,3 +218,23 @@ def repair_job(root, job_id, model, log, provider='codex'):
                 raise ValueError('Repair did not pass Studio regression checks. See ' + str(folder / 'verification.log'))
     log(f'Auto Repair [{outcome["outcome"]}]: {outcome["summary"][:1200]}')
     return outcome
+
+
+if __name__ == '__main__':
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('job_id')
+    parser.add_argument('provider', choices=PROVIDERS)
+    parser.add_argument('--model', default='')
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding='utf-8')
+    try:
+        outcome = repair_job(Path(__file__).resolve().parent, args.job_id, args.model, print, provider=args.provider)
+        print('STUDIO_REPAIR_RESULT ' + json.dumps(outcome))
+    except subprocess.TimeoutExpired:
+        print('Auto Repair timed out. Review the repair trace and workspace before retrying.')
+        sys.exit(1)
+    except Exception as exc:
+        print('Auto Repair needs attention: ' + str(exc))
+        sys.exit(1)

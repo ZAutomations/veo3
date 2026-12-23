@@ -77,6 +77,11 @@ function run(request){
     line:clipNumber?s.clips[clipNumber-1]?._source?.line:s._source?.line});
   }
  });
+ const companions=require('./micro_drama_companion');
+ const companionPackages=parsed.map((s,i)=>{
+  const input=origins.get(s);
+  return companions.findCompanion(s,request.sourceFolder||(input.file&&path.dirname(input.file)),s.aspect??defaultAspect,prepared[i].story);
+ });
  const reports=require('./ready_script_report');
  if(request.preflightOnly){
   const preview=parsed.map((s,i)=>reports.preflight(s,prepared[i]));
@@ -122,6 +127,7 @@ function run(request){
   }
   if(fs.existsSync(file)&&fs.existsSync(marker)&&!request.overwrite){
    importImages();
+   companions.save(dir,companionPackages[i],story);
    const manualExport=require('./manual_agent_batches');
    manualExport.writeManualAgentBatches(file,manualOptions);
    require('./extend_prompts').writeFantasyExtendPrompts(file,JSON.parse(fs.readFileSync(file,'utf8')));
@@ -138,6 +144,7 @@ function run(request){
    }
   }
   importImages();
+  companions.save(dir,companionPackages[i],story);
   const result=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'story_to_agent_prompt.js'),file,'--aspect',aspect,'--seconds',String(s.seconds)],{cwd:__dirname,encoding:'utf8'});
   if(result.status!==0)throw Error(result.stderr||result.stdout||'Prompt export failed.');
   const manualBatches=require('./manual_agent_batches').writeManualAgentBatches(file,manualOptions);

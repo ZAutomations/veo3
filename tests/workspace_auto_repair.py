@@ -5,6 +5,8 @@ from unittest.mock import patch
 import json
 import sys
 import tempfile
+import threading
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import desktop_app as app
@@ -16,7 +18,8 @@ with tempfile.TemporaryDirectory() as directory:
     job_id = 'a' * 32
     messages = []
     calls = []
-    job = SimpleNamespace(id=job_id, log=messages.append, summary=lambda: {'id': job_id, 'status': 'failed'})
+    job = SimpleNamespace(id=job_id, log=messages.append, summary=lambda: {'id': job_id, 'status': 'failed'},
+                          stopped=False, _stop_event=threading.Event(), payload={})
     assert app.repair_settings()['enabled'] in (True, False)
 
     def fake_codex(command, **options):
@@ -33,8 +36,10 @@ with tempfile.TemporaryDirectory() as directory:
 
     with patch.object(app, 'ROOT', root), patch.object(app, 'jobs', {}), patch.object(repair.shutil, 'which', return_value='codex'), \
             patch.object(repair, 'diagnose', return_value={'jobId': job_id, 'status': 'failed'}) as diagnosis, \
-            patch.object(repair.subprocess, 'run', side_effect=fake_codex):
-        assert app.repair_settings() == {'enabled': False, 'model': '', 'provider': 'codex'}
+            patch.object(repair.subprocess, 'run', side_effect=fake_codex), \
+            patch.object(app, 'workspace_repair_worker', side_effect=lambda item, settings: repair.repair_job(
+                root, item.id, settings['model'], item.log, provider=settings['provider'])):
+        assert app.repair_settings() == {'enabled': False, 'model': '', 'provider': 'codex', 'modelsByProvider': {}}
         app.set_auto_repair({'enabled': True, 'model': 'test-model'})
         app.run_workspace_repair(job)
         assert not app.repair_active
@@ -59,5 +64,41 @@ with tempfile.TemporaryDirectory() as directory:
                 patch.object(repair.subprocess, 'run', side_effect=fake_provider):
             repair.repair_job(root, current_id, '', messages.append, provider=provider)
         assert messages[-1] == 'Auto Repair [external_failure]: Provider outage.'
+
+    with patch.object(app, 'ROOT', root), patch.object(app, 'play_review_alarm'), \
+            patch.object(app, 'run_workspace_repair') as repair_worker:
+        generation = app.Job('google_vids_resume', {'view': 'vids', 'vidsStandalone': True}, 'vids', [])
+        def sign_in_required():
+            generation.log('RECOVERY_REVIEW_REQUIRED: VIDS_ACCOUNT_ACTION_REQUIRED: Sign in, then retry.')
+            raise RuntimeError('Driver exited with code 2.')
+        generation._run_operations = sign_in_required
+        generation.run()
+        assert generation.status == 'failed' and generation.auto_retry_count == 0
+        assert not generation.repair_pending
+        assert any('Auto Repair skipped' in entry['text'] for entry in generation.logs)
+        repair_worker.assert_not_called()
+
+    # A failed generation can still own a running repair. Stop must reach it
+    # even though the normal generation process is already gone.
+    fake_worker = root / 'workspace_auto_repair.py'
+    fake_worker.write_text("import time\nprint('test repair started', flush=True)\ntime.sleep(60)\n", encoding='utf-8')
+    with patch.object(app, 'ROOT', root), patch.object(app, 'jobs', {}), \
+            patch.object(app, 'retry_workflow') as retry:
+        generation = app.Job('generate', {'view': 'agent'}, 'flow', [])
+        generation.status = 'failed'
+        generation.repair_pending = True
+        app.jobs[generation.id] = generation
+        thread = threading.Thread(target=app.run_workspace_repair, args=(generation,), daemon=True)
+        thread.start()
+        deadline = time.monotonic() + 10
+        while generation.repair_proc is None and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        proc = generation.repair_proc
+        assert proc is not None
+        assert app.stop_lane('flow')['stopped'] == 1
+        thread.join(timeout=10)
+        assert proc.poll() is not None and not thread.is_alive()
+        assert not app.repair_active and not generation.repair_pending
+        retry.assert_not_called()
 
 print('PASS: opt-in, exact failed job, workspace-scoped Codex run, independent verification and duplicate-run protection.')

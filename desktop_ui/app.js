@@ -105,13 +105,13 @@ function bindPresetPicker(){
 function toggle(id,label,value,hint=''){return `<label class="toggle-row" for="${id}"><input id="${id}" type="checkbox" ${value?'checked':''}><span>${label}${hint?`<small>${hint}</small>`:''}</span></label>`;}
 function heading(title,subtitle,eyebrow='CREATE WITH INTENTION',right=''){return `<div class="page-heading"><div><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p>${subtitle}</p></div>${right}</div>`;}
 function panel(title,subtitle,step,body){return `<section class="panel"><div class="panel-title"><span class="step">${step}</span><div><h2>${title}</h2><small>${subtitle}</small></div></div>${body}</section>`;}
-function renderNav(){ $('navigation').innerHTML=Object.keys(names).filter(key=>!['ingredients','omni'].includes(key)&&(!writerOnly||['writer','prompts'].includes(key))&&(!dubbingOnly||key==='audio')&&(!vidsOnly||key==='vids')).map(key=>`<button class="nav-item ${key===current||(key==='agent'&&current==='ingredients')?'active':''}" data-view="${key}">${icon(key)}<span>${dubbingOnly?'Dubbing':key==='agent'?'Generation':names[key]}</span>${key==='omni'?'<span class="nav-count">5×</span>':''}</button>`).join('');}
+function renderNav(){ $('navigation').innerHTML=Object.keys(names).filter(key=>!['ingredients','omni'].includes(key)&&(!writerOnly||['writer','prompts'].includes(key))&&(!dubbingOnly||key==='audio')&&(!vidsOnly||['vids','accounts'].includes(key))).map(key=>`<button class="nav-item ${key===current||(key==='agent'&&current==='ingredients')?'active':''}" data-view="${key}">${icon(key)}<span>${dubbingOnly?'Dubbing':key==='agent'?'Generation':names[key]}</span>${key==='omni'?'<span class="nav-count">5×</span>':''}</button>`).join('');}
 function remember(){
  const form=$('view-form');if(form){const data={};form.querySelectorAll('input,textarea,select').forEach(el=>{if(!['apiKeys','heygen-key'].includes(el.id)&&el.type!=='password'&&el.type!=='file'&&!el.hasAttribute('data-queue-story')&&!el.hasAttribute('data-mcp-story'))data[el.id]=el.type==='checkbox'?el.checked:el.value;});data.queue=[...form.querySelectorAll('[data-queue-story]:checked')].map(el=>el.value);data.mcpStories=[...form.querySelectorAll('[data-mcp-story]:checked')].map(el=>el.value);forms[current]=data;}
  preferences={...preferences,forms,current};api('preferences',preferences).catch(()=>{});
 }
 function restore(){const values=forms[current]||{};for(const [id,value] of Object.entries(values)){const el=$(id);if(!el)continue;if(id.startsWith('mode-toggle-')||id==='edit-cleanup_after_edit')continue;if(current==='settings'&&id.startsWith('global'))continue;if(['agent','ingredients','omni'].includes(current)&&['model','aspect','resolution','downloadVersion','seconds','cdp','manualBatchSize'].includes(id))continue;if(el.type==='checkbox')el.checked=value;else if(el.id==='seconds'&&el.tagName==='SELECT'&&!Array.from(el.options).some(o=>o.value===String(value)))el.value='8';else el.value=value;}if(current==='mcp'){const selected=new Set(values.mcpStories||[]);document.querySelectorAll('[data-mcp-story]').forEach(el=>el.checked=selected.has(el.value));} if(current==='writer')setSource($('source').value);}
-function navigate(view){if(vidsOnly)view='vids';if(dubbingOnly)view='audio';if(view==='omni')view='agent';if(writerOnly&&!['writer','prompts'].includes(view))view='writer';remember();current=view in names?view:'home';render();preferences.current=current;api('preferences',{...preferences,forms,current}).catch(()=>{});window.scrollTo(0,0);}
+function navigate(view){if(vidsOnly&&!['vids','accounts'].includes(view))view='vids';if(dubbingOnly)view='audio';if(view==='omni')view='agent';if(writerOnly&&!['writer','prompts'].includes(view))view='writer';remember();current=view in names?view:'home';render();preferences.current=current;api('preferences',{...preferences,forms,current}).catch(()=>{});window.scrollTo(0,0);}
 function render(){if(current==='omni')current='agent';$('main').classList.toggle('audio-settings-view',current==='audio');renderNav();$('breadcrumb').textContent=dubbingOnly?'Dubbing':names[current];if(current==='home')renderHome();else if(current==='writer')renderWriter();else if(['agent','omni','ingredients'].includes(current))renderGeneration();else if(current==='manual')renderManualJobs();else if(current==='library')renderLibrary();else if(current==='vids')renderGoogleVids();else if(current==='editing')renderVideoEditing();else if(current==='audio')renderAudioSettings();else if(current==='prompts')renderPrompts();else if(current==='reverse')renderReverse();else if(current==='mcp')renderMcp();else if(current==='accounts')renderAccounts();else renderSettings();restore();bindView();bindPresetPicker();if($('masterPreset'))loadMasterPrompt();if($('queueFilter'))filterStoryQueue($('queueFilter').value);setupCardVisibility();setupGenerationTopControls();}
 function setupGenerationTopControls(){
  const host=$('generation-top-controls');if(!host)return;
@@ -122,7 +122,7 @@ function setupGenerationTopControls(){
  for(const button of $('main').querySelectorAll('button[data-action="generate_queue"],button[data-action="generate"],button[data-action="retry"],button[data-stop-lane="flow"]'))host.append(button);
 }
 function setupCardVisibility(){StudioCompactLayout.apply($('main'),current);preferences.cardVisibility=preferences.cardVisibility||{};StudioCardVisibility.install($('main'),{view:current,states:preferences.cardVisibility,onChange:()=>api('preferences',{...preferences,forms,current}).catch(()=>{})});}
-function table(rows,compact=false){return `<div class="table-wrap"><table class="story-table"><thead><tr><th>STORY</th><th>CLIPS</th><th>DOWNLOADED</th><th></th></tr></thead><tbody>${rows.map(s=>`<tr><td><strong>${esc(s.title)}</strong><small>${esc(s.preset||'Story package')} · ${s.duration}s</small></td><td>${s.scenes}</td><td><span class="tag">${s.downloaded} / ${s.scenes}</span></td><td><button class="button small" data-story="${esc(s.path)}">${compact?'Open story':'View prompts'}</button></td></tr>`).join('')}</tbody></table>${rows.length?'':'<div class="empty">Your finalized stories will appear here.</div>'}</div>`;}
+function table(rows,compact=false){return `<div class="table-wrap"><table class="story-table"><thead><tr><th>STORY</th><th>CLIPS</th><th>DOWNLOADED</th><th></th></tr></thead><tbody>${rows.map(s=>`<tr><td><strong>${esc(s.title)}</strong><small>${esc(s.preset||'Story package')} · ${s.provider==='google_vids'?'Google Vids':'Veo 3'} · ${s.duration}s</small></td><td>${s.scenes}</td><td><span class="tag">${s.downloaded} / ${s.scenes}</span></td><td><button class="button small" data-story="${esc(s.path)}">${compact?'Open story':'View prompts'}</button></td></tr>`).join('')}</tbody></table>${rows.length?'':'<div class="empty">Your finalized stories will appear here.</div>'}</div>`;}
 function renderHome(){
  const total=library.reduce((n,s)=>n+s.scenes,0);
  $('main').innerHTML=heading('A little idea. A whole new story.','Write, generate and finish your videos in one creative workspace.','WELCOME TO YOUR STUDIO')+
@@ -294,40 +294,58 @@ async function loadMasterPrompt(){
   $('master-prompt-text').value=result.text;$('copy-master-prompt').disabled=!result.text;$('master-prompt-status').textContent=result.name+' · '+(kind==='channel'?'Channel creation':'Story writing');
  }catch(e){if(current==='prompts'&&version===masterPromptLoad)$('master-prompt-status').textContent=e.message;}
 }
+const vidsStoryPreset=story=>story.presetId||story.preset||'uncategorized';
+const vidsStoryTitle=story=>Number.isInteger(story.episodeNumber)?'Episode '+story.episodeNumber+' - '+story.title:story.title;
+function orderVidsEpisodes(stories){
+ const groups=new Map();
+ for(const [index,story] of stories.entries()){
+  if(!story.episodeCollection||!Number.isInteger(story.episodeNumber))continue;
+  const key=JSON.stringify([vidsStoryPreset(story),story.episodeCollection]);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(index);
+ }
+ const ordered=[...stories];
+ for(const indexes of groups.values()){
+  const episodes=indexes.map(index=>stories[index]).sort((a,b)=>a.episodeNumber-b.episodeNumber);
+  indexes.forEach((index,position)=>{ordered[index]=episodes[position];});
+ }
+ return ordered;
+}
 function renderGoogleVids(){
  const vids=library.filter(story=>story.provider==='google_vids');
- const status=forms.vids?.vidsQueueStatus==='done'?'done':'available';
- const available=vids.filter(story=>!story.done);
- const done=vids.filter(story=>story.done);
+ const presets=new Map(vids.map(story=>[vidsStoryPreset(story),story.preset||story.presetId||'Uncategorized']));
+ const state=forms.vids||{};
+ const preset=presets.has(state.vidsPresetFilter)?state.vidsPresetFilter:'';
+ const presetOptions=[{id:'',name:'All presets'},...[...presets]
+  .sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>({id,name}))];
+ const filtered=preset?vids.filter(story=>vidsStoryPreset(story)===preset):vids;
+ const status=state.vidsQueueStatus==='done'?'done':'available';
+ const available=orderVidsEpisodes(filtered.filter(story=>!story.done));
+ const done=orderVidsEpisodes(filtered.filter(story=>story.done));
  const visible=status==='done'?done:available;
- const stories=[{id:'',name:'Select a saved story'},...available.map(story=>({id:story.path,name:story.title+' · '+story.scenes+' clips · '+story.duration+'s'}))];
+ const stories=[{id:'',name:'Select a saved story'},...available.map(story=>({id:story.path,name:vidsStoryTitle(story)+' · '+story.scenes+' clips · '+story.duration+'s'}))];
  $('main').innerHTML=heading('Google Vids','Prepare a saved clip prompt and assemble downloaded continuations.')+
- '<form id="view-form">'+
- '<div class="panel"><div class="buttons"><button type="button" class="button primary" data-action="google_vids_resume" title="Start the selected story in a new Google Vids project">Generate Videos</button><button type="button" class="button" data-action="google_vids_batch">Start story batch</button><button type="button" class="button" data-action="retry">Retry / Continue batch</button><button type="button" class="button danger" data-stop-lane="'+(vidsOnly?'vids':'flow')+'">Stop</button></div>'+
- '<div class="manual-section"><h3>Manual controls</h3><div class="buttons"><button type="button" class="button" data-action="google_vids_extend">Prepare Extend</button><button type="button" class="button" data-action="google_vids_watch">Watch progress</button><button type="button" class="button" data-action="google_vids_insert">New scene + Insert</button><button type="button" class="button" data-action="google_vids_download">Download as MP4</button><button type="button" class="button" data-action="google_vids_stitch">Auto-stitch clips</button></div></div></div>'+
+ '<form id="view-form" class="vids-workspace">'+
+ '<section class="panel vids-options" aria-label="Options"><h2>Options</h2><div class="vids-actions" role="group" aria-label="Google Vids actions"><button type="button" class="button primary" data-action="google_vids_resume" title="Start the selected story in a new Google Vids project">Generate Videos</button><button type="button" class="button" data-action="google_vids_batch">Start story batch</button><button type="button" class="button" data-action="retry">Retry / Continue batch</button><button type="button" class="button danger" data-stop-lane="'+(vidsOnly?'vids':'flow')+'">Stop</button></div></section>'+
  panel('Story settings','Select a saved story and its generation settings','01',
- '<div class="form-grid">'+field('Saved story','vidsStory','',{items:stories})+
- (vidsOnly?field('Standalone browser port','vidsStandalonePort',9323,{type:'number',min:1024,hint:'Use a different port from the Flow browser. New jobs use the active Studio account. Sign in once in its separate Standalone Chrome profile.'}):'')+field('Clip number','vidsScene',1,{type:'number',min:1})+field('Video orientation','vidsRatio','',{items:[{id:'',name:'Use saved story ratio'},{id:'9:16',name:'Portrait (9:16)'},{id:'16:9',name:'Landscape (16:9)'}],hint:'Sets the generated clips and final project canvas.'})+
+ '<div class="vids-story-fields">'+field('Preset filter','vidsPresetFilter',preset,{items:presetOptions})+
+ field('Saved story','vidsStory','',{items:stories})+
+ field('Video orientation','vidsRatio','',{items:[{id:'',name:'Use saved story ratio'},{id:'9:16',name:'Portrait (9:16)'},{id:'16:9',name:'Landscape (16:9)'}],hint:'Sets the generated clips and final project canvas.'})+
  field('Continue through clip','vidsResumeThrough','',{type:'number',min:1,placeholder:'Entire story'})+
  field('Resolution','vidsResolution','1080p',{items:['720p','1080p']})+
  field('Create duration','vidsCreateSeconds','15',{items:[{id:'15',name:'15 seconds'}]})+
- field('Extend duration','vidsExtendSeconds','10',{items:[{id:'10',name:'10 seconds'}]})+
- field('Google Vids project URL','vidsProject','',{full:true,placeholder:'Paste the open project URL to resume or target a specific project'})+'</div>'+
- '<p class="footer-note">Before starting a new story, Studio checks the full runtime against the remaining Google Vids quota. If needed, it checks the next eligible configured account. Set Continue through clip to stop early.</p>')+
+ field('Extend duration','vidsExtendSeconds','10',{items:[{id:'10',name:'10 seconds'}]})+'</div>'+
+ '<p class="footer-note">Before starting a new story, Studio checks the full runtime against the remaining Google Vids quota. If needed, it checks the next eligible configured account. Set Continue through clip to stop early.</p><p class="footer-note">For Micro Drama reference re-anchors, put up to three approved images in the story folder\'s <code>reference_images</code> subfolder before starting a new project.</p>')+
  panel('Generate multiple saved stories','Selected stories run one at a time in the order below','02',
  '<p class="footer-note">Each story uses its own saved project or starts a new one. The batch processes every clip and exports the final video. If a story stops, Retry / Continue batch starts from that story.</p>'+
  `<input id="vidsQueueStatus" type="hidden" value="${status}"><div class="segmented saved-story-status" role="group" aria-label="Google Vids story status">${[['available','Available',available.length],['done','Already done',done.length]].map(([id,label,count])=>`<button type="button" data-vids-status="${id}" class="${status===id?'selected':''}" aria-pressed="${status===id}">${label} (${count})</button>`).join('')}</div>`+
  '<div class="story-queue">'+(visible.map((story,i)=>{
-  const label=`<span>${esc(story.title)}<small>${story.scenes} clips · ${story.duration}s · ${esc(story.completion||'Available')}</small></span>`;
+  const label=`<span>${esc(vidsStoryTitle(story))}<small>${story.scenes} clips · ${story.duration}s · ${esc(story.completion||'Available')}</small></span>`;
   const statusButton=status==='available'||story.manuallyDone
    ? `<button type="button" class="button small" data-story-done="${esc(story.path)}" data-done-value="${status==='available'}">${status==='available'?'Move to already done':'Undo manual done'}</button>` : '';
   return status==='done'? `<div class="toggle-row">${label}${statusButton}</div>`
    : `<div class="toggle-row" data-queue-row><input type="checkbox" id="vids-queue-story-${i}" data-queue-story value="${esc(story.path)}" ${(forms.vids?.queue||[]).includes(story.path)?'checked':''}><label for="vids-queue-story-${i}">${label}</label>${statusButton}</div>`;
- }).join('')||(status==='done'?'<p>No completed Google Vids stories yet.</p>':'<p>No available Google Vids stories.</p>'))+'</div>'+(status==='available'?'<p id="queue-count" class="caption"></p>':''))+
- panel('Manual auto-stitch settings','Detect repeated footage at the start of each Extend output','03',
- field('Timeline MP4 or ordered clip paths','vidsClips','',{textarea:true,full:true,placeholder:'One MP4 path per line',hint:'Add | 0 after a path for an intentional cut. For a flagged join, enter verified trim seconds after |.'})+
- field('Scene starts for one timeline MP4','vidsSceneStarts','',{full:true,placeholder:'Example: 00:10.0, 00:29.9, 00:49.7',hint:'Enter the start of scenes 2 onward. Leave blank when supplying individual clips.'})+
- field('Final MP4 path','vidsOutput','',{full:true,placeholder:'Defaults to Google Vids Stitched.mp4 beside the first clip'}))+
+ }).join('')||(preset?'<p>No stories match this preset and status.</p>':status==='done'?'<p>No completed Google Vids stories yet.</p>':'<p>No available Google Vids stories.</p>'))+'</div>'+(status==='available'?'<p id="queue-count" class="caption"></p>':''))+
  '</form>';
 }
 function renderLibrary(){
@@ -380,6 +398,16 @@ async function showStory(path){
  $('open-folder').onclick=async()=>{try{await nativeBridge('open_story_folder',path);}catch(e){toast(e.message,true);}};
 }
 function renderAccounts(){
+ if(vidsOnly){
+  const options=[{id:'',name:'Select a saved Google account'},...accounts.accounts.map(account=>({id:account.label,name:account.label}))];
+  $('main').innerHTML=heading('Google Vids Accounts','Chrome port 9323')+'<form id="view-form">'+
+   panel('Google account','Open your selected account in the separate Google Vids Chrome session.','',
+    field('Account','label',accounts.vidsLabel||'',{items:options})+
+    '<p class="caption">Active for Google Vids: '+esc(accounts.vidsLabel||'No account selected')+'</p>'+
+    '<button type="button" class="button primary" data-action="google_vids_account_activate">Open Chrome / Make active</button>')+'</form>';
+  return;
+ }
+
  $('main').innerHTML=heading('A home for every account.','Actual Flow balance snapshots; activate an account and refresh to check it. Other accounts show their last-known balance.','ACCOUNTS')+
  `<div class="table-wrap"><table class="story-table"><thead><tr><th>ACCOUNT</th><th>FLOW CREDITS LEFT</th><th>MONTHLY RESET DAY</th><th>STATUS</th><th></th></tr></thead><tbody>${accounts.accounts.map((a,i)=>{const active=i===accounts.current;const count=a.clips_month===new Date().toISOString().slice(0,7)?a.clips_used||0:0;const ready=!a.paused&&count<(a.max_clips||100);const activeLabel=ready?'Active · Ready':a.paused?'Active · Paused':'Active · Limit reached';return `<tr><td><strong>${esc(a.label)}</strong><small class="account-email">${esc(a.email||'Google Flow profile')}${active?` <span class="tag account-active">${activeLabel}</span>`:''}</small><button type="button" class="button small" data-email-edit="${i}">Edit email</button><div class="hidden" id="account-email-editor-${i}"><label class="account-email" for="account-email-input-${i}">Full Google email</label><input id="account-email-input-${i}" type="email" required maxlength="254" value="${esc(a.email||'')}" placeholder="name@gmail.com"><div class="buttons"><button type="button" class="button small" data-email-save="${i}" data-label="${esc(a.label)}">Save email</button><button type="button" class="button small" data-email-cancel="${i}">Cancel</button></div></div></td><td><strong>${Number.isInteger(a.flow_credits?.remaining)?a.flow_credits.remaining.toLocaleString():'Unknown'}</strong><small class="account-email">${a.flow_credits?.updated_at?'Checked '+esc(new Date(a.flow_credits.updated_at).toLocaleString()):'Not checked yet'}${a.flow_credits?.status==='stale'?' · Last known balance':''}</small></td><td><label class="account-email" for="credits-reset-${i}">Day of month (1–31)</label><input id="credits-reset-${i}" type="number" min="1" max="31" step="1" value="${a.credits_reset_day??''}" placeholder="Not set" aria-label="Monthly credit reset day for ${esc(a.label)}"><button type="button" class="button small" data-reset-day="${i}" data-label="${esc(a.label)}">Save date</button><small class="account-email">${a.credits_reset_day?'Saved: day '+Number(a.credits_reset_day)+' every month':'Set this account’s monthly reset day'}</small></td><td><span class="tag">${a.paused?'Paused':ready?'Ready':'Limit reached'}</span></td><td><div class="account-actions"><button class="button small" data-account="move_up" data-label="${esc(a.label)}" ${i===0?'disabled':''} title="Move account up">&#8593; Up</button><button class="button small" data-account="move_down" data-label="${esc(a.label)}" ${i===accounts.accounts.length-1?'disabled':''} title="Move account down">&#8595; Down</button><button class="button small" data-account="credits" data-label="${esc(a.label)}" ${active?'':'disabled'} title="Refresh actual Flow balance for the active account">Refresh credits</button><button class="button small" data-account="signin" data-label="${esc(a.label)}">Sign in browser</button><button class="button small ${active?'active-account-button':''}" data-account="activate" data-label="${esc(a.label)}" >${active?'Reconnect active browser':'Make active'}</button><button class="button danger small" data-account="remove" data-label="${esc(a.label)}">Remove</button></div></td></tr>`;}).join('')}</tbody></table>${accounts.accounts.length?'':'<div class="empty">Add your first account profile below.</div>'}</div>`+
  `<form id="view-form"><div class="section-head"><h2>Add an account</h2></div><div class="panel"><div class="form-grid three">${field('Account label','label','',{placeholder:'My Flow account'})}${field('Email (optional)','email','')}${field('Day of month (1–31)','creditsResetDay','',{type:'number',min:1,max:31,step:1,placeholder:'Monthly credit reset day'})}${field('Automation browser port','cdp',bootstrap.defaults.cdp,{type:'number',min:1024})}</div><div class="action-bar"><button type="button" class="button primary" data-action="account_add">Add account</button></div></div></form><p class="footer-note">Sign in browser opens the saved Chrome profile without changing the active automation account. Make active switches the automation browser to that profile. Sign in yourself if Google asks. AI Studio uses its own browser profile.</p>`;
@@ -496,6 +524,7 @@ async function runAction(action,p=payload()){
  }
  if(action==='delete'){if(!await confirmAction('Move all video clips to Trash?',p.project+'\nImages, characters and local video files are retained.'))return;p.confirmed=true;}
  if(action==='account_remove'){if(!await confirmAction('Remove account from the pool?',p.label+'\nThis removes the saved account entry.'))return;p.confirmed=true;}
+ if(action==='google_vids_account_activate'&&!p.label){toast('Select a Google account.',true);return;}
  if(action==='account_use'||action==='account_activate'){if(!await confirmAction('Make this account active for automation?',p.label+'\nThe current automation browser profile will close and this Google account profile will be opened.'))return;}
  try{
   let job=await api('jobs',{action,payload:p});
@@ -508,6 +537,22 @@ async function runAction(action,p=payload()){
  }catch(e){toast(e.message,true);}
 }
 function bindView(){
+ const vidsFilter=$('vidsPresetFilter');
+ if(vidsFilter){
+  if(vidsFilter.selectedIndex<0)vidsFilter.value='';
+  vidsFilter.onchange=()=>{
+   const preset=vidsFilter.value;
+   const matches=new Set(library.filter(story=>story.provider==='google_vids'&&!story.done
+    &&(!preset||vidsStoryPreset(story)===preset)).map(story=>story.path));
+   document.querySelectorAll('[data-queue-story]:checked').forEach(row=>{
+    if(!matches.has(row.value))row.checked=false;
+   });
+   if(!matches.has($('vidsStory').value))$('vidsStory').value='';
+   remember();
+   render();
+   $('vidsPresetFilter').focus({preventScroll:true});
+  };
+ }
  document.querySelectorAll('[data-vids-status]').forEach(button=>button.onclick=()=>{
   $('vidsQueueStatus').value=button.dataset.vidsStatus;
   remember();
@@ -761,7 +806,7 @@ document.addEventListener('click',async e=>{
   }
   if(b.dataset.queueFilter){filterStoryQueue(b.dataset.queueFilter,{clearExcluded:true});remember();}
   if(b.dataset.action)await runAction(b.dataset.action);
-  if(b.dataset.stopLane){const job=knownJobs.find(j=>j.lane===b.dataset.stopLane&&j.status==='running');if(job){await api(`jobs/${job.id}/stop`,{});await pollJobs();}else toast('No job is running in this queue.');}
+  if(b.dataset.stopLane){const result=await api(`jobs/stop-lane/${b.dataset.stopLane}`,{});await pollJobs();if(!result.stopped)toast('No generation or Auto Repair is running in this queue.');}
   if(b.dataset.browse){const file=await nativeBridge('choose_file',b.dataset.kind);if(file){$(b.dataset.browse).value=file;if(b.dataset.browse==='story')updateStoryInfo(file);remember();}}
   if(b.dataset.story)await showStory(b.dataset.story);
   if(b.dataset.use){forms[b.dataset.use]={...forms[b.dataset.use],story:preferences.selectedStory,from:'1',to:''};navigate(b.dataset.use);}
@@ -816,8 +861,8 @@ $('resume-incomplete').onclick=async()=>{
 };
 let dataRefresh;
 function refreshData(){
- if(!dataRefresh)dataRefresh=Promise.all([api('library'),api('accounts')])
-  .then(data=>{[library,accounts]=data;}).finally(()=>{dataRefresh=null;});
+ if(!dataRefresh)dataRefresh=Promise.all([api('library'),api('accounts'),vidsOnly?api('google-vids/account'):null])
+  .then(([stories,catalog,vidsAccount])=>{library=stories;accounts={...catalog,vidsLabel:vidsAccount?.label};}).finally(()=>{dataRefresh=null;});
  return dataRefresh;
 }
 let polling=false;
@@ -827,7 +872,7 @@ async function pollJobs(){
   const previous=knownJobs;knownJobs=(await api('jobs')).filter(j=>studioSurface==='studio'||j.lane===studioSurface);const active=knownJobs.filter(j=>j.status==='running');$('running-pill').textContent=active.length?`${active.length} active job${active.length===1?'':'s'}`:'No active jobs';$('running-pill').classList.toggle('busy',active.length>0);$('activity').classList.toggle('busy',active.length>0);
   if(!selectedJob&&knownJobs.length)selectedJob=knownJobs[0].id;
   const pickerHTML=knownJobs.length?knownJobs.map(j=>`<option value="${j.id}" ${j.id===selectedJob?'selected':''}>${esc(j.lane+' · '+j.action+' · '+j.status)}</option>`).join(''):'<option>No jobs yet</option>';if($('job-picker').innerHTML!==pickerHTML)$('job-picker').innerHTML=pickerHTML;
-  if(selectedJob){const data=await api(`jobs/${selectedJob}?after=${cursor}`);cursor=data.cursor;logLines.push(...data.logs.map(x=>x.text));logView.append(data.logs.map(x=>x.text));$('stop-job').disabled=data.status!=='running';$('mark-incomplete').disabled=data.lane!=='flow'||data.status==='completed';$('activity-status').textContent=`${data.lane==='writer'?'Writing':data.lane==='editing'?'Video editing':data.lane==='dubbing'?'Dubbing':'Flow'} · ${data.status}`;}else $('mark-incomplete').disabled=true;
+  if(selectedJob){const data=await api(`jobs/${selectedJob}?after=${cursor}`);cursor=data.cursor;logLines.push(...data.logs.map(x=>x.text));logView.append(data.logs.map(x=>x.text));$('stop-job').disabled=data.status!=='running'&&!data.repair_pending;$('mark-incomplete').disabled=data.lane!=='flow'||data.status==='completed';$('activity-status').textContent=`${data.lane==='writer'?'Writing':data.lane==='editing'?'Video editing':data.lane==='dubbing'?'Dubbing':'Flow'} · ${data.status}`;}else $('mark-incomplete').disabled=true;
   const finished=knownJobs.some(j=>j.status!=='running'&&previous.find(p=>p.id===j.id)?.status==='running');
   const vidsBatchAdvanced=current==='vids'&&knownJobs.some(j=>j.action==='google_vids_batch'&&j.status==='running'&&j.operation>(previous.find(p=>p.id===j.id)?.operation||1));
   if(finished||vidsBatchAdvanced){await refreshData();if(['home','library','accounts'].includes(current))render();else if(['agent','ingredients','omni','manual','vids'].includes(current)){remember();render();}}

@@ -90,12 +90,16 @@ def extend_overlap(previous, current, previous_duration):
     raise ValueError("Could not verify where the Extend source footage ends")
 
 
-def stitch(entries, output):
+def stitch(entries, output, *, canvas=None):
     if output.exists():
         raise ValueError("Choose a new output filename.")
     paths = [entry[0] for entry in entries]
     info = [media(path) for path in paths]
     _, width, height, _ = info[0]
+    if canvas and any(w * canvas[1] != h * canvas[0] for _, w, h, _ in info):
+        raise ValueError("Verified scene media does not match the project aspect ratio.")
+    if canvas:
+        width, height = canvas
     width, height = width // 2 * 2, height // 2 * 2
     trims = [0]
     for index in range(1, len(entries)):
@@ -169,6 +173,36 @@ def append_thumbnail(source, thumbnail, output):
     print(f"Attached 1-second thumbnail end card: {output}", flush=True)
 
 
+def apply_micro_drama_score(source, output):
+    from video_editing import ROOT, mix_custom_bgm, resolve_custom_bgm, settings
+
+    cfg = settings()
+    if not cfg["custom_bgm_enabled"]:
+        output.hardlink_to(source)
+        return
+    duration, width, height, audio = media(source)
+    music = resolve_custom_bgm(cfg, "reference-micro-drama", ROOT)
+    with tempfile.TemporaryDirectory(prefix="vids-score-", dir=output.parent) as directory:
+        folder = Path(directory)
+        if music is None:
+            music = folder / "suspense-bed.wav"
+            # A continuous low drone, a mounting pulse, then a warmer resolution.
+            turn = duration * .78
+            pulse = f"sin(2*PI*74*t)*(0.5+0.5*sin(2*PI*1.35*t))*(0.12+0.32*t/{duration})"
+            tension = f"0.13*sin(2*PI*55*t)+({pulse})"
+            relief = "0.13*sin(2*PI*55*t)+0.12*sin(2*PI*110*t)+0.08*sin(2*PI*165*t)"
+            blend = f"clip((t-{turn})/1.5,0,1)"
+            cue = f"min(1,t/0.8)*(({tension})*(1-{blend})+({relief})*{blend})"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                            f"aevalsrc='{cue}':s=48000:d={duration}", str(music)], check=True)
+        rendered = folder / "mixed.mp4"
+        mix_custom_bgm(source, rendered, music, cfg, duration, duration, audio)
+        actual, out_width, out_height, final_audio = media(rendered)
+        if abs(actual - duration) > .15 or (out_width, out_height) != (width, height) or not final_audio:
+            raise ValueError("Micro Drama score verification failed.")
+        output.hardlink_to(rendered)
+
+
 def stitch_timeline(source, marks, output, extend_prefix=None):
     duration, _, _, has_audio = media(source)
     boundaries = [0, *(timeline_time(value) for value in marks.split(",")), duration]
@@ -210,15 +244,34 @@ if __name__ == "__main__":
     parser.add_argument("--thumbnail-end-card", type=Path, help="Append this still to one finished MP4")
     parser.add_argument("--extend-prefix", type=float, choices=[10.0],
                         help="Remove the Google Vids 10-second source segment from standard Extend exports")
+    parser.add_argument("--micro-drama-score", action="store_true")
+    parser.add_argument("--verified-timeline-media", choices=["9:16", "16:9"])
     args = parser.parse_args()
     entries = []
     for entry in args.entries:
         path, separator, trim = entry.partition("|")
         entries.append((Path(path.strip().strip('"')).resolve(), float(trim) if separator else None))
-    if not args.scene_starts and not args.thumbnail_end_card and len(entries) < 2:
+    if not args.scene_starts and not args.thumbnail_end_card and not args.micro_drama_score and not args.verified_timeline_media and len(entries) < 2:
         parser.error("Select at least two clips in playback order.")
     try:
-        if args.thumbnail_end_card:
+        if args.verified_timeline_media:
+            canvas = (1080, 1920) if args.verified_timeline_media == "9:16" else (1920, 1080)
+            ordered = []
+            for index, (source, seconds) in enumerate(entries):
+                duration, _, _, _ = media(source)
+                expected = 10 if index else 15
+                if seconds is None or abs(seconds - expected) > .1 or duration < seconds - .12:
+                    raise ValueError(f"Scene {index + 1} does not match the verified timeline duration.")
+                trim = max(0, duration - seconds) if index else 0
+                if (index and min(abs(trim), abs(trim - 10)) > .5) or (not index and abs(duration - seconds) > .12):
+                    raise ValueError(f"Scene {index + 1} does not match the verified source trim.")
+                ordered.append((source, trim))
+            stitch(ordered, args.output.resolve(), canvas=canvas)
+        elif args.micro_drama_score:
+            if args.scene_starts or args.thumbnail_end_card or len(entries) != 1 or entries[0][1] is not None:
+                raise ValueError("Micro Drama scoring takes one finished MP4.")
+            apply_micro_drama_score(entries[0][0], args.output.resolve())
+        elif args.thumbnail_end_card:
             if args.scene_starts or len(entries) != 1 or entries[0][1] is not None:
                 raise ValueError("Thumbnail end card takes one finished MP4.")
             append_thumbnail(entries[0][0], args.thumbnail_end_card.resolve(), args.output.resolve())

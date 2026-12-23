@@ -856,6 +856,8 @@ async function generateRefs(page, refs, opts = {}) {
     };
 
     let made = 0, failed = 0, blocked = false, stopReason = '';
+    const savedUploader = require('./upload_saved_reference');
+    const uploadedRefs = await savedUploader.uploadSavedReferenceBatch(page, refs.filter(ref => ref.localFile), log);
     for (let refIndex = 0; refIndex < refs.length; refIndex++) {
         const r = refs[refIndex];
         const name = String(r.name || '').trim();
@@ -875,8 +877,10 @@ async function generateRefs(page, refs, opts = {}) {
             }
         }
         if (r.localFile) {
-            const uploaded = await require('./upload_saved_reference').uploadSavedReference(page, r, log);
-            if (!uploaded.ok) throw Error(`Saved ${name} upload failed: ${uploaded.why}. No replacement character will be generated.`);
+            if (!uploadedRefs.has(r)) {
+                const uploaded = await savedUploader.uploadSavedReference(page, r, log);
+                if (!uploaded.ok) throw Error(`Saved ${name} upload failed: ${uploaded.why}. No replacement character will be generated.`);
+            }
             made++;
             continue;
         }

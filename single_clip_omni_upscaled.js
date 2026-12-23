@@ -6,6 +6,14 @@ const {installGridScroller}=require('./flow_grid_scroll');
 const bg=require('./single_clip_omni_background');
 const MAX_PARALLEL_UPSCALES=3;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function unavailableVersionError(clips){
+ const labels=clips.map(clip=>clip.label).join(', ');
+ const details=clips.map(clip=>`${clip.label}: ${clip.message}`).join(' | ');
+ const error=Error(`RECOVERY_REVIEW_REQUIRED: ${clips.length} clip(s) have no selected Upscaled version (${labels}). Other available clips were collected; completed downloads are preserved. ${details}`);
+ error.code='DOWNLOAD_VERSION_UNAVAILABLE';
+ error.unavailableClips=clips;
+ return error;
+}
 function chooseUpscaled(items,target=720,{versionOnly=false}={}){
  if(![720,1080].includes(target))throw Error('Unsupported upscale target.');
  const options=items.filter(i=>/\bupscaled\b/i.test(i.text)&&!i.disabled);
@@ -323,7 +331,7 @@ class UpscaledDownloader{
     catch(error){
      if(error.code==='DOWNLOAD_VERSION_UNAVAILABLE'){
       const label=this.orderMode==='unresolved-assets'?`Asset ${receipts[job.number]?.assetId||job.number}`:`Scene ${job.number}`;
-      unavailable.push(`${label}: ${error.message}`);
+      unavailable.push({label,message:error.message});
       this.log(`${label}: selected download version unavailable; keeping it pending and collecting the remaining clips. No generation or Original substitution.`);
       this.activeDownload=null;
       if(this.page){await this.page.keyboard.press('Escape');await this.page.evaluate(bg.closeMenus);}
@@ -336,10 +344,7 @@ class UpscaledDownloader{
     }
    }
   }
-  if(unavailable.length){
-   const error=Error(`RECOVERY_REVIEW_REQUIRED: ${unavailable.length} clip(s) have no selected Upscaled version. Other available clips were collected; completed downloads are preserved. ${unavailable.join(' | ')}`);
-   error.code='DOWNLOAD_VERSION_UNAVAILABLE';throw error;
-  }
+  if(unavailable.length)throw unavailableVersionError(unavailable);
   }finally{try{if(!this.parallelWorker&&!this.engine.page.isClosed?.())await this.engine.page.bringToFront();}catch{}}
  }
  async parallelGroup(jobs,receipts){
@@ -399,6 +404,7 @@ class UpscaledDownloader{
    }
    this.log(`Upscaled downloads: up to ${workers.length} verified scene transfers in parallel.`);
    const undersized=[];
+   const unavailable=[];
    let stopped=false;
    const results=await Promise.allSettled(workers.map(async worker=>{
     while(!stopped&&queue.length){
@@ -411,7 +417,7 @@ class UpscaledDownloader{
       }
       if(['PARALLEL_ASSET_UNAVAILABLE','DOWNLOAD_CANCELED','DOWNLOAD_NOT_STARTED','DOWNLOAD_TIMEOUT'].includes(error.code)){this.log(`Scene ${job.number}: ${error.code}; keeping completed clips and deferring this transfer for serial retry.`);serial.push(job);worker.activeDownload=null;continue;}
       if(error.code==='DOWNLOAD_VERSION_UNAVAILABLE'){
-       worker.unavailable=(worker.unavailable||[]).concat(error);
+       unavailable.push(...error.unavailableClips);
        continue;
       }
       stopped=true;throw error;
@@ -425,13 +431,13 @@ class UpscaledDownloader{
    serial.push(...undersized);
    if(serial.length){
     this.log(`Parallel transfers need serial recovery for ${serial.length} scene(s); retrying only those from the original project tab.`);
-    await this.group(serial,receipts);
+    try{await this.group(serial,receipts);}
+    catch(error){
+     if(error.code!=='DOWNLOAD_VERSION_UNAVAILABLE')throw error;
+     unavailable.push(...error.unavailableClips);
+    }
    }
-   const unavailable=workers.flatMap(worker=>worker.unavailable||[]);
-   if(unavailable.length){
-    const error=Error(unavailable.map(item=>item.message).join(' | '));
-    error.code='DOWNLOAD_VERSION_UNAVAILABLE';throw error;
-   }
+   if(unavailable.length)throw unavailableVersionError(unavailable);
   }finally{
    this.downloadFrames.clear();
    await Promise.allSettled(tabs.map(page=>page.close()));

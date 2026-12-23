@@ -4,6 +4,15 @@ const inspect=require('../single_clip_omni_recovery').inspectProject;
 (async()=>{
  const refusal={role:'agent',text:'This prompt might violate our policies about generating sexual content. Please try a different prompt.'};
  assert.throws(()=>r.assertRecoverable({conversationRows:[refusal]}),/FLOW_REVIEW_REQUIRED/);
+ const policyMessage='This result was blocked because it may include a prominent person. Send feedback if you think this may be an error.';
+ const mixedResponse={conversationRows:[{role:'agent',text:[
+  'Show thinking','arrow_forward_ios','Using your default video model. '.repeat(25),
+  'warning','Failed',policyMessage,'Video generations for Scenes 2 and 3 have started.',
+ ].join('\n')}]};
+ assert.equal(r.latestRefusal(mixedResponse),policyMessage);
+ assert.throws(()=>r.assertRecoverable(mixedResponse),{
+  message:new RegExp('^FLOW_REVIEW_REQUIRED: Flow explicitly refused the latest request: This result was blocked'),
+ });
  assert.doesNotThrow(()=>r.assertRecoverable({conversationRows:[refusal,{role:'user',text:'New permitted request'},{role:'agent',text:'I have initiated generation for scene 3.'}]}));
  assert.doesNotThrow(()=>r.assertRecoverable({conversationRows:[{role:'user',text:refusal.text}]}));
  const jobs=[1,2,3].map(n=>({number:n,prompt:`This unique narration identifies scene number ${n} with enough detail to match the exact source.`,scene:{}}));

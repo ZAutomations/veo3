@@ -74,6 +74,15 @@ function readRefsFile(file) {
         const stories = fs.readdirSync(folder).filter(name => /_story\.json$/i.test(name));
         if (stories.length === 1) story = JSON.parse(fs.readFileSync(path.join(folder, stories[0]), 'utf8'));
     } catch {}
+    if (db.sharedMicroDrama === true && story?.preset_id === 'reference-micro-drama') {
+        const {resolveImage} = require('./micro_drama_companion');
+        const folder = path.join(path.dirname(file), 'character_refs');
+        for (const ref of refs) {
+            if (!ref) continue;
+            const localFile = resolveImage(folder, ref.file);
+            if (localFile) ref.localFile = localFile;
+        }
+    }
     return refs.filter(r=>r&&r.name).map(r=>require('./character_reference_prompt').fill(story,r))
         .filter(r=>String(r.prompt||'').trim()||r.localFile)
         .map(r => ({

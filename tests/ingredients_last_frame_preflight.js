@@ -22,3 +22,26 @@ const run = driver.slice(driver.indexOf('async run()'));
 const check = run.indexOf("require('./ingredients_last_frame').validateStory(this)");
 assert.ok(check > run.indexOf('await this.loadScenes()') && check < run.indexOf('await this.connect()'));
 assert.match(run.slice(0, check), /this\.opts\.lastFrameIngredients && !this\.opts\.refsOnly/);
+
+// A saved 10s composer setting must be overridden for an 8s last-frame story
+// before any prompt or submission is handled by the driver.
+const settingsStart = driver.indexOf('        // prompt box must be', driver.indexOf('async prepareScene1('));
+const settingsEnd = driver.indexOf('        if (!this._refsGenerated', settingsStart);
+const configure = new (Object.getPrototypeOf(async function () {}).constructor)(
+    'require', 'log', driver.slice(settingsStart, settingsEnd));
+
+(async () => {
+    for (const [lastFrameIngredients, sceneSeconds, expected] of [
+        [true, 8, 8], [true, 10, 10], [false, 8, 10],
+    ]) {
+        let selected = 10;
+        await configure.call({ opts: { lastFrameIngredients, videoModel: 'Omni' }, sceneSeconds },
+            name => {
+                assert.equal(name, './ingredients_setup');
+                return { prepareVideo: async (_page, { seconds }) => {
+                    if (seconds !== undefined) selected = seconds;
+                } };
+            }, () => {});
+        assert.equal(selected, expected);
+    }
+})().catch(error => { console.error(error); process.exitCode = 1; });

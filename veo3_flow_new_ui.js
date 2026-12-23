@@ -1415,7 +1415,9 @@ async uploadRefViaSendKeys(filePath) {
         // prompt box must be the "What do you want to create?" one
         if (this.opts.videoModel || this.opts.aspect || this._refsGenerated) {
             await require('./ingredients_setup').prepareVideo(this.page, {
-                model: this.opts.videoModel || 'Flow', ratio: this.opts.aspect || 'Flow', seconds: this.sceneSeconds === 10 ? 10 : undefined, log,
+                model: this.opts.videoModel || 'Flow', ratio: this.opts.aspect || 'Flow',
+                seconds: this.opts.lastFrameIngredients || this.sceneSeconds === 10 ? this.sceneSeconds : undefined,
+                log,
             });
         }
         if (!this._refsGenerated && !this.opts.noUploadRefs) await this.uploadStoryRefs(scene);
@@ -2571,24 +2573,44 @@ async uploadRefViaSendKeys(filePath) {
 
     splitIntoScenes(fullFile) {
         banner('✂️  SPLITTING WITH FFMPEG');
+        const { playableVideo } = require('./download_media_validation');
+        const video = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
+            '-show_entries', 'stream=duration', '-of', 'json', fullFile],
+            { encoding: 'utf8', timeout: 30000, windowsHide: true }));
+        const duration = Number(video.streams?.[0]?.duration);
+        const missing = this.okScenes.findIndex((_, i) => i * this.sceneSeconds >= duration);
+        const required = this.okScenes.length * this.sceneSeconds;
+        // Match the existing combined-asset duration tolerance for encoder tails.
+        if (!Number.isFinite(duration) || missing !== -1 || duration < required - 0.45) {
+            const detail = missing === -1 ? '' :
+                ` Scene ${this.okScenes[missing]}'s planned cut starts at ${missing * this.sceneSeconds}s.`;
+            throw Error(`RECOVERY_REVIEW_REQUIRED: Combined export has ${Number.isFinite(duration) ? duration.toFixed(2) + 's of video' : 'no measurable video duration'}, but the planned scene cuts require ${required}s.${detail} Verify the original scene boundaries or use a complete scene export from the saved project.`);
+        }
         fs.mkdirSync(this.outputDir, { recursive: true });
-        const results = [];
+        const staging = fs.mkdtempSync(path.join(this.outputDir, '.scene-split-'));
         // Offsets are this timeline's own positions: in a fresh-project
         // block (story continued under another account) scene 9 is clip 1
         // HERE, so it sits at 0s, not 64s.
-        this.okScenes.forEach((n, i) => {
-            const out = path.join(this.outputDir, `scene-${String(n).padStart(2, '0')}.mp4`);
-            const ss = i * this.sceneSeconds;
-            try {
+        try {
+            const names = this.okScenes.map((n, i) => {
+                const name = `scene-${String(n).padStart(2, '0')}.mp4`;
+                const out = path.join(staging, name);
+                const ss = i * this.sceneSeconds;
                 execFileSync('ffmpeg', ['-y', '-ss', String(ss), '-t', String(this.sceneSeconds),
                     '-i', fullFile, '-c:v', 'libx264', '-c:a', 'aac', out], { stdio: 'pipe', timeout: 300000 });
-                log(`   ✅ scene-${String(n).padStart(2, '0')}.mp4 (${ss}s - ${ss + this.sceneSeconds}s)`);
-                results.push(out);
-            } catch (e) {
-                log(`   ❌ ffmpeg failed for scene ${n}: ${String(e.message).slice(0, 120)}`);
-            }
-        });
-        return results;
+                const validation = playableVideo(out);
+                if (!validation.ok) throw Error(`Scene ${n} split failed validation: ${validation.why}`);
+                return name;
+            });
+            return names.map((name, i) => {
+                const out = path.join(this.outputDir, name);
+                fs.renameSync(path.join(staging, name), out);
+                log(`   ✅ ${name} (${i * this.sceneSeconds}s - ${(i + 1) * this.sceneSeconds}s)`);
+                return out;
+            });
+        } finally {
+            fs.rmSync(staging, { recursive: true, force: true });
+        }
     }
 
     // ── per-scene processing ──────────────────────────────────────

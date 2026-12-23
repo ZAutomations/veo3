@@ -6,6 +6,7 @@ import base64
 import shutil
 import hashlib
 import os
+import signal
 import re
 import secrets
 import socket
@@ -310,6 +311,15 @@ def plan_action(action, p):
             _, planned = plan_action('google_vids_resume', dict(p, vidsStory=str(path), vidsResumeThrough=''))
             operations.extend(planned)
         return ('vids' if p.get('vidsStandalone') else 'flow'), operations
+    if action == 'google_vids_account_activate':
+        if not p.get('vidsStandalone'):
+            raise ValueError('Open Google Vids Standalone to select its account.')
+        if global_workflow_settings(p.get('_globalWorkflow'))['automationCdp'] == 9323:
+            raise ValueError('Port 9323 is reserved for Google Vids Standalone. Set a different Flow port.')
+        label = str(p.get('label', '')).strip()
+        if not any(account.get('label') == label for account in read_json(ROOT/'accounts.json').get('accounts', [])):
+            raise ValueError('Choose a saved Google account.')
+        return 'vids', [('cli', command('google_vids_standalone_browser.js', label, 9323))]
     if action in ('google_vids_prepare', 'google_vids_extend', 'google_vids_insert', 'google_vids_download', 'google_vids_watch', 'google_vids_resume'):
         mode = action.removeprefix('google_vids_')
         path, number = '', 0
@@ -324,9 +334,9 @@ def plan_action(action, p):
         port = global_workflow_settings(p.get('_globalWorkflow'))['automationCdp']
         isolated = p.get('vidsStandalone') is True
         if isolated:
-            port = integer(p.get('vidsStandalonePort') or 9323, 1024, 65535, 'Google Vids browser port')
-            if port == global_workflow_settings(p.get('_globalWorkflow'))['automationCdp']:
-                raise ValueError('Google Vids Standalone needs a different browser port from Flow.')
+            if port == 9323:
+                raise ValueError('Port 9323 is reserved for Google Vids Standalone. Set a different Flow port.')
+            port = 9323
         ratio = str(p.get('vidsRatio') or '')
         resolution = str(p.get('vidsResolution') or '720p')
         duration = 10 if mode == 'extend' else 15
@@ -991,6 +1001,8 @@ class Job:
         self.client = None
         self.stopped = False
         self._stop_event = threading.Event()
+        self.repair_pending = False
+        self.repair_proc = None
         self.auto_retry_count = 0
         self.logs = deque(maxlen=4000)
         self.sequence = 0
@@ -1163,13 +1175,15 @@ class Job:
     def summary(self):
         return dict(id=self.id, action=self.action, lane=self.lane, status=self.status,
                     created=self.created, finished=self.finished, phase=self.phase,
-                    operation=self.operation_index+1, auto_retry_count=self.auto_retry_count, latest=self.logs[-1]['text'] if self.logs else '')
+                    operation=self.operation_index+1, auto_retry_count=self.auto_retry_count, repair_pending=self.repair_pending, latest=self.logs[-1]['text'] if self.logs else '')
 
     def stop(self):
         with lock:
             self.stopped = True
             self._stop_event.set()
-            proc, client = self.proc, self.client
+            proc, client, repair_proc = self.proc, self.client, self.repair_proc
+        if repair_proc:
+            stop_repair_process(repair_proc)
         if client:
             client.stop()
         if proc and proc.poll() is None:
@@ -1182,6 +1196,10 @@ class Job:
 
     def reference_environment(self):
         env = os.environ.copy()
+        if self.payload.get('vidsStandalone'):
+            if global_workflow_settings(self.payload.get('_globalWorkflow'))['automationCdp'] == 9323:
+                raise RuntimeError('VIDS_ACCOUNT_ACTION_REQUIRED: Set a different Flow port. Port 9323 belongs to Google Vids Standalone.')
+            env['VEO_VIDS_ACCOUNT_BROWSER_PORT'] = '9323'
         if self.project_account_email:
             env['VEO_RESUME_ACCOUNT_EMAIL'] = self.project_account_email
         else:
@@ -1348,6 +1366,7 @@ class Job:
                 self.refresh_flow_credits(after_merge=True)
 
     def run(self):
+        requires_vids_operator_action = False
         try:
             if self.action == 'generate_queue':
                 on = self.payload.get('rotateQueueAccounts', False)
@@ -1363,6 +1382,11 @@ class Job:
                     recent = '\n'.join(row['text'] for row in self.logs if row['id'] > attempt_start)
                     if self.stopped:
                         self.status = 'stopped'
+                        break
+                    if re.search(r'VIDS_(ACCOUNT|EXPORT|REFERENCE|SUBMISSION)_ACTION_REQUIRED:', recent):
+                        requires_vids_operator_action = True
+                        self.log('Google Vids needs an action in Chrome. Auto Repair skipped. Use Retry / Continue when ready.')
+                        self.status = 'failed'
                         break
                     if self.action == 'import_script' and re.search(r'IMPORT_VALIDATION_FAILED|READY SCRIPT IMPORT FAILED:.*(?:Unrecognised line|Unknown script field|shot timings|declared duration|no clips|requires Narration)', recent, re.I):
                         self.log('Automatic import retry stopped: this script needs correction. The story/clip/line details are shown above. No video generation was started.')
@@ -1433,8 +1457,10 @@ class Job:
             save_json(ROOT / 'logs' / 'desktop' / (self.id + '.result.json'), self.summary())
             self.save_progress()
             play_review_alarm(self.status)
-            if self.status == 'failed' and repair_settings()['enabled']:
-                threading.Thread(target=run_workspace_repair, args=(self,), daemon=True).start()
+            with lock:
+                if self.status == 'failed' and not self.stopped and not requires_vids_operator_action and repair_settings()['enabled']:
+                    self.repair_pending = True
+                    threading.Thread(target=run_workspace_repair, args=(self,), daemon=True).start()
 
 
 jobs = {}
@@ -1452,41 +1478,86 @@ def repair_settings():
                 modelsByProvider=saved.get('modelsByProvider', {}))
 
 
+def stop_repair_process(proc):
+    if os.name == 'nt':
+        if proc.poll() is None:
+            subprocess.run(['taskkill', '/PID', str(proc.pid), '/T', '/F'], capture_output=True,
+                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), timeout=15)
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def workspace_repair_worker(job, settings):
+    with lock:
+        if job.stopped:
+            return
+        proc = job.repair_proc = subprocess.Popen(
+            [sys.executable, '-u', str(ROOT / 'workspace_auto_repair.py'), job.id,
+             settings['provider'], '--model=' + settings['model']],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding='utf-8', errors='replace', start_new_session=os.name != 'nt',
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    outcome = None
+    try:
+        with proc.stdout:
+            for line in proc.stdout:
+                if line.startswith('STUDIO_REPAIR_RESULT '):
+                    outcome = json.loads(line.removeprefix('STUDIO_REPAIR_RESULT '))
+                else:
+                    job.log(line.rstrip())
+        if proc.wait() == 0 and not job.stopped:
+            return outcome
+    finally:
+        if proc.poll() is None:
+            stop_repair_process(proc)
+            proc.wait()
+        with lock:
+            job.repair_proc = None
+
+
 def run_workspace_repair(job):
     global repair_active
-    job.log('Auto Repair queued. It will inspect the failed job when Studio is idle.')
-    while True:
-        with lock:
-            settings = repair_settings()
-            if not settings['enabled']:
-                job.log('Auto Repair cancelled because it was turned off.')
-                return
-            if not repair_active and not any(item.status == 'running' for item in jobs.values()):
-                repair_active = True
-                break
-        time.sleep(1)
-    outcome = None
-    runtime_before = Path(__file__).read_bytes()
+    acquired = False
     try:
-        from workspace_auto_repair import repair_job
-        outcome = repair_job(ROOT, job.id, settings['model'], job.log, provider=settings['provider'])
-    except subprocess.TimeoutExpired:
-        job.log('Auto Repair timed out. Review the repair trace and workspace before retrying.')
+        job.log('Auto Repair queued. It will inspect the failed job when Studio is idle.')
+        while not job.stopped:
+            with lock:
+                settings = repair_settings()
+                if not settings['enabled']:
+                    job.log('Auto Repair cancelled because it was turned off.')
+                    return
+                if not repair_active and not any(item.status == 'running' for item in jobs.values()):
+                    repair_active = acquired = True
+                    break
+            job._stop_event.wait(1)
+        if not acquired or job.stopped:
+            return
+        runtime_before = Path(__file__).read_bytes()
+        outcome = workspace_repair_worker(job, settings)
+        with lock:
+            repair_active = acquired = False
+            if job.stopped or not isinstance(outcome, dict) or outcome.get('outcome') != 'fixed':
+                return
+            if Path(__file__).read_bytes() != runtime_before:
+                job.log('Auto Repair fixed the issue. Restart Studio before Retry / Continue because its running server code changed.')
+                return
+        retry_workflow({'view': job.payload.get('view'), 'vidsStandalone': job.payload.get('vidsStandalone'),
+                        '_repair_job_id': job.id})
+        job.log('Auto Repair: automatically resumed the saved failed step after the verified fix.')
     except Exception as exc:
-        job.log('Auto Repair needs attention: ' + str(exc))
+        if not job.stopped:
+            job.log('Auto Repair needs attention: ' + str(getattr(exc, 'detail', exc)))
     finally:
         with lock:
-            repair_active = False
+            if acquired:
+                repair_active = False
+            job.repair_pending = False
+        if job.stopped:
+            job.log('Auto Repair cancelled. Saved checkpoints are retained.')
         save_json(ROOT / 'logs' / 'desktop' / (job.id + '.result.json'), job.summary())
-    if isinstance(outcome, dict) and outcome.get('outcome') == 'fixed':
-        if Path(__file__).read_bytes() != runtime_before:
-            job.log('Auto Repair fixed the issue. Restart Studio before Retry / Continue because its running server code changed.')
-            return
-        try:
-            retry_workflow({'view': job.payload.get('view'), 'vidsStandalone': job.payload.get('vidsStandalone'), '_repair_job_id': job.id})
-            job.log('Auto Repair: automatically resumed the saved failed step after the verified fix.')
-        except Exception as exc:
-            job.log('Auto Repair automatic retry paused: ' + str(getattr(exc, 'detail', exc)))
 
 
 def ensure_no_workspace_repair():
@@ -1769,7 +1840,9 @@ def retry_workflow(body: dict):
         ensure_no_workspace_repair()
         if body.get('_repair_job_id'):
             latest = read_json(ROOT / 'logs' / 'desktop' / f'last_{view}_job.json')
-            if latest.get('id') != body['_repair_job_id'] or latest.get('status') != 'failed':
+            original = jobs.get(body['_repair_job_id'])
+            if (original is None or original.stopped or latest.get('id') != original.id
+                    or latest.get('status') != 'failed'):
                 raise HTTPException(409, 'The saved job changed or was stopped; automatic repair retry was skipped.')
             attempts = int(record.get('payload', {}).get('_repairRetryCount', 0))
             if attempts >= 3:
@@ -2288,6 +2361,7 @@ def library():
         result.append(dict(path=str(path), title=story.get('title', path.stem), languages=story_script_languages(story), scenes=len(story['scenes']),
                           duration=story.get('duration', 15 + (len(story['scenes']) - 1) * 10) if story.get('provider') == 'google_vids' else len(story['scenes']) * story.get('scene_seconds', 8),
                           provider=story.get('provider', 'veo3'),
+                          episodeNumber=story.get('episode_number'), episodeCollection=story.get('episode_collection'),
                           clipSeconds=story.get('scene_seconds', 8),
                           preset=story.get('niche', ''), presetId=story.get('preset_id') if story.get('preset_id') in ids else aliases.get(str(story.get('niche','')).strip().casefold(),story.get('preset_id','')), modified=modified,
                           internalRender=False,
@@ -2437,6 +2511,14 @@ def save_credit_reset_day(body: dict):
 def account_list():
     data = read_json(ROOT / 'accounts.json')
     return dict(current=data.get('current', 0), accounts=[{k: a.get(k) for k in ('label', 'email', 'max_clips', 'clips_used', 'clips_month', 'paused', 'flow_credits', 'credits_reset_day')} for a in data.get('accounts', [])])
+
+
+@app.get('/api/google-vids/account')
+def google_vids_account():
+    selected = read_json(ROOT / 'logs' / 'desktop' / 'vids_account.json').get('profile')
+    accounts = read_json(ROOT / 'accounts.json').get('accounts', [])
+    return {'label': next((account['label'] for account in accounts
+                           if account.get('profile') == selected and selected), '')}
 
 
 @app.post('/api/accounts/email')
@@ -2714,6 +2796,19 @@ def job_status(job_id: str, after: int = 0):
             raise HTTPException(404, 'Job not found.')
         job = jobs[job_id]
         return dict(**job.summary(), logs=[x for x in job.logs if x['id'] > after], cursor=job.sequence)
+
+
+@app.post('/api/jobs/stop-lane/{lane}')
+def stop_lane(lane: str):
+    with lock:
+        targets = [job for job in jobs.values() if job.lane == lane
+                   and (job.status == 'running' or job.repair_pending)]
+        for job in targets:
+            job.stopped = True
+            job._stop_event.set()
+    for job in targets:
+        job.stop()
+    return {'ok': True, 'stopped': len(targets)}
 
 
 @app.post('/api/jobs/{job_id}/stop')

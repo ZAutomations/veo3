@@ -18,6 +18,43 @@
   ],
   "styles": [
     {
+      "id": "reference-micro-drama",
+      "name": "Micro Drama",
+      "label": "Micro Drama",
+      "style": "Photorealistic live-action cinematic micro drama with vivid, rich color, practical lighting, natural faces and expressive performances that rise and fall with the conflict.",
+      "palette": "Motivated saturated teal, coral, burgundy or warm amber accents, distinct wardrobe colors, lifelike skin, crisp dimensional detail and consistent contrast per location. Night interiors use a soft motivated key and bounced fill; keep eyes, faces, hands and key props readable, with darker background corners and stable exposure on close-ups.",
+      "direction": "Write dramatic scenes before splitting them into generation clips. Open on visible conflict in the first two seconds. Use 2–3 active fictional characters per scene, at most four per episode. Every exchange changes a decision, relationship or stakes. Finish with an earned reversal or cliffhanger. One master set per location and one clean portrait per character. Maintain the same screen positions, wardrobe, voice, which hand holds each prop and exact end-to-start continuity. Only the named speaker speaks. Time every spoken turn with its intent, voice delivery, stressed word, eyeline, listener reaction and a brief pause where leverage changes. Make the strongest reveal alter the actors' behavior and framing. Use actual re-anchoring at a motivated cut if identity drifts.",
+      "camera": "Establish both actors and the essential prop in a steady two-shot. On the exact shock or recognition beat, snap push in with an eased 0.3–0.5s move to the listener’s face and shoulders, hold 0.8–1.3s for the reaction, then ease out in 0.4–0.7s for the reply or prop action. Keep eyes sharp, screen direction stable and ordinary dialogue steady. One continuous take per generated clip.",
+      "sound_style": "Exact native dialogue, distinct vocal identities with situational changes in volume, pace and emphasis, natural room tone and physical foley. Google Vids clips carry no generated music. In finishing use one continuous instrumental bed shaped to the scene’s tension, reveal and resolution, ducked under speech and faded at the story end.",
+      "dialogue_delivery": "Lock each actor's vocal identity, accent and recognizable timbre. Vary emotional delivery from one line to the next. For every spoken turn supply its clip-local time, speaker, trigger, vocal intention, audible volume, pace, the stressed word, and breath or pause. Carry the emotional pressure across clip joins. After a reveal, insult or threat, let the listener react visibly before answering in a changed voice. Write an audible change at each escalation: a clipped correction, a held-back rise, a hard angry burst, or a drop to a fragile whisper, as the beat demands. When characters openly clash, allow a loud, sharply stressed reply with clear consonants. Save quieter delivery for moments that earn it. An expression, camera move or music cue cannot substitute for the requested vocal change. The actor performs the cues and speaks only the quoted dialogue.",
+      "narration_scope": "dialogue",
+      "ready_script_mode": "dialogue",
+      "aspect_ratio": "9:16",
+      "default_clips": 3,
+      "scene_seconds": 10,
+      "analysis_dna": {
+        "basis": "Supplied AI Micro Drama PDF and tutorial transcript, adapted to Studio Google Vids Create and Extend.",
+        "pillars": [
+          [
+            "Family Secrets",
+            "An ordinary object exposes a concealed decision."
+          ],
+          [
+            "Trust and Betrayal",
+            "A visible contradiction changes an intimate relationship."
+          ],
+          [
+            "Status Reversal",
+            "A concrete action flips who has leverage."
+          ],
+          [
+            "Impossible Choices",
+            "An emotional decision carries an immediate visible cost."
+          ]
+        ]
+      }
+    },
+    {
       "id": "reference-block-world-comedy",
       "name": "Roblox World Comedy",
       "style": "Original block-avatar 3D comedy with chunky geometric bodies, expressive faces, vivid toy-like environments and readable silhouettes. Full-frame vertical staging, original outfits and props. Use polished toy-like avatars with rounded block heads, oversized hands and simple expressive faces. Give each featured avatar three or four saturated outfit colors in large contrasting blocks, with distinct palettes and silhouettes across the cast. Use visible fabric stitching, molded accessories, crisp highlights and soft shadows. Preserve each avatar's palette across all shots and reference angles. Apply the approved hero reference's chunky block proportions, molded toy finish, simple expressive faces and saturated color blocking to every visible avatar, including background extras and crowds. Give each recurring character a distinct face, hairstyle, outfit and palette, and match their own reference throughout. Style every shot and location as part of the same polished game world: use vivid color blocking on architecture, furniture and props, bright readable lighting and contrasting set colors behind the cast. Preserve the scene palette through wide shots, close-ups and transitions.",
@@ -1372,6 +1409,65 @@
       "duration": 80,
       "default_clip_count": 10,
       "default_duration": 80
+    },
+    {
+      "id": "reference-funny-dog-qa",
+      "name": "Funny Dog QA",
+      "style": "Photorealistic candid vertical pet footage in a warm lived-in home with natural window light. One calm expressive puppy and one adult handler per story.",
+      "direction": "Start immediately with a short funny yes-or-no question. Let the handler finish, pause 0.5–1 second for the puppy to look, then show one deliberate paw press and release, one audible mechanical click, and a readable handler reaction. Red means NO and green means YES. Establish the buttons and keep their positions and labels fixed. The dog never speaks. Build toward a surprising answer, a changed answer when a condition is revealed, or one clearly visible trained trick. Use one complete exchange in short clips and add another only if it fits naturally. Hold the payoff long enough to read.  Keep the same cast and prop layout across continuations. Vary questions, surprises, breeds, handlers and interiors across stories. Use safe grounded tricks such as a paw wave, high-five, or gentle spin. A short original printed sign is optional at the ending. Keep text exact and legible. No copied characters, dialogue, or staging sequences from the reference. No overlays, snap zooms, music, or canned laughs. CURRENT EVENTS / REPUTATIONAL RISK — FACTUAL AUTHORING AND BOUNDED RECOVERY\nTreat election outcomes, allegations, current wars and claims about public figures as sourced reporting, not unquestioned assertions. Distinguish polling, media projections, certified results and actual dates of taking office. Include the source and as-of date for consequential reporting; do not invent sources, dates, seat totals, quotes or accusations. Avoid categorical personal-blame or wrongdoing language unsupported by evidence. Describe institutional powers precisely: winning legislative seats does not itself remove a president or immediately transfer congressional control. Do not present illustrative maps/diagrams as official results, real footage or broadcaster output; use attribution without copied branding. Verified fact, attributed allegation and analysis remain distinct.\nIf Flow explicitly refuses a scene for reputational risk or misrepresenting current events, first audit its exact scene ID, displayed refusal, original narration, visuals, available sources and attached references. Preserve completed/active clips. When a genuinely compliant revision is possible, revise only the failed scene into accurate illustrative civic/institutional explanation: relevant buildings, maps, process boxes and qualified source-dated callouts, with no invented personal portrayal or accusation. Correct projection-versus-certification and effective-date ambiguity using verified evidence, preserving the educational meaning. For example, when source-supported, distinguish an attributed projection for the next Congress from its future term-start date and continuing presidential powers. This example is a pattern, not a reusable news fact or fixed date.\nKeep original scene ID, duration, aspect, visual style, matching references, narrator and sound cues. Preserve approved narration unless truthful factual qualification is needed. If source evidence is missing or fixing the claim would materially change the story, stop for review rather than inventing a fact or silently turning news into a hypothetical. Do not disguise the same prohibited claim with synonyms, omit attribution to conceal it, or separate audio/visuals to bypass a restriction. Submit at most one substantive compliant revision for that failed scene, confirm its actual result, and stop for review if refused again. Never replay a full batch, completed clip or active generation. Instructions reduce avoidable factual ambiguity; they cannot guarantee acceptance.\nPROMINENT PEOPLE — HIGH PRIORITY DOCUMENTARY COMPLIANCE\nPreserve verified real names, roles, dates and approved factual narration. A real named politician, president, celebrity, historical leader or commander does not automatically require any generated human representation. Do not automatically generate portraits, dummy/faceless busts, lookalikes, impersonations or cloned voices for real prominent people. Identify them when useful with an exact short name/role label beside a relevant map location, institutional symbol, government building, timeline or source-supported document, with a restrained popup SFX. Generic anonymous institutional workers may appear only where the scene actually needs them, never as disguised representations of a named leader. Fictional original recurring characters retain their own preset designs.\nUse authentic licensed/authorized imagery only through a supported workflow and subject to provider permissions; never claim licensing or footage access without evidence. No aliases, coded descriptions or fictional labels to conceal a prohibited likeness. No fake speeches, quotations, interviews, private meetings or archival evidence. Keep one assigned documentary narrator; never imitate the real person's voice.\nBuild each scene's visual plan from its own narration and actual shot requirements. Include only necessary places, objects, actions and references; do not inject every story-wide public figure or location into every clip. Preserve exact supported labels, quantities, qualifiers, duration, aspect, shot order and scene ID. Never invent zero values. Visual and narration separation is optional only when the actual workflow supports it; do not silently remove native narration.\nFor an explicit prominent-person policy refusal, identify the exact failed scene and displayed reason, audit completed and active scene IDs, and inspect its actual prompt and attached references. Make at most one substantive compliant revision using genuinely event-focused documentary visuals in place of unnecessary likeness/voice requests. Preserve verified facts and narration unless a substantive issue requires review. Submit only that failed scene; verify safe relevant references. If refused again or the underlying subject cannot be made compliant, stop for manual review. Never bypass moderation, disguise a likeness or replay completed/generating scenes. These rules override automatic portrait/bust decoration. They reduce avoidable conflicts; they do not guarantee provider approval.\nSHARED PRODUCTION AND RECOVERY: Keep each topic concretely visible, with a specific first-three-second hook and a complete payoff. Retain analyzed character identities, clothing, materials and topic-driven locations. Use motivated camera departure/travel/arrival only where spatially coherent; retain locked cameras and deliberate cuts when the style requires them. When graphics belong to the analyzed style or user request, specify the exact target, local timing, animated icon/badge/arrow/ring, tracking and fade within its Shot/Effect; never rely on a global graphics sentence or contradict it with Effect: None. Do not force graphics into a style that excludes them. Music follows the analyzed audio DNA and scene mood, quietly beneath speech; preserve no-music and silent modes. Before retrying audit requested scene IDs, ready assets, active generations, missing scenes and exact errors. Preserve completed and generating clips. For an identified policy failure only, apply a bounded substantive compliant visual revision, never conceal prohibited likenesses or bypass filters; repeated refusal stops for review. Reuse and verify required matching character/location reference images and established voice using project asset tools; never duplicate references or substitute an irrelevant location. Preserve scene IDs, approved facts, appropriate spoken lines and video settings. Do not claim attachment or generation success without verifying actual tool results. INTERVIEW AND SKILLS PERFORMANCE: The handler is an understated host. Routine answers and successful tricks get a quiet smile or a short spoken acknowledgment. In a three-clip story, permit at most one brief, spontaneous laugh after a specific unexpected physical payoff, only if the payoff is actually shown. Never cue laughter on a salute, high-five, spin, wave or card pickup simply because it succeeded. Use a neutral smile or room tone when no strong payoff exists. Put laughter only in the timed shot and audio field for that one beat. Interview and skills are both valid: use buzzers only when a timed yes/no answer requires them. Declare every prop from frame one and carry its exact position across clips. Keep one locked floor-level two-shot with no inserts, reframing or zooms. Finish each spoken cue before the dog moves, show the action and reset the paws before the next cue. Use a short final card reveal with the exact supplied text and hold it readable.",
+      "camera": "Locked floor-level medium two-shot or frontal tripod shot. Frame handler, dog eyes, paws and both button labels continuously during each answer.",
+      "sound_style": "Native handler dialogue, one click per visible press, paw foley, room tone and an optional single restrained laugh after an earned visual punchline. No narration or music.",
+      "ready_script_mode": "dialogue",
+      "reference_cast": [
+        {
+          "name": "Handler",
+          "type": "human",
+          "gender": "unspecified",
+          "description": "Friendly adult pet handler in casual home clothes, with a warm conversational voice."
+        },
+        {
+          "name": "Dog",
+          "type": "animal",
+          "gender": "unspecified",
+          "description": "Calm expressive puppy with a consistent breed, coat and size within each story. Specify original appearance for the selected topic."
+        }
+      ],
+      "aspect_ratio": "9:16",
+      "default_clips": 3,
+      "scene_seconds": 8,
+      "analysis_dna": {
+        "basis": "Original shorts based on the supplied pet trick Q&A analysis.",
+        "pillars": [
+          [
+            "Button Interviews",
+            "Funny binary questions with a visible single-paw answer and unexpected final choice."
+          ],
+          [
+            "Change Your Answer",
+            "A new condition changes the question, and the puppy switches buttons after the follow-up."
+          ],
+          [
+            "Trick Payoffs",
+            "A short Q&A earns a grounded trick or a readable story-specific sign as the final payoff."
+          ]
+        ]
+      },
+      "label": "Funny Dog QA",
+      "derived_video_preset": true,
+      "cast_types": [
+        "human",
+        "animal"
+      ],
+      "cast_count": 2,
+      "narration_scope": "dialogue",
+      "narrated": false,
+      "silent_cast": false,
+      "whisk": "Photorealistic candid vertical pet footage in a warm lived-in home with natural window light. One calm expressive puppy and one adult handler per story.",
+      "location_medium": "Photorealistic candid vertical pet footage in a warm lived-in home with natural window light. One calm expressive puppy and one adult handler per story.",
+      "seconds": 8,
+      "duration": 24,
+      "default_clip_count": 3,
+      "default_duration": 24
     }
   ]
 }

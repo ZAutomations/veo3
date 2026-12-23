@@ -1,40 +1,77 @@
 'use strict';
 const path = require('node:path');
 const {connectAutomationBrowser} = require('./automation_browser');
+const fs = require('node:fs');
+const accountManager = require('./account_manager');
+const selectionFile = path.join(__dirname,'logs','desktop','vids_account.json');
+const root = path.join(process.env.LOCALAPPDATA || require('node:os').homedir(), 'veo3-google-vids-standalone');
+function selectedAccount() {
+    if (!fs.existsSync(selectionFile)) return null;
+    return accountManager.findAccount(accountManager.load(), JSON.parse(fs.readFileSync(selectionFile,'utf8')).profile);
+}
 
-async function open(port, profile, connect = connectAutomationBrowser) {
-    const root = path.join(process.env.LOCALAPPDATA || require('node:os').homedir(), 'veo3-google-vids-standalone');
-    if (profile && !/^[a-z0-9_-]+$/i.test(profile)) throw Error('Invalid standalone account profile.');
-    const dir = profile ? path.join(root, 'accounts', profile) : root;
-    const equal = (a, b) => process.platform === 'win32'
-        ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
-        : path.resolve(a) === path.resolve(b);
-    const options = {
-        browserURL:'http://127.0.0.1:' + port,
-        foregroundOnLaunch:true,
-        launchArgs:['--enable-automation'],
-        plan:() => ({exe:require('./veo3_flow_new_ui').CONFIG.CHROME_EXE, dir, profile:'Default'}),
-    };
+function accountAction(message) {
+    return Error('VIDS_ACCOUNT_ACTION_REQUIRED: ' + message);
+}
+
+async function open(port, account, connect = connectAutomationBrowser) {
+    if (!account || !/^[a-z0-9_-]+$/i.test(account.profile || '')) {
+        throw accountAction('Choose an account in Google Vids Standalone Accounts.');
+    }
+    if (Number(port) !== 9323) throw accountAction('Standalone requires Chrome port 9323.');
+    const directory = path.join(root,'accounts',account.profile);
+    const expected = path.join(directory,'Default');
+    const normalize = value => process.platform === 'win32' ? path.resolve(value).toLowerCase() : path.resolve(value);
+    const expectedRoot = normalize(root);
     for (let attempt = 0; attempt < 2; attempt++) {
-        const browser = await connect(options);
-        let runningDir;
+        const browser = await connect({
+            browserURL:'http://127.0.0.1:' + port,
+            foregroundOnLaunch:true,
+            plan:() => ({exe:require('./veo3_flow_new_ui').CONFIG.CHROME_EXE,dir:directory,profile:'Default'}),
+        });
+        let probe, actual;
         try {
-            const session = await browser.target().createCDPSession();
-            try {
-                const {arguments: args} = await session.send('Browser.getBrowserCommandLine');
-                runningDir = args.find(arg => arg.startsWith('--user-data-dir='))?.slice('--user-data-dir='.length);
-            } finally { await session.detach().catch(() => {}); }
-        } catch {}
-        if (runningDir && equal(runningDir, dir)) return browser;
-        if (!runningDir && !profile) return browser; // Existing legacy standalone session.
-        const relative = runningDir && path.relative(root, runningDir);
-        if (runningDir && (equal(runningDir, root) || relative.startsWith('accounts' + path.sep))) {
+            probe = await browser.newPage();
+            await probe.goto('chrome://version/', {waitUntil:'domcontentloaded'});
+            await probe.waitForSelector('#profile_path',{timeout:5000});
+            actual = await probe.$eval('#profile_path',node => node.textContent.trim());
+        } catch (error) {
+            browser.disconnect();
+            throw error;
+        } finally {
+            if (probe) await probe.close().catch(()=>{});
+        }
+        if (actual && normalize(actual) === normalize(expected)) return browser;
+        const relative = actual && path.relative(expectedRoot,normalize(actual));
+        if (relative && !relative.startsWith('..') && !path.isAbsolute(relative)) {
             await browser.close();
             continue;
         }
         browser.disconnect();
-        throw Error('Close the existing Chrome window on the standalone port, then retry to open the selected account profile.');
+        throw accountAction('Port 9323 is occupied by a different Chrome session.');
     }
-    throw Error('Could not open the selected Google Vids standalone profile.');
+    throw accountAction('Could not open the selected Google Vids Chrome session.');
 }
-module.exports = {open};
+
+async function activate(label, port) {
+    const account = accountManager.findAccount(accountManager.load(), label);
+    const browser = await open(port, account);
+    try {
+        const home = 'https://docs.google.com/videos/u/0/';
+        const page = (await browser.pages()).find(tab => tab.url() === home) || await browser.newPage();
+        if (page.url() !== home) await page.goto(home,{waitUntil:'domcontentloaded'});
+        await page.bringToFront();
+        fs.mkdirSync(path.dirname(selectionFile),{recursive:true});
+        const temporary = selectionFile + '.' + process.pid + '.tmp';
+        fs.writeFileSync(temporary, JSON.stringify({profile:account.profile}));
+        fs.renameSync(temporary, selectionFile);
+        console.log('Google Vids Chrome ready on port ' + port + ': ' + account.label);
+        if (new URL(page.url()).hostname === 'accounts.google.com') console.log('Sign in in this Google Vids Chrome window.');
+    } finally { browser.disconnect(); }
+}
+
+module.exports = {open, accountAction, selectedAccount};
+if (require.main === module) activate(process.argv[2],process.argv[3]).catch(error => {
+    console.error(error.message);
+    process.exitCode = 2;
+});

@@ -1,8 +1,9 @@
 const DIRECT_REFUSAL=/\b(?:this prompt (?:might|may|could) violate|prompt (?:might|may) violate|policies? about generating|(?:content|safety) polic(?:y|ies) (?:does not|doesn't|do not|don't) allow|(?:cannot|can't|unable to) (?:generate|create|help with)|(?:was|is) (?:blocked|rejected) (?:by|for) (?:our )?(?:policy|policies|safety)|violates? (?:our )?(?:policy|policies|guidelines)|not allowed under (?:our )?(?:policy|policies)|against our (?:policy|policies|guidelines)|reputational risk|misrepresent(?:ing|ation of)? current events|third.party content providers)/i;
 function refusalText(value){
  const text=String(value||'').replace(/^\s*(?:warning|error|failed)\s*/i,'').trim();
- return DIRECT_REFUSAL.test(text)||/\b(?:result|generation) was blocked because it may include a prominent person\b/i.test(text)
-  ?text.slice(0,650):'';
+ const reason=text.match(/\b(?:this )?(?:result|generation) was blocked because it may include a prominent person\b[^\r\n]*/i);
+ if(reason)return reason[0].slice(0,650);
+ return DIRECT_REFUSAL.test(text)?text.slice(0,650):'';
 }
 function latestRefusal(snapshot){
  // Prefer the latest explicit Agent response. An accepted follow-up from the

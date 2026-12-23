@@ -132,17 +132,8 @@ async function uploadSavedReference(page, ref, log = () => {}, deps = {}) {
     // A previous attempt may have uploaded successfully before its menu/rename
     // step failed. Flow deduplicates that file, so waiting for a NEW tile would
     // never complete. Recover the uniquely named original upload instead.
-    const recover = !state[ref.name] ? await page.evaluate(filename => {
-        const matches = [...document.querySelectorAll('flow-image-tile')].filter(tile => {
-            const title = tile.querySelector('.footer-title')?.textContent?.trim();
-            const image = tile.querySelector('img');
-            return title === filename && image?.complete && image.naturalWidth > 0;
-        });
-        if (matches.length !== 1) return -1;
-        const more = [...document.querySelectorAll('button[aria-label="More options"]')]
-            .filter(b => !b.closest('.header-right-container, .header-desktop-main-row') && b.closest('[class*=hover-overlay]'));
-        return more.indexOf(matches[0].querySelector('button[aria-label="More options"]'));
-    }, path.basename(ref.localFile)) : -1;
+    const recover = !state[ref.name]
+        ? await page.evaluate(uploadedTileIndex, path.basename(ref.localFile)) : -1;
     if (recover >= 0) {
         log(`Recovering already uploaded ${path.basename(ref.localFile)}; renaming to ${ref.name}...`);
         const renamed = await (deps.rename || GR.renameNewest)(page, ref.name, recover);
@@ -169,4 +160,108 @@ async function uploadSavedReference(page, ref, log = () => {}, deps = {}) {
     log(`Uploaded saved ${ref.name} sheet and verified its tile name.`);
     return { ok: true };
 }
-module.exports = { uploadSavedReference, openUploadChooser };
+function uploadedTileIndex(filename) {
+    const matches = [...document.querySelectorAll('flow-image-tile')].filter(tile => {
+        const image = tile.querySelector('img');
+        return tile.querySelector('.footer-title')?.textContent?.trim() === filename
+            && image?.complete && image.naturalWidth > 0;
+    });
+    if (matches.length !== 1) return -1;
+    const menus = [...document.querySelectorAll('button[aria-label="More options"]')]
+        .filter(button => !button.closest('.header-right-container, .header-desktop-main-row')
+            && button.closest('[class*=hover-overlay]'));
+    return menus.indexOf(matches[0].querySelector('button[aria-label="More options"]'));
+}
+
+async function uploadSavedReferenceBatch(page, refs, log = () => {}, deps = {}) {
+    const completed = new Set();
+    if (!refs.length) return completed;
+    const project = page.url().match(/\/project\/([^/?#]+)/)?.[1];
+    if (!project) throw Error('Open a Flow project before uploading saved references.');
+    const folder = deps.stateFolder || path.join(__dirname, 'logs', 'saved_couple_uploads');
+    const marker = path.join(folder, project + '.json');
+    const pendingFile = path.join(folder, project + '.batch.json');
+    const read = file => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+    const write = (file, data) => {
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
+        fs.renameSync(file + '.tmp', file);
+    };
+    const state = read(marker);
+    const pending = read(pendingFile);
+    const candidates = [];
+    const { setAgent, renameNewest } = require('./generate_refs');
+    for (const ref of refs) {
+        const filename = path.basename(ref.localFile);
+        const hash = crypto.createHash('sha256').update(fs.readFileSync(ref.localFile)).digest('hex');
+        if (state[ref.name] === hash && await page.evaluate(name =>
+            [...document.querySelectorAll('flow-image-tile')].some(tile =>
+                tile.querySelector('.footer-title')?.textContent?.trim() === name), ref.name)) {
+            completed.add(ref);
+        } else {
+            candidates.push({ ref, filename, hash });
+        }
+    }
+    const newFiles = candidates.filter(item => !Object.hasOwn(pending, item.ref.name));
+    const filenames = new Set(newFiles.map(item => item.filename.toLowerCase()));
+    const hashes = new Set(newFiles.map(item => item.hash));
+    const names = new Set(candidates.map(item => item.ref.name.toLowerCase()));
+    const canBatch = newFiles.length > 1 && filenames.size === newFiles.length
+        && hashes.size === newFiles.length && names.size === candidates.length
+        && !newFiles.some(item => names.has(item.filename.toLowerCase()) && item.filename !== item.ref.name);
+    const upload = [];
+    if (canBatch) {
+        for (const item of newFiles) {
+            if (!state[item.ref.name] && await page.evaluate(uploadedTileIndex, item.filename) < 0) upload.push(item);
+        }
+    }
+    const hasPending = candidates.some(item => Object.hasOwn(pending, item.ref.name));
+    if (hasPending || upload.length > 1) {
+        const off = await (deps.setAgent || setAgent)(page, false);
+        if (!off.ok) throw Error(`Could not disable Agent Mode before uploading references: ${off.why}`);
+    }
+    if (upload.length > 1 && !hasPending) {
+        const chooser = await (deps.openChooser || openUploadChooser)(page, log);
+        if (chooser.isMultiple()) {
+            try {
+                for (const item of upload) pending[item.ref.name] = item.hash;
+                write(pendingFile, pending);
+            } catch (error) {
+                await chooser.cancel();
+                throw error;
+            }
+            await chooser.accept(upload.map(item => item.ref.localFile));
+            log(`Selected ${upload.length} saved references in one upload. Verifying each tile by filename.`);
+        } else {
+            await chooser.cancel();
+            log('Flow opened a single-file chooser. Uploading saved references individually.');
+        }
+    }
+    for (const { ref, filename, hash } of candidates) {
+        if (!Object.hasOwn(pending, ref.name)) continue;
+        if (pending[ref.name] !== hash) throw Error(`Saved reference changed during upload: ${ref.name}.`);
+        try {
+            const ready = await page.waitForFunction(
+                `(${uploadedTileIndex.toString()})(${JSON.stringify(filename)}) >= 0`, { timeout: 120000 });
+            await ready.dispose();
+        } catch (error) {
+            if (error.name !== 'TimeoutError') throw error;
+            throw Error(`Could not verify the batch upload for ${filename}. Check the existing Flow project before uploading again.`);
+        }
+        const index = await page.evaluate(uploadedTileIndex, filename);
+        if (index < 0) throw Error(`Could not identify a unique uploaded tile for ${filename}.`);
+        if (filename !== ref.name) {
+            const renamed = await (deps.rename || renameNewest)(page, ref.name, index);
+            if (!renamed.ok) throw Error(`Could not rename ${filename}: ${renamed.why}`);
+        }
+        state[ref.name] = hash;
+        write(marker, state);
+        delete pending[ref.name];
+        write(pendingFile, pending);
+        completed.add(ref);
+        log(`Verified saved reference ${ref.name}.`);
+    }
+    return completed;
+}
+
+module.exports = { uploadSavedReference, uploadSavedReferenceBatch, openUploadChooser };

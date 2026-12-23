@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {UpscaledDownloader}=require('../single_clip_omni_upscaled');
 
-async function fixture(failSetup=false,duplicate=false,noTransfer=false,canceled=false,undersized=false){
+async function fixture(failSetup=false,duplicate=false,noTransfer=false,canceled=false,undersized=false,missingVersion=false){
  const tabs=[],seen=[],serial=[];
  const jobs=[1,2,3,4,5].map(number=>({number}));
  const title=number=>'V3_012345abcdef_S00'+number;
@@ -15,14 +15,20 @@ async function fixture(failSetup=false,duplicate=false,noTransfer=false,canceled
   downloadFrames:new Map(),log:()=>{},open:async()=>{},
   engine:{page:{bringToFront:async()=>{}},browser:{newPage:async()=>{
    const number=tabs.length+1;
-   const page={evaluate:async()=>inventory,closed:false,close:async()=>{page.closed=true;},goto:async()=>{},
+   const page={evaluate:async()=>inventory,keyboard:{press:async()=>{}},closed:false,close:async()=>{page.closed=true;},goto:async()=>{},
     waitForSelector:async()=>{if(failSetup&&number===2)throw Error('no grid');},
     target:()=>({createCDPSession:async()=>({
      send:async()=>({frameTree:{frame:{id:'frame-'+number}}}),detach:async()=>{},
     })})};
    tabs.push(page);return page;
   }}},
-  async group(jobs){
+  targets:new Map(),checkGeneration:async()=>{},
+  async download(job){
+   if(job.number<=3)throw Object.assign(Error('Available: 270p Animated GIF; 360p Original size'),{code:'DOWNLOAD_VERSION_UNAVAILABLE'});
+   seen.push(job.number);
+  },
+  async group(jobs,receipts){
+   if(missingVersion)return UpscaledDownloader.prototype.group.call(this,jobs,receipts);
    if(!this.parallelWorker){
     assert(tabs.every(page=>page.closed));
     assert.equal(this.downloadFrames.size,0);
@@ -40,7 +46,20 @@ async function fixture(failSetup=false,duplicate=false,noTransfer=false,canceled
    }
   },
  };
- await UpscaledDownloader.prototype.parallelGroup.call(d,jobs,receipts);
+ const transfers=UpscaledDownloader.prototype.parallelGroup.call(d,jobs,receipts);
+ if(missingVersion){
+  await assert.rejects(transfers,error=>{
+   assert.equal(error.code,'DOWNLOAD_VERSION_UNAVAILABLE');
+   assert.match(error.message,/^RECOVERY_REVIEW_REQUIRED: 3 clip\(s\) have no selected Upscaled version \(Scene [123], Scene [123], Scene [123]\)/);
+   assert.equal((error.message.match(/RECOVERY_REVIEW_REQUIRED:/g)||[]).length,1);
+   for(const scene of [1,2,3])assert(error.message.includes(`Scene ${scene}: Available: 270p Animated GIF; 360p Original size`));
+   return true;
+  });
+  assert.deepEqual(seen.sort(),[4,5]);
+  assert(tabs.every(page=>page.closed));
+  return;
+ }
+ await transfers;
  assert(tabs.length===(failSetup?2:3)&&tabs.every(page=>page.closed));
  assert.equal(d.downloadFrames.size,0);
  if(failSetup){
@@ -53,5 +72,5 @@ async function fixture(failSetup=false,duplicate=false,noTransfer=false,canceled
  }
 }
 
-(async()=>{await fixture(false,false,true,false,true);await fixture();await fixture(true);await fixture(false,true);await fixture(false,false,true);await fixture(false,false,false,true);console.log('PASS: Agent upscale uses at most three workers and falls back before clicking when setup is unavailable.');})()
+(async()=>{await fixture(false,false,true,false,true);await fixture();await fixture(true);await fixture(false,true);await fixture(false,false,true);await fixture(false,false,false,true);await fixture(false,false,false,false,false,true);console.log('PASS: Agent upscale bounds parallel work, preserves serial recovery, and reports all unavailable scenes together.');})()
 .catch(error=>{console.error(error);process.exitCode=1;});

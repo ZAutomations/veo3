@@ -13,8 +13,8 @@ async function saveMedia(engine, dest, frame, log) {
     }, { timeout: 45000 });
     const media = await handle.jsonValue();
     await handle.dispose();
-    if (Math.abs(media.seconds - engine.sceneSeconds) > 0.5) {
-        stop('The selected video duration did not match the requested scene duration.');
+    if (!Number.isFinite(media.seconds) || Math.abs(media.seconds - engine.sceneSeconds) > 0.5) {
+        stop(`The selected video duration (${media.seconds}s) did not match the requested scene duration (${engine.sceneSeconds}s).`);
     }
     const temp = dest + '.' + process.pid + '.part';
     const { playableVideo } = require('./download_media_validation');
