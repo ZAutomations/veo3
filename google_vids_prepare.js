@@ -360,7 +360,7 @@ async function applySettings(page, {seconds, aspect, resolution}) {
         }
         if (!(await label()).includes(`, ${seconds} seconds`)) {
             const slider = await singleControl(page, `${menu} [aria-label="Video duration"]`);
-            const steps = await slider.evaluate((element, target) => {
+            const {steps, atMaximum} = await slider.evaluate((element, target) => {
                 if (!(element instanceof HTMLInputElement) || element.type !== 'range' ||
                     target < Number(element.min) || target > Number(element.max)) {
                     throw Error(`Google Vids could not select a ${target}-second duration.`);
@@ -368,11 +368,15 @@ async function applySettings(page, {seconds, aspect, resolution}) {
                 const step = Number(element.step || 1);
                 const steps = (target - Number(element.min)) / step;
                 if (!Number.isInteger(steps) || steps > 100) throw Error('Unsupported Google Vids duration slider step.');
-                return steps;
+                return {steps, atMaximum: target === Number(element.max)};
             }, seconds);
             await slider.focus();
-            await page.keyboard.press('Home');
-            for (let i = 0; i < steps; i++) await page.keyboard.press('ArrowUp');
+            if (atMaximum) {
+                await page.keyboard.press('End');
+            } else {
+                await page.keyboard.press('Home');
+                for (let i = 0; i < steps; i++) await page.keyboard.press('ArrowUp');
+            }
         }
         const confirmSettings = () => page.waitForFunction((selector, quality, orientation, duration) => {
             const value = document.querySelector(selector)?.getAttribute('aria-label') || '';
@@ -416,17 +420,49 @@ async function applyStyledCaptions(page) {
     const scope = panel + ' [role="radio"]';
     const style = panel + ' button[aria-label="Bold cursive white text with a yellow emphasis color, drop shadow, and no background."]';
     try {
+        // Vids only applies caption selections after a timeline scene is focused.
+        // Open the first occupied scene explicitly before opening the captions rail.
+        const sceneCount = await page.$$eval('.punch-filmstrip-thumbnail[data-slide-page-id]', scenes => scenes.length);
+        if (!sceneCount) throw Error('The Google Vids timeline has no scene to select before captions.');
+        const firstSceneLabel = `Scene 1 of ${sceneCount}`;
+        const firstScene = await singleControl(page, `[aria-label="${firstSceneLabel}"]`);
+        await firstScene.scrollIntoView();
+        const point = await firstScene.evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            for (const horizontal of [.5, .35, .65]) {
+                for (const vertical of [.8, .5, .2]) {
+                    const x = rect.x + rect.width * horizontal;
+                    const y = rect.y + rect.height * vertical;
+                    if (document.elementFromPoint(x, y) === element) return {x, y};
+                }
+            }
+            return null;
+        });
+        if (!point) throw Error('The first timeline scene is covered and cannot be selected for captions.');
+        await page.mouse.click(point.x, point.y);
+        await page.waitForSelector(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${firstSceneLabel}"]`,
+            {visible:true, timeout:10000});
+        console.log('Google Vids: selected timeline scene 1 before applying captions.');
         if (!await page.$(panel).then(el => el?.isVisible())) {
             await clickTransition(await singleControl(page, '#content-library-rail-captions-element'));
         }
         await page.waitForSelector(panel, {visible:true, timeout:10000});
-        const all = await singleControl(page, scope, 'All scenes');
+        const allHandle = await page.waitForFunction(selector => {
+            const visible = el => !!el.getClientRects().length;
+            const candidates = [...document.querySelectorAll(selector)].filter(el => {
+                const labelled = (el.getAttribute('aria-labelledby') || '').split(/\s+/)
+                    .map(id => document.getElementById(id)?.textContent || '').join(' ');
+                return visible(el) && [el.getAttribute('aria-label'), labelled, el.textContent]
+                    .some(text => /^all scenes$/i.test((text || '').trim()));
+            });
+            return candidates.length === 1 ? candidates[0] : false;
+        }, {timeout:10000}, scope);
+        const all = allHandle.asElement();
         if (await all.evaluate(el => el.getAttribute('aria-checked') !== 'true')) {
             await clickTransition(all);
         }
-        await page.waitForFunction(selector => [...document.querySelectorAll(selector)].some(el =>
-            el.textContent.trim() === 'All scenes' && el.getAttribute('aria-checked') === 'true'),
-        {timeout:10000}, scope);
+        await page.waitForFunction(el => el.isConnected && el.getAttribute('aria-checked') === 'true',
+        {timeout:10000}, all);
         const preset = await singleControl(page, style);
         if (await preset.evaluate(el => el.getAttribute('aria-pressed') !== 'true')) {
             await clickTransition(preset);
@@ -965,6 +1001,10 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         const fit = await singleControl(page, 'button[aria-label="Zoom to fit timeline"]');
         await fit.click();
     };
+    const trimContinuation = async (number, total) => {
+        if (settings.references?.anchors.includes(number) || story.scenes[number - 1]?.reference_images) return;
+        await trimTimelineScene(page, number, total);
+    };
     let verified = 0;
     let checkedOpeningPanel = false;
     const pendingRecheckDeadlines = new Map();
@@ -1004,7 +1044,7 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                     matchedObjects.add(id);
                 }
                 if (!unverifiedClip) {
-                    await trimTimelineScene(page, inserted, scenes.length);
+                    await trimContinuation(inserted, scenes.length);
                     console.log(`Google Vids: ${inserted} clips present in the timeline.`);
                     return;
                 }
@@ -1115,12 +1155,12 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             verified = clip;
         }
         if (inserted >= end) {
-            await trimTimelineScene(page, inserted, scenes.length);
+            await trimContinuation(inserted, scenes.length);
             console.log(`Google Vids: ${inserted} clips present in the timeline.`);
             return;
         }
         if (lastResult === inserted + 1) {
-            await trimTimelineScene(page, inserted, scenes.length);
+            await trimContinuation(inserted, scenes.length);
             const number = inserted + 1;
             const sceneLabel = `Scene ${number} of ${number}`;
             let updated = await timeline();
@@ -1267,7 +1307,7 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         try {
             const onRenderStarted = async () => {
                 try {
-                    await trimTimelineScene(page, inserted, scenes.length);
+                    await trimContinuation(inserted, scenes.length);
                 } catch (error) {
                     console.log(`Google Vids: trim deferred until this render finishes. ${error.message}`);
                 }

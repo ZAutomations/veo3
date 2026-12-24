@@ -36,6 +36,7 @@ function buildCompanion(source, aspect, readyStory) {
             'Cast: ' + cast,
             'Start state: ' + start,
             ...timed,
+            'PACE/PERFORMANCE: Begin spoken dialogue by 0.5 seconds; maintain meaningful dialogue or purposeful visible action for at least 7-8 seconds of this 10-second clip. No dead lead-in or tail, no silent gap over 0.5 seconds; use a visible reaction or motivated prop action during brief pauses. Do not stretch a short line. Deliver every line as an immediate, emotionally responsive conversation with natural varied pitch, stress, pace and volume; never slowly read or recite the script. Keep the exact words and make the timed actions fill the clip.',
             'Verbatim spoken turns in order. Apply the vocal dynamics specified in the timed shots.',
             ...turns,
             clip.sound || 'Natural ambience and quiet physical foley.',
@@ -120,6 +121,10 @@ function save(dir, companion, readyStory) {
     } else {
         console.log('Preserved existing Google Vids companion: ' + target);
     }
+    const savedStory = JSON.parse(fs.readFileSync(target, 'utf8'));
+    const exported = require('./google_vids_prompt_export').writeGoogleVidsPrompts(folder, savedStory);
+    console.log(`Google Vids clip prompts: ${exported.count} individual files in ${exported.folder}`);
+    console.log(`Google Vids combined prompts: ${exported.all}`);
 }
 
 function resolveImage(folder, filename) {

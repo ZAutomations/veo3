@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const {applySettings} = require('../google_vids_prepare');
 
-function settingsPage({acceptKeyboard = false, commitDuration = true} = {}) {
+function settingsPage({acceptKeyboard = false, acceptEnd = false, commitDuration = true, maximum = '10'} = {}) {
     let open = false;
     let duration = '5';
     const events = [];
@@ -11,7 +11,7 @@ function settingsPage({acceptKeyboard = false, commitDuration = true} = {}) {
     class RangeInput {
         type = 'range';
         min = '5';
-        max = '10';
+        max = maximum;
         step = '1';
         value = '5';
         closest() { return null; }
@@ -41,6 +41,7 @@ function settingsPage({acceptKeyboard = false, commitDuration = true} = {}) {
             keyboard: {
                 press: async key => {
                     if (key === 'Escape') open = false;
+                    if (acceptEnd && key === 'End') duration = slider.max;
                     if (acceptKeyboard && key === 'ArrowUp') duration = String(Number(duration) + 1);
                 },
             },
@@ -67,7 +68,8 @@ async function check(options, expectedEvents, expectedFailure) {
 
 async function main() {
     await check({}, ['input', 'change']);
-    await check({acceptKeyboard:true}, []);
+    await check({acceptKeyboard:true, maximum:'15'}, []);
+    await check({acceptEnd:true, commitDuration:false}, []);
     await check({commitDuration:false}, ['input', 'change'], true);
 }
 

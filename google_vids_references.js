@@ -12,8 +12,16 @@ function clipPlan(folder, story, afterClip, allowMissing) {
     const missing = new Set();
     const fingerprint = createHash('sha256');
     const fileHashes = new Map();
+    let elapsed = 0;
     for (const [index, scene] of story.scenes.entries()) {
-        if (!Object.hasOwn(scene, 'reference_images')) continue;
+        if (!Object.hasOwn(scene, 'reference_images')) {
+            if (story.reference_refresh_seconds === 20 && (!index || elapsed + Number(scene.seconds) > 20)) {
+                throw referenceAction('Clip ' + (index + 1) + ' must attach the visible cast and set references after the 20-second continuity window.');
+            }
+            elapsed += Number(scene.seconds);
+            continue;
+        }
+        elapsed = Number(scene.seconds);
         const names = scene.reference_images;
         if (!Array.isArray(names) || !names.length || names.length > 3 || new Set(names.map(name => String(name).toLowerCase())).size !== names.length) {
             throw referenceAction('Clip ' + (index + 1) + ' needs one to three distinct reference images.');
@@ -54,9 +62,9 @@ function filesFor(plan, number) {
 
 function plan(file, story, {afterClip = 0, allowMissing = false} = {}) {
     const folder = path.join(path.dirname(file), 'reference_images');
-    if (story.scenes.some(scene => Object.hasOwn(scene, 'reference_images'))) return clipPlan(folder, story, afterClip, allowMissing);
+    if (story.reference_refresh_seconds === 20 || story.scenes.some(scene => Object.hasOwn(scene, 'reference_images'))) return clipPlan(folder, story, afterClip, allowMissing);
     if (story.preset_id !== 'reference-micro-drama') return null;
-    let files;
+    let files, pending = [];
     if (story.shared_micro_drama_refs === true && path.basename(path.dirname(file)) === 'google_vids') {
         const parent = path.dirname(path.dirname(file));
         const shared = path.join(parent, 'character_refs');
@@ -64,7 +72,18 @@ function plan(file, story, {afterClip = 0, allowMissing = false} = {}) {
         const {resolveImage} = require('./micro_drama_companion');
         files = refs.refs.map(ref => resolveImage(shared, ref.file));
         const missing = refs.refs.filter((_, index) => !files[index]).map(ref => ref.file);
-        if (missing.length) throw referenceAction('Save these shared reference images in ' + shared + ': ' + missing.join(', ') + '. Use one file per name.');
+        if (missing.length) {
+            if (!allowMissing) throw referenceAction('Restore the missing shared reference images in ' + shared + ': ' + missing.join(', ') + '.');
+            const guide = path.join(parent, 'REFERENCE_IMAGE_PROMPTS.txt');
+            const blocks = fs.existsSync(guide) ? fs.readFileSync(guide, 'utf8').split(/\r?\n\s*\r?\n/) : [];
+            const prompts = new Map(blocks.map(block => {
+                const lines = block.trim().split(/\r?\n/);
+                return [lines.shift(), lines.join(' ').trim()];
+            }));
+            const unknown = missing.filter(name => !prompts.get(name));
+            if (unknown.length) throw referenceAction('Missing image prompts for shared references: ' + unknown.join(', ') + '.');
+            pending = missing.map(name => ({file:path.join(shared, name), prompt:prompts.get(name)}));
+        }
     } else {
         if (!fs.existsSync(folder)) return null;
         files = fs.readdirSync(folder, {withFileTypes:true})
@@ -85,8 +104,8 @@ function plan(file, story, {afterClip = 0, allowMissing = false} = {}) {
         elapsed += scene.seconds;
     }
     const fingerprint = createHash('sha256');
-    for (const image of files) fingerprint.update(path.basename(image)).update(fs.readFileSync(image));
-    return {anchors, files, fingerprint:fingerprint.digest('hex')};
+    if (!pending.length) for (const image of files) fingerprint.update(path.basename(image)).update(fs.readFileSync(image));
+    return {anchors, files, pending, fingerprint:pending.length ? null : fingerprint.digest('hex')};
 }
 
 function anchorPrompt(story, number) {

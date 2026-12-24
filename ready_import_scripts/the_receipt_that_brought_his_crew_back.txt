@@ -1,0 +1,126 @@
+Title: The Receipt That Brought His Crew Back
+Preset: reference-micro-drama
+Aspect Ratio: 9:16
+Clip seconds: 10
+Clips per story: 13
+Setting: One welcoming neighborhood restaurant. A service counter is at the front; the private dining room is connected behind it. Warm daylight, clear sightlines, a polished counter, simple place settings, and a small host stand. Keep the restaurant layout and light direction consistent.
+Characters:
+Nia: Fictional adult woman restaurant owner in her late 30s, composed and warm, attentive eyes, dark green apron over a cream blouse, natural conversational voice that becomes firm when defending a guest's dignity.
+Mr. Calvin: Fictional loyal older customer in his late 60s, silver hair, charcoal blazer and pale blue shirt, dignified, generous, relaxed with his crew, quietly moved when someone respects his word.
+
+Clip 1 - The Discount:
+Start State: Nia stands behind the front counter with the receipt screen in front of her. Mr. Calvin waits on the customer side, holding his wallet.
+End State: Mr. Calvin has left the counter smiling; Nia watches him go with a knowing smile.
+Action: Open immediately on Nia changing the total on the register while Mr. Calvin watches. Keep the interaction warm, brisk, and sincere; no long pause before the first line.
+Shot 1: 0–5 seconds — Nia taps the total and turns the screen toward Mr. Calvin. She speaks matter-of-factly, with an affectionate smile.  Mr. Calvin starts to protest, surprised but grateful.
+Shot 2: 5–10 seconds — Mr. Calvin smiles and reaches for his wallet; Nia gently waves off the protest. She speaks with confident warmth.    He gives her a grateful nod and turns toward the door.
+Dialogue English: [{"speaker":"Nia","line":"Two-eighteen drops to one-ninety-five for you, Mr. Calvin."},{"speaker":"Mr. Calvin","line":"You don’t have to do that."},{"speaker":"Nia","line":"My partner sees twenty-three dollars gone. I see you coming back."},{"speaker":"Mr. Calvin","line":"And I bring my people."}]
+Sound: Natural restaurant room tone, soft register taps, quiet receipt printer. Clear dialogue, no music or captions.
+
+Clip 2 - Friday's Guests:
+Start State: Mr. Calvin is leaving the counter after Nia's discount, receipt in hand.
+End State: Mr. Calvin stands at the counter with his crew gathering behind him; Nia gestures toward the private room.
+Action: Make a clear time jump to Friday evening. Mr. Calvin returns with a small crew. Nia recognizes him immediately and welcomes them, while the group moves with lively but natural energy.
+Shot 1: 0–5 seconds — Mr. Calvin enters with his crew and greets Nia across the counter. He is proud and upbeat, not boastful. 
+Shot 2: 5–10 seconds — Nia smiles, points toward the private room, and picks up a stack of menus. She speaks quickly and warmly, then turns to take a delivery bag.  
+Dialogue English: [{"speaker":"Mr. Calvin","line":"I brought the crew. Tonight, dinner is on me."},{"speaker":"Nia","line":"Private room’s ready. I’ll get you settled before I run this late delivery."},{"speaker":"Mr. Calvin","line":"Perfect. They’ve earned a night out."}]
+Sound: Restaurant chatter kept low under the named lines, footsteps, menus and chair movement. No music or captions.
+
+Clip 3 - The Room Minimum:
+Start State: Mr. Calvin and his crew are entering the private dining room; Nia is beside the doorway with menus and a delivery bag.
+End State: The crew is seated; Nia has stepped out with the delivery bag; Mr. Calvin stands near the table, ready to host.
+Action: Keep the connected counter and private room layout consistent. Nia confirms the room terms without making the moment awkward, then leaves. Mr. Calvin welcomes everyone into the room.
+Shot 1: 0–5 seconds — Nia puts menus on the table and speaks clearly while still moving.  Mr. Calvin gives an easy nod.
+Shot 2: 5–10 seconds — Nia exits through the restaurant doorway. Mr. Calvin pulls out a chair for one crew member, then gestures for everyone to sit. He speaks with relaxed pride. 
+Dialogue English: [{"speaker":"Nia","line":"The private room has a three-fifty minimum. You’re all set; I just have to grab that delivery."},{"speaker":"Mr. Calvin","line":"Sit down, everybody. Tonight, you’re my guests."}]
+Sound: Quiet chair movement, menu rustle, door and restaurant room tone. Keep all speech natural and in-scene.
+
+Clip 4 - His Night to Host:
+Start State: Nia has stepped out with the delivery. Mr. Calvin stands at the end of the private dining table with his crew seated around him.
+End State: Mr. Calvin has stepped away from the table to take a brief call near the doorway; the crew remains seated.
+Action: Show the crew settling in and Mr. Calvin taking genuine pleasure in hosting them. A phone rings softly; he steps aside so the table can keep talking.
+Shot 1: 0–5 seconds — Mr. Calvin slides a menu toward a crew member and raises his glass slightly. His voice is cheerful and generous. 
+Shot 2: 5–10 seconds — He notices a call, gestures that he will be right back, and moves a few steps toward the doorway. The crew looks over the menu and signals the server. Mr. Calvin adds a playful reminder about leaving the bill to him.
+Dialogue English: [{"speaker":"Mr. Calvin","line":"Order what you like. I invited you, so tonight’s on me."},{"speaker":"Mr. Calvin","line":"Nobody reaches for a check."}]
+Sound: Low table chatter, glass set down, chair movement and a soft phone vibration. Keep background voices indistinct.
+
+Clip 5 - The Quiet Payment:
+Start State: Mr. Calvin is near the doorway on a brief phone call; his crew is seated at the table.
+End State: A crew member has quietly paid the four-hundred-twenty-eight-dollar bill at the service counter and returned toward the table before Mr. Calvin turns back.
+Action: Show the secret payment clearly in one continuous, readable sequence. A crew member waits until Mr. Calvin is turned away, quietly hands a card to the server, points to the bill, and signals to keep it discreet. The server processes the payment. Mr. Calvin finishes his call and turns back, unaware.
+Shot 1: 0–5 seconds — The crew member checks that Mr. Calvin is still turned away, then slides a card to the server with a small “keep it quiet” gesture. The server looks toward Calvin, then accepts the card.
+Shot 2: 5–10 seconds — The server taps the terminal and returns the card. The crew member slips it away and rejoins the table. Mr. Calvin ends his call, smiles at the group, and walks back toward his seat without noticing the payment.
+Dialogue English: [{"speaker":"Mr. Calvin","line":"I promised to take care of you. Relax and enjoy dinner."}]
+Sound: Restrained room tone, soft card terminal beep, footsteps, and chair movement. No intelligible extra dialogue, music, or captions.
+
+Clip 6 - Nia Sees the Receipt:
+Start State: Mr. Calvin is back at the private table with his crew. Nia has returned to the front counter with the delivery bag.
+End State: Nia has issued a full refund to the guest’s card and is carrying two house specials and a pitcher of tea toward the private room.
+Action: Nia checks the completed table bill at the register, recognizes that a guest paid, and immediately refunds the full amount. Her surprise turns into a firm, respectful decision.
+Shot 1: 0–5 seconds — Nia sets down the delivery bag, reads the total, and looks toward the private room. She speaks decisively to the nearby server while pointing to the card transaction. 
+Shot 2: 5–10 seconds — The refund confirmation appears on the terminal. Nia gathers two specials and a pitcher of tea, her voice softening but staying assured.  She heads toward the room.
+Dialogue English: [{"speaker":"Nia","line":"A guest paid the four-twenty-eight? Refund it to that card."},{"speaker":"Nia","line":"Calvin came to host. Send these to his table from us."}]
+Sound: Register taps and a soft confirmation beep under clear speech. No music or captions.
+
+Clip 7 - Dinner Is Still His:
+Start State: Nia approaches the private table carrying two house specials and a pitcher of tea. Mr. Calvin is seated with his crew.
+End State: The specials and tea are on the table; Mr. Calvin has turned toward Nia, surprised by the unexpected gesture.
+Action: Nia serves the food and tea without interrupting the group. Keep the service warm and matter-of-fact, not grand or performative.
+Shot 1: 0–5 seconds — Nia sets the tea pitcher down and places the first special in front of the group. She speaks with an easy smile. 
+Shot 2: 5–10 seconds — Mr. Calvin looks from the food to Nia, touched but curious. He asks gently.  Nia answers at once, warmly: “I wanted to.”
+Dialogue English: [{"speaker":"Nia","line":"Two house specials and tea, on us. Enjoy your night."},{"speaker":"Mr. Calvin","line":"You didn’t have to do that."}]
+Sound: Plates and pitcher placed naturally, low restaurant room tone. No music or captions.
+
+Clip 8 - The Refund:
+Start State: The house specials and tea are on Mr. Calvin’s table. He is looking at Nia, who stands beside the table.
+End State: Mr. Calvin understands that Nia refunded the guest’s payment; Nia remains beside the table as he absorbs the gesture.
+Action: A crew member quietly shows Mr. Calvin the refund notice on a phone without readable screen text. He looks up at Nia, then back at the phone. Nia answers directly and lets the meaning land.
+Shot 1: 0–5 seconds — Mr. Calvin sees the refund notice and asks Nia with honest surprise.  Nia holds eye contact and nods.
+Shot 2: 5–10 seconds — Nia leans in slightly, speaking with calm conviction.  Mr. Calvin’s expression softens; he takes a breath before replying.
+Dialogue English: [{"speaker":"Mr. Calvin","line":"My friend said you sent his payment back."},{"speaker":"Nia","line":"You came here to host. I wasn’t going to let your guest take that moment from you."}]
+Sound: Soft room tone, quiet phone movement and natural breath. No music or captions.
+
+Clip 9 - Letting Him Keep His Word:
+Start State: Mr. Calvin has just learned that Nia refunded his guest’s payment. Nia stands beside his table.
+End State: Mr. Calvin has risen and is facing Nia near the private-room doorway, grateful and ready to thank her.
+Action: Keep the emotional reaction grounded. Mr. Calvin stands slowly, meets Nia’s eyes, and gives her a sincere handshake. Nia receives the thanks without turning it into a sales pitch.
+Shot 1: 0–5 seconds — Mr. Calvin’s voice catches slightly, then steadies.  He offers his hand.
+Shot 2: 5–10 seconds — Nia shakes his hand and answers with quiet warmth.  They hold eye contact for a brief beat, then return toward the counter together.
+Dialogue English: [{"speaker":"Mr. Calvin","line":"You let me keep my word in front of my crew. I won’t forget that."},{"speaker":"Nia","line":"You earned that respect before you ever walked in."}]
+Sound: Gentle clothing movement, chair and footsteps, natural restaurant room tone. No music or captions.
+
+Clip 10 - The House Account:
+Start State: Nia and Mr. Calvin have reached the service counter together after his private-room conversation.
+End State: Mr. Calvin has made his five-thousand-dollar house-account offer; Nia looks surprised and grateful.
+Action: Mr. Calvin makes the offer plainly and sincerely. Nia reacts with real surprise, not an exaggerated gasp. Keep the register and counter visible, but show no readable account details.
+Shot 1: 0–5 seconds — Mr. Calvin places his hand on the counter and speaks with quiet certainty. 
+Shot 2: 5–10 seconds — Nia’s eyes widen; she lets out a small breath and smiles.  He answers with a firm nod. 
+Dialogue English: [{"speaker":"Mr. Calvin","line":"Put five thousand on a house account. My crew will eat here every week."},{"speaker":"Nia","line":"Mr. Calvin, that’s incredibly generous."},{"speaker":"Mr. Calvin","line":"You treated us like people, not a total."}]
+Sound: Low restaurant room tone and soft counter movement. No music or captions.
+
+Clip 11 - More Than One Receipt:
+Start State: Nia and Mr. Calvin stand together at the counter after agreeing on the house account.
+End State: Nia and Mr. Calvin share a sincere nod; the crew is visible in the background, still enjoying dinner.
+Action: Nia glances toward the crew, then back to Mr. Calvin. Deliver the lesson like a personal truth, not a rehearsed speech. Let Calvin’s reply feel immediate and heartfelt.
+Shot 1: 0–5 seconds — Nia speaks steadily, with a small gesture toward the occupied room. 
+Shot 2: 5–10 seconds — Mr. Calvin looks toward his crew, then back at Nia.  Nia gives a modest nod; he returns one.
+Dialogue English: [{"speaker":"Nia","line":"One receipt tells me what a table spent. Respect tells me whether they come back."},{"speaker":"Mr. Calvin","line":"That’s why I bring my people here."}]
+Sound: Quiet room tone with distant, indistinct table ambience. No music or captions.
+
+Clip 12 - The Question:
+Start State: Nia and Mr. Calvin remain at the counter; his crew continues dinner in the background.
+End State: Nia has reached for a small book from the counter shelf; Mr. Calvin watches with interest.
+Action: Let the book transition arise naturally from Calvin’s question. Keep the book cover visible but do not invent extra claims or readable page text.
+Shot 1: 0–5 seconds — Mr. Calvin speaks with genuine curiosity, not as a setup for an advertisement. 
+Shot 2: 5–10 seconds — Nia pauses only briefly, then answers as she reaches for the book. Her tone is reflective and conversational. 
+Dialogue English: [{"speaker":"Mr. Calvin","line":"How did you know what my night meant to me?"},{"speaker":"Nia","line":"I learned to pause and listen before deciding what someone needs."}]
+Sound: Soft room tone and a light book movement. No music or captions.
+
+Clip 13 - The Book:
+Start State: Nia holds a small copy of “40 Days of Silent Journey” at the counter; Mr. Calvin listens beside her.
+End State: The book is clearly visible in Nia’s hand as she finishes the recommendation; Calvin gives a thoughtful nod.
+Action: Nia makes a brief, natural recommendation directly to camera while keeping the book visible. Do not add claims beyond the supplied story summary. Finish cleanly on the book and her warm expression.
+Shot 1: 0–5 seconds — Nia opens the book slightly and speaks sincerely. 
+Shot 2: 5–10 seconds — She turns the cover toward camera without blocking her face.  Mr. Calvin gives a quiet, approving nod.
+Dialogue English: [{"speaker":"Nia","line":"Forty Days of Silent Journey helped me slow down and listen."},{"speaker":"Nia","line":"If you’re working on self-discipline and better communication, take a look."}]
+Sound: Natural room tone and a soft page turn. No music or captions.
