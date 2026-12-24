@@ -8,15 +8,36 @@ const {validate} = require('./google_vids_writer');
 const PRESET = 'reference-micro-drama';
 const COMPANION = 'Combined_Google_Vids_Scripts.json';
 const normalize = value => String(value).replace(/\s+/g, ' ').trim();
+const containsName = (text, name) => String(text || '').toLowerCase().includes(String(name || '').toLowerCase());
+const filenameFor = (name, kind) => kind === 'character'
+    ? slugify(name).replace(/-/g, '_') + '.jpg'
+    : String(name).replace(/[^A-Za-z0-9_-]+/g, '_') + '.jpg';
+
+function referenceNames(source, clip, definitions) {
+    const text = [clip.start_state, clip.end_state, clip.action,
+        ...(clip.shots || []).map(shot => shot.visual), ...(clip.dialogue || []).map(turn => turn.speaker)].join(' ');
+    const speakers = new Set((clip.dialogue || []).map(turn => normalize(turn.speaker).toLowerCase()));
+    const cast = definitions.filter(ref => ref.kind === 'character' &&
+        (speakers.has(normalize(ref.name).toLowerCase()) || containsName(text, ref.name)));
+    const places = definitions.filter(ref => ref.kind === 'place');
+    const place = places.find(ref => containsName(text, ref.name)) || places[0];
+    const selected = cast.slice(0, 3).map(ref => ref.file);
+    if (place && selected.length < 3) selected.push(place.file);
+    return selected;
+}
 
 function buildCompanion(source, aspect, readyStory) {
-    if (!['9:16', '16:9'].includes(aspect) || source.characters.length > 2 || source.locations.length > 1) {
-        return null;
-    }
+    if (!['9:16', '16:9'].includes(aspect)) return null;
     const clips = source.clips;
     const cast = source.characters.map(character => character.name + ': ' + character.description).join(' ');
     const location = readyStory.place?.description || source.locations[0]?.description || source.setting;
+    const locations = source.locations.map(item => item.name + ': ' + item.description).join('\n');
     if (!location) return null;
+    const definitions = [
+        ...source.characters.map(character => ({name:character.name, file:filenameFor(character.name, 'character'), kind:'character'})),
+        ...(source.locations.length ? source.locations : [{name:'Environment', description:source.setting}])
+            .map(item => ({name:item.name, file:filenameFor(item.name, 'place'), kind:'place'})),
+    ];
     let previousEnd = '';
     const scenes = clips.map((clip, index) => {
         const seconds = index ? 10 : 15;
@@ -25,14 +46,19 @@ function buildCompanion(source, aspect, readyStory) {
             `${(shot.start_seconds * scale).toFixed(2)}-${(shot.end_seconds * scale).toFixed(2)}s: ${shot.visual}`);
         const start = previousEnd || clip.start_state || 'Establish the actors and props in the opening shot below.';
         const end = clip.end_state || clips[index + 1]?.start_state ||
-            'Hold the final pose and prop positions from this clip’s last timed action.';
+            'Hold the final pose and prop positions from this clipâ€™s last timed action.';
         previousEnd = end;
         const turns = clip.dialogue.map(turn => turn.speaker + ': ' + JSON.stringify(turn.line));
+        const sceneText = [clip.start_state, clip.end_state, clip.action,
+            ...clip.shots.map(shot => shot.visual), ...clip.dialogue.map(turn => turn.speaker)].join(' ');
+        const sceneLocation = source.locations.find(item => containsName(sceneText, item.name)) || source.locations[0];
         return {seconds, start_state:start, end_state:end, prompt:[
             index ? 'EXTEND from the preceding actual last frame. Use the following timed fresh action.'
-                : 'CREATE the opening shot with the shared character portraits and empty set reference.',
+                : 'CREATE the opening shot with the attached cast and actual set references.',
             `Format ${aspect}. ${readyStory.style || ''}`,
-            'Set: ' + location,
+            'Primary set: ' + location,
+            locations ? 'Available story locations:\n' + locations : '',
+            sceneLocation ? 'Use this location in this clip: ' + sceneLocation.name + '. ' + sceneLocation.description : '',
             'Cast: ' + cast,
             'Start state: ' + start,
             ...timed,
@@ -42,7 +68,7 @@ function buildCompanion(source, aspect, readyStory) {
             clip.sound || 'Natural ambience and quiet physical foley.',
             'Generate dialogue and foley only. No background score, captions, invented lines or extra people.',
             'Final state: ' + end,
-        ].join('\n')};
+        ].filter(Boolean).join('\n'), reference_images:referenceNames(source, clip, definitions)};
     });
     return validate({title:source.title,provider:'google_vids',preset_id:PRESET,aspect_ratio:aspect,scenes});
 }
@@ -52,7 +78,7 @@ function findCompanion(source, inputFolder, aspect, readyStory) {
     const filename = inputFolder && path.join(inputFolder, COMPANION);
     if (!filename || !fs.existsSync(filename)) {
         const story = buildCompanion(source, aspect, readyStory);
-        return story ? {story, inputFolder} : null;
+        return story ? {story, inputFolder, source} : null;
     }
     const data = JSON.parse(fs.readFileSync(filename, 'utf8').replace(/^\uFEFF/, ''));
     const matches = (Array.isArray(data) ? data : [data]).filter(item =>
@@ -77,22 +103,37 @@ function findCompanion(source, inputFolder, aspect, readyStory) {
             throw Error('Google Vids companion has a mismatched continuity state at clip ' + (index + 1) + '.');
         }
     }
-    return {story, inputFolder};
+    return {story, inputFolder, source};
 }
 
 function save(dir, companion, readyStory) {
     if (!companion) return;
-    const {story, inputFolder} = companion;
+    const {story, inputFolder, source} = companion;
     const referencePath = path.join(dir, 'refs.json');
     const refs = JSON.parse(fs.readFileSync(referencePath, 'utf8'));
-    if (!Array.isArray(refs.refs) || refs.refs.length < 1 || refs.refs.length > 3
-        || refs.refs.filter(ref => ref.kind === 'place').length !== 1) {
-        throw Error('Shared Micro Drama references require one location and up to two portraits.');
-    }
+    if (!Array.isArray(refs.refs) || !refs.refs.length) throw Error('Veo story references are missing.');
     const refsFolder = path.join(dir, 'character_refs');
     fs.mkdirSync(refsFolder, {recursive:true});
     const supplied = inputFolder && path.join(inputFolder, slugify(story.title), 'character_refs');
-    for (const ref of refs.refs) {
+    const existingByName = new Map(refs.refs.map(ref => [normalize(ref.name).toLowerCase(), ref]));
+    const definitions = [
+        ...source.characters.map(character => existingByName.get(normalize(character.name).toLowerCase()) || {
+            name:character.name, file:filenameFor(character.name, 'character'), kind:'character',
+            prompt:'One original fictional character portrait. ' + character.description,
+        }),
+        ...(source.locations.length ? source.locations : [{name:'Environment', description:source.setting}])
+            .map(location => existingByName.get(normalize(location.name).toLowerCase()) || {
+                name:location.name, file:filenameFor(location.name, 'place'), kind:'place',
+                prompt:`${readyStory.style || 'Photorealistic cinematic micro drama'}. Empty set reference for ${location.name}: ${location.description}. No people, text, logos or collage.`,
+            }),
+    ];
+    const canShare = definitions.filter(ref => ref.kind === 'character').length <= 2 &&
+        definitions.filter(ref => ref.kind === 'place').length === 1 && definitions.length <= 3;
+    for (const [index, scene] of story.scenes.entries()) {
+        if (canShare) delete scene.reference_images;
+        else scene.reference_images = referenceNames(source, source.clips[index], definitions);
+    }
+    for (const ref of definitions) {
         const existing = resolveImage(refsFolder, ref.file);
         const source = supplied && resolveImage(supplied, ref.file);
         if (!existing && source) fs.copyFileSync(source, path.join(refsFolder, path.basename(source)), fs.constants.COPYFILE_EXCL);
@@ -100,22 +141,38 @@ function save(dir, companion, readyStory) {
             ref.prompt = `One photorealistic eye-level chest-up portrait of ${ref.name}. ${readyStory.character_descriptions?.[ref.name.toLowerCase()] || ''} Single person, one view, clean skin and fabric texture, soft fill and no text or collage.`;
         }
     }
-    if (!refs.sharedMicroDrama) {
+    if (canShare && !refs.sharedMicroDrama) {
         refs.sharedMicroDrama = true;
         fs.writeFileSync(referencePath, JSON.stringify(refs, null, 2) + '\n');
-    }
-    const guide = path.join(dir, 'REFERENCE_IMAGE_PROMPTS.txt');
-    if (!fs.existsSync(guide)) {
-        fs.writeFileSync(guide, ['Generate these images once and save them in character_refs. Both providers use these files.',
-            ...refs.refs.map(ref => ref.file + '\n' + ref.prompt)].join('\n\n') + '\n', {flag:'wx'});
     }
     const folder = path.join(dir, 'google_vids');
     const target = path.join(folder, 'google_vids_story.json');
     fs.mkdirSync(folder, {recursive:true});
+    if (!canShare) {
+        const referenceFolder = path.join(folder, 'reference_images');
+        fs.mkdirSync(referenceFolder, {recursive:true});
+        for (const ref of definitions) {
+            const existing = resolveImage(refsFolder, ref.file);
+            const suppliedImage = supplied && resolveImage(supplied, ref.file);
+            const sourceImage = existing || suppliedImage;
+            const destination = path.join(referenceFolder, ref.file);
+            if (sourceImage && !fs.existsSync(destination)) {
+                fs.copyFileSync(sourceImage, destination, fs.constants.COPYFILE_EXCL);
+            }
+        }
+        fs.writeFileSync(path.join(folder, 'REFERENCE_IMAGE_PROMPTS.txt'),
+            definitions.map(ref => ref.file + '\n' + ref.prompt).join('\n\n') + '\n');
+    } else {
+        const guide = path.join(dir, 'REFERENCE_IMAGE_PROMPTS.txt');
+        if (!fs.existsSync(guide)) {
+            fs.writeFileSync(guide, ['Generate these images once and save them in character_refs. Both providers use these files.',
+                ...definitions.map(ref => ref.file + '\n' + ref.prompt)].join('\n\n') + '\n', {flag:'wx'});
+        }
+    }
     if (!fs.existsSync(target)) {
         fs.writeFileSync(target, JSON.stringify({
             ...story, niche:'Micro Drama', scene_seconds:15, duration:15 + (story.scenes.length - 1) * 10,
-            shared_micro_drama_refs:true,
+            ...(canShare ? {shared_micro_drama_refs:true} : {}),
         }, null, 2) + '\n', {flag:'wx'});
         console.log('Imported Google Vids companion: ' + target);
     } else {

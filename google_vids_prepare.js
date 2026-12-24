@@ -417,8 +417,9 @@ async function applySettings(page, {seconds, aspect, resolution}) {
 
 async function applyStyledCaptions(page) {
     const panel = '.appsFlixInstallablesCaptionsSidebarWizSidebarSideSheet';
-    const scope = panel + ' [role="radio"]';
     const style = panel + ' button[aria-label="Bold cursive white text with a yellow emphasis color, drop shadow, and no background."]';
+    const allScenesLabel = panel + ' span.javascriptMaterialdesignGm3WizConnectedButtonGroupSharedButtonLabel[jsname="V67aGc"]';
+    let phase = 'selecting a timeline scene';
     try {
         // Vids only applies caption selections after a timeline scene is focused.
         // Open the first occupied scene explicitly before opening the captions rail.
@@ -443,31 +444,27 @@ async function applyStyledCaptions(page) {
         await page.waitForSelector(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${firstSceneLabel}"]`,
             {visible:true, timeout:10000});
         console.log('Google Vids: selected timeline scene 1 before applying captions.');
+        phase = 'opening the captions sidebar';
         if (!await page.$(panel).then(el => el?.isVisible())) {
             await clickTransition(await singleControl(page, '#content-library-rail-captions-element'));
         }
         await page.waitForSelector(panel, {visible:true, timeout:10000});
-        const allHandle = await page.waitForFunction(selector => {
-            const visible = el => !!el.getClientRects().length;
-            const candidates = [...document.querySelectorAll(selector)].filter(el => {
-                const labelled = (el.getAttribute('aria-labelledby') || '').split(/\s+/)
-                    .map(id => document.getElementById(id)?.textContent || '').join(' ');
-                return visible(el) && [el.getAttribute('aria-label'), labelled, el.textContent]
-                    .some(text => /^all scenes$/i.test((text || '').trim()));
-            });
-            return candidates.length === 1 ? candidates[0] : false;
-        }, {timeout:10000}, scope);
-        const all = allHandle.asElement();
-        if (await all.evaluate(el => el.getAttribute('aria-checked') !== 'true')) {
-            await clickTransition(all);
-        }
-        await page.waitForFunction(el => el.isConnected && el.getAttribute('aria-checked') === 'true',
-        {timeout:10000}, all);
+        phase = 'selecting the caption style';
         const preset = await singleControl(page, style);
         if (await preset.evaluate(el => el.getAttribute('aria-pressed') !== 'true')) {
             await clickTransition(preset);
         }
         await page.waitForSelector(style + '[aria-pressed="true"]', {visible:true, timeout:15000});
+        phase = 'applying the selected style to all scenes';
+        const allLabel = await singleControl(page, allScenesLabel, 'All scenes');
+        await clickTransition(allLabel);
+        const allState = await allLabel.evaluate(el => {
+            const control = el.closest('button,[role="button"],[role="radio"]') || el;
+            return [control.getAttribute('aria-pressed'), control.getAttribute('aria-checked'), control.className]
+                .filter(Boolean).join(' ');
+        });
+        console.log('Google Vids: clicked All scenes for styled captions' + (allState ? ' (' + allState + ')' : '') + '.');
+        phase = 'waiting for the captions changes to save';
         await page.waitForFunction(() => {
             const badge = document.getElementById('docs-save-indicator-badge');
             return /saved to drive/i.test(badge?.getAttribute('aria-label') || '') &&
@@ -475,7 +472,7 @@ async function applyStyledCaptions(page) {
         }, {timeout:60000});
         console.log('Google Vids: white-and-yellow styled captions confirmed for all scenes before export.');
     } catch (error) {
-        throw Error(`VIDS_EXPORT_ACTION_REQUIRED: Could not confirm styled captions for all scenes before download. ${error.message}`);
+        throw Error(`VIDS_EXPORT_ACTION_REQUIRED: Could not confirm styled captions for all scenes before download while ${phase}. ${error.message}`);
     }
 }
 

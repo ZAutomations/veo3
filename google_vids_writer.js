@@ -24,10 +24,29 @@ function readImport(input) {
     if (/^(?:[\[{]|```)/.test(text)) return W.parseJson(text);
     let file = text.replace(/^"(.*)"$/, '$1');
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-        file = path.join(file,'Combined_Google_Vids_Scripts.json');
+        const folder = file;
+        const candidates = [
+            path.join(folder, 'google_vids', 'google_vids_story.json'),
+            path.join(folder, 'google_vids', 'Combined_Google_Vids_Scripts.json'),
+            path.join(folder, 'google_vids_story.json'),
+            path.join(folder, 'Combined_Google_Vids_Scripts.json'),
+        ].filter(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+        if (candidates.length !== 1) {
+            throw Error(candidates.length
+                ? 'The package contains more than one Google Vids JSON. Enter the exact google_vids_story.json path.'
+                : 'This package has no Google Vids companion JSON. Import the ready script through Veo 3 Story Writer first, then select its package folder.');
+        }
+        file = candidates[0];
+    } else if (/\.txt$/i.test(file) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+        const folder = path.dirname(file);
+        const candidates = [
+            path.join(folder, 'google_vids', 'google_vids_story.json'),
+            path.join(folder, 'google_vids_story.json'),
+        ].filter(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+        if (candidates.length === 1) file = candidates[0];
     }
     if (!/\.json$/i.test(file) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-        throw Error('Paste Google Vids JSON or enter the path to its JSON file or package folder.');
+        throw Error('Paste Google Vids JSON, or enter a Google Vids JSON path or an imported story package folder containing google_vids/google_vids_story.json.');
     }
     const content = fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
     return JSON.parse(content);
@@ -83,4 +102,4 @@ if (require.main === module) {
         .catch(error => { console.error('RECOVERY_REVIEW_REQUIRED: ' + error.message); process.exitCode=2; })
         .finally(() => { if (process.exitCode || process.argv[2]) process.exit(process.exitCode || 0); });
 }
-module.exports={validate,write};
+module.exports={validate,readImport,write};

@@ -1,0 +1,98 @@
+Story 1
+Title: Love Shouldn’t Have a Price Tag
+Preset: reference-micro-drama
+Clip seconds: 10
+Estimated duration: 90 seconds
+Setting: A polished upscale restaurant with a warmly lit two-person table, white tablecloth, low candle, discreet glassware and soft background diners. Keep the restaurant's table arrangement and lighting consistent through the date. The final clip cuts to a separate, bright podcast studio with one seated host, a microphone and a simple neutral backdrop.
+Characters:
+Adrian: Fictional adult man in his late 30s, neat dark suit, white shirt, understated watch, calm direct gaze. He speaks in a controlled conversational baritone that grows firm when setting a boundary, never theatrical.
+Woman: Fictional adult woman in her early 30s, elegant red satin dress, polished makeup and confident posture. Her voice begins assured and matter-of-fact, turns defensive when challenged, then falls into stunned silence after Adrian leaves.
+Host: Fictional adult presenter in a simple dark jacket, seated at a podcast microphone in a bright, uncluttered studio. Warm, measured voice and direct camera address.
+Locations:
+Restaurant: Upscale dinner setting with the same two-person table, warm practical lights, candle and restrained background activity.
+Podcast Studio: Bright neutral studio, one microphone, simple desk and clean background; no visible logos or readable text.
+
+Clip 1 - Her Standards:
+Start state: The Woman and Adrian sit across from each other at the restaurant table. The Woman is poised in her red satin dress; Adrian listens with relaxed attention. Their dinner is already underway.
+Action: Start on the Woman speaking immediately. Keep the exchange brisk and natural, with eye contact and small table gestures. Adrian answers without sarcasm; the Woman's confidence remains intact.
+Shot 1: 0–3 seconds — Medium two-shot across the candle. The Woman leans forward slightly and states her dating standards in a composed, assured voice.
+Shot 2: 3–8 seconds — Cut closer to the Woman as she lists what her former boyfriend paid for. She marks each item with a small finger gesture, not a boastful performance.
+Shot 3: 8–10 seconds — Cut to Adrian's calm reaction, then hold a clean two-shot as he replies. The Woman watches him, expecting a stronger reaction.
+Dialogue English: [{"speaker":"Woman","line":"Before this gets serious, you need to know my standards."},{"speaker":"Woman","line":"My ex paid my rent, bought me designer bags, and took me to Dubai twice a year."},{"speaker":"Adrian","line":"Good for him."}]
+End state: Adrian remains composed across the table; the Woman is still watching him, waiting for his response.
+Audio: Clear close dialogue, low restaurant room tone and subtle restrained dramatic underscore. Keep voices forward and conversational; no captions or extra dialogue.
+
+Clip 2 - Partner or Sponsor:
+Start state: Continue from the exact preceding composition, with Adrian and the Woman still seated across the same candlelit table.
+Action: The Woman makes clear she expects the same lifestyle. Adrian asks one direct question. Keep the pauses short and let their expressions carry the tension.
+Shot 1: 0–4 seconds — The Woman gestures once toward herself and says she will not step backward from her former lifestyle.
+Shot 2: 4–10 seconds — Snap to Adrian's close-up as he asks his question, then ease back to include both faces. The Woman's confident expression tightens.
+Dialogue English: [{"speaker":"Woman","line":"I expect the same lifestyle. I'm not stepping backward."},{"speaker":"Adrian","line":"Are you looking for a partner or a sponsor?"}]
+End state: The Woman sits more rigidly, visibly challenged; Adrian holds steady eye contact.
+Audio: Same restaurant ambience and continuous restrained underscore. Give the question a firm, quiet emphasis; no extra dialogue or captions.
+
+Clip 3 - High Value:
+Start state: The Woman and Adrian remain in their seats at the same table. Her expression is defensive after Adrian's question.
+Action: The Woman asserts her value with her arms crossing. Adrian answers with a measured question of his own. Keep the delivery sharp but believable.
+Shot 1: 0–5 seconds — Medium close-up on the Woman as she crosses her arms and calls herself high-value, chin slightly raised.
+Shot 2: 5–10 seconds — Quick reaction close-up on Adrian, then return to her face as he asks whether she should feel lucky to have him too. She pauses, caught off guard.
+Dialogue English: [{"speaker":"Woman","line":"I'm a high-value woman. Any man should feel lucky to have me."},{"speaker":"Adrian","line":"Shouldn't you feel lucky to have me, too?"}]
+End state: The Woman's arms remain crossed, but her confident smile has faded; Adrian waits for her answer.
+Audio: Restaurant room tone, continuous underscore slightly rising under the exchange. Natural voice stress, no shouting, no extra dialogue or captions.
+
+Clip 4 - What She Offers:
+Start state: Continue at the same restaurant table. Adrian's wine glass is near his hand; the Woman faces him with a guarded expression.
+Action: Adrian sets his glass down and asks what she contributes beyond appearance. The Woman answers as if her presence alone should settle the matter.
+Shot 1: 0–5 seconds — Adrian places the glass carefully on the table, looks directly at her and asks his question in a calm, pointed tone.
+Shot 2: 5–10 seconds — Close on the Woman as she looks offended, then answers with a small dismissive shrug. Hold briefly on Adrian's unreadable reaction.
+Dialogue English: [{"speaker":"Adrian","line":"What do you bring to this relationship besides your looks?"},{"speaker":"Woman","line":"Being with me should be enough."}]
+End state: Adrian's hand rests beside the glass; the Woman keeps her chin raised, but the exchange has become tense.
+Audio: Same room tone and understated underscore. Glass touches table softly; dialogue remains clear and natural, no extra dialogue or captions.
+
+Clip 5 - Other Men:
+Start state: Both remain seated across the table. The Woman holds her phone near her place setting; Adrian watches her.
+Action: She dismissively checks her phone and says other men would buy her everything. Adrian asks why she is on this date with him. Avoid showing readable phone content.
+Shot 1: 0–4 seconds — The Woman glances at her phone, gives a confident half-smile and makes her claim without looking up at first.
+Shot 2: 4–10 seconds — Adrian asks why she chose to sit with him. The Woman lowers the phone and looks at him; her smile falters as the question lands.
+Dialogue English: [{"speaker":"Woman","line":"Plenty of men would buy me everything I want."},{"speaker":"Adrian","line":"Then why are you sitting here with me?"}]
+End state: The phone is lowered beside the Woman's plate. She looks directly at Adrian, momentarily without an answer.
+Audio: Natural restaurant ambience and the same restrained underscore. No phone text, no extra dialogue or captions.
+
+Clip 6 - Care Is Not a Purchase:
+Start state: Adrian and the Woman hold eye contact across the same table. The Woman is visibly irritated but remains seated.
+Action: She invokes what a real man should provide. Adrian distinguishes genuine care from buying affection. Let the emotional temperature rise through voice and expression, not gestures that feel staged.
+Shot 1: 0–4 seconds — The Woman leans in and says her line with clipped frustration.
+Shot 2: 4–10 seconds — Adrian replies firmly, with controlled anger. Use a close-up on his face, then a brief reaction shot of the Woman absorbing his distinction.
+Dialogue English: [{"speaker":"Woman","line":"A real man doesn't complain about providing."},{"speaker":"Adrian","line":"Taking care of someone is different from buying their affection."}]
+End state: Adrian sits upright and resolute; the Woman's expression is tense and skeptical.
+Audio: Same restaurant room tone. Underscore builds subtly beneath Adrian's response; no shout, extra dialogue or captions.
+
+Clip 7 - His Boundary:
+Start state: The tense dinner continues. Adrian's wallet is near his jacket; the Woman watches him closely.
+Action: Adrian takes out a small stack of cash and places it on the table for dinner. He says he can afford her lifestyle but refuses a relationship based on money. She is stunned and asks whether he is rejecting her.
+Shot 1: 0–4 seconds — Adrian opens his wallet, removes cash and sets it neatly beside his place setting. Keep the action plainly visible and unambiguous.
+Shot 2: 4–8 seconds — Close two-shot as Adrian states he can afford the lifestyle but will not make money the basis of a relationship.
+Shot 3: 8–10 seconds — The Woman's eyes widen; she asks her question in disbelief. Adrian does not answer yet.
+Dialogue English: [{"speaker":"Adrian","line":"I can afford that lifestyle. I won't build a relationship around money."},{"speaker":"Woman","line":"Are you rejecting me?"}]
+End state: The cash remains visible on the table. The Woman looks stunned; Adrian has begun to rise from his chair.
+Audio: Quiet restaurant ambience, soft wallet and cash movement, underscore reaching its emotional peak. Dialogue clear; no extra dialogue or captions.
+
+Clip 8 - Peace Over Pressure:
+Start state: Adrian is rising beside the table after setting down cash. The Woman remains seated, stunned, with the cash visible between them.
+Action: Adrian buttons his suit jacket, gives his farewell and walks out of the restaurant. The Woman stays behind, looking at the cash and then toward the exit in disbelief.
+Shot 1: 0–4 seconds — Adrian buttons his jacket and delivers his line with controlled finality, without raising his voice.
+Shot 2: 4–8 seconds — Follow him in a smooth, brief move as he turns and exits. Keep the Woman and the cash visible in the background for a moment.
+Shot 3: 8–10 seconds — Hold on the Woman alone at the table, stunned beside the cash. Do not add a new reaction or dialogue.
+Dialogue English: [{"speaker":"Adrian","line":"I'm choosing peace over pressure. Good luck with those other men."}]
+End state: Adrian has left the restaurant. The Woman remains alone at the table beside the cash, watching the doorway.
+Audio: Restaurant room tone and the same underscore resolving softly as Adrian exits. Footsteps fade; no extra dialogue or captions.
+
+Clip 9 - The Host's Take:
+Start state: Hard cut to the separate bright podcast studio. The Host is seated at the microphone, facing the camera.
+Action: The Host gives the closing commentary directly to viewers, endorses choosing respect over a price-tag relationship, and invites comments. Keep the delivery warm, concise and conversational.
+Shot 1: 0–4 seconds — Medium shot of the Host leaning slightly toward the microphone and stating the lesson.
+Shot 2: 4–7 seconds — The Host gives a small approving nod while explaining Adrian's choice.
+Shot 3: 7–10 seconds — The Host looks directly into camera and asks viewers for their opinion.
+Dialogue English: [{"speaker":"Host","line":"Love shouldn't come with a price tag. Adrian chose peace over pressure."},{"speaker":"Host","line":"Would you have handled it the same way? Tell me in the comments."}]
+End state: The Host holds eye contact with the camera for a brief natural beat.
+Audio: Clean studio voice, faint room tone and a soft resolved underscore. No audience laughter, extra dialogue or captions.
