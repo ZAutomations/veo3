@@ -15,18 +15,20 @@ try {
         'Estimated duration: 16 seconds', 'Characters:', 'Amira: Fictional adult wearing a cream shirt.',
         'Mark: Fictional adult wearing a burgundy jacket.', 'Locations:',
         'Office: A quiet office with an amber lamp.',
-        'Clip 1:', 'Amira: "Who opened the envelope?"',
-        'Shot 1: 0-8 seconds - Amira raises the envelope toward Mark and asks him a question.',
-        'Clip 2:', 'Mark: "I had the key."',
-        'Shot 1: 0-8 seconds - Mark sets down the key while Amira watches.',
+        'Clip 1:', 'Amira: "Who opened the envelope?"', 'Mark: "I thought you did."',
+        'Amira: "Then why is the seal still wet today?"',
+        'Shot 1: 0-8 seconds - Amira raises the envelope toward Mark, watches his face, then taps the damp seal.',
+        'Clip 2:', 'Mark: "I had the key that night."', 'Amira: "Then you were inside the office."',
+        'Mark: "I never touched that envelope."',
+        'Shot 1: 0-8 seconds - Mark sets down the key while Amira points to the envelope and waits for his answer.',
     ].join('\n');
     const companion = {
         title:'Test Envelope', provider:'google_vids', preset_id:'reference-micro-drama', aspect_ratio:'16:9',
         scenes:[
             {seconds:15,start_state:'Amira holds the envelope.',end_state:'Mark looks at her.',
-                prompt:'00.0-15.0 Amira says "Who opened the envelope?"'},
+                prompt:'00.0-5.0 Amira says "Who opened the envelope?" Mark answers "I thought you did." Amira asks "Then why is the seal still wet today?"'},
             {seconds:10,start_state:'Mark looks at her.',end_state:'Mark puts the key down.',
-                prompt:'00.0-10.0 Mark says "I had the key."'},
+                prompt:'00.0-10.0 Mark says "I had the key that night." Amira says "Then you were inside the office." Mark says "I never touched that envelope."'},
         ],
     };
     const source = path.join(root,'source');

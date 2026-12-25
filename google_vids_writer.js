@@ -90,6 +90,7 @@ async function write(request, root = path.join(__dirname,'stories')) {
         fs.mkdirSync(folder,{recursive:true});
         const data = {title:story.title,provider:'google_vids',preset_id:request.preset,niche:preset.label || preset.name,
             aspect_ratio:request.aspect,scene_seconds:15,duration:15 + (story.scenes.length - 1) * 10,scenes:story.scenes};
+        if (request.preset === 'reference-micro-drama') data.reference_refresh_seconds = 20;
         if (typeof story.thumbnail_prompt === 'string' && story.thumbnail_prompt.trim()) {
             data.thumbnail_prompt = story.thumbnail_prompt.trim();
         }

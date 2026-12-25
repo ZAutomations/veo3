@@ -427,6 +427,12 @@ async function applyStyledCaptions(page) {
         if (!sceneCount) throw Error('The Google Vids timeline has no scene to select before captions.');
         const firstSceneLabel = `Scene 1 of ${sceneCount}`;
         const firstScene = await singleControl(page, `[aria-label="${firstSceneLabel}"]`);
+        const firstSceneId = await firstScene.evaluate(element => {
+            const thumbnail = element.matches('.punch-filmstrip-thumbnail[data-slide-page-id]')
+                ? element : element.closest('.punch-filmstrip-thumbnail[data-slide-page-id]') ||
+                    element.querySelector('.punch-filmstrip-thumbnail[data-slide-page-id]');
+            return thumbnail?.getAttribute('data-slide-page-id') || '';
+        });
         await firstScene.scrollIntoView();
         const point = await firstScene.evaluate(element => {
             const rect = element.getBoundingClientRect();
@@ -441,8 +447,30 @@ async function applyStyledCaptions(page) {
         });
         if (!point) throw Error('The first timeline scene is covered and cannot be selected for captions.');
         await page.mouse.click(point.x, point.y);
-        await page.waitForSelector(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${firstSceneLabel}"]`,
-            {visible:true, timeout:10000});
+        // The active-border marker is an SVG overlay in current Vids builds.
+        // Its aria-label is not consistently copied from the scene thumbnail,
+        // so matching the old combined class+aria selector can time out even
+        // after the click selected Scene 1. Verify selection by the stable
+        // page id and the active overlay's actual position instead.
+        await page.waitForFunction(({pageId, label}) => {
+            const thumbnails = [...document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]')];
+            const target = pageId
+                ? thumbnails.find(item => item.getAttribute('data-slide-page-id') === pageId)
+                : thumbnails.find(item => item.getAttribute('aria-label') === label);
+            if (!target) return false;
+            const selectedState = [target, target.parentElement, target.closest('[role="option"],[role="button"]')]
+                .filter(Boolean).some(element => element.getAttribute('aria-selected') === 'true' ||
+                    element.getAttribute('aria-pressed') === 'true' || element.getAttribute('data-selected') === 'true');
+            if (selectedState) return true;
+            const targetRect = target.getBoundingClientRect();
+            const active = [...document.querySelectorAll('.appsFlixTimelineSceneItemActiveOuterBorder')];
+            return active.some(marker => {
+                const rect = marker.getBoundingClientRect();
+                const width = Math.max(0, Math.min(targetRect.right, rect.right) - Math.max(targetRect.left, rect.left));
+                const height = Math.max(0, Math.min(targetRect.bottom, rect.bottom) - Math.max(targetRect.top, rect.top));
+                return width > 0 && height > 0;
+            });
+        }, {timeout:10000}, {pageId:firstSceneId, label:firstSceneLabel});
         console.log('Google Vids: selected timeline scene 1 before applying captions.');
         phase = 'opening the captions sidebar';
         if (!await page.$(panel).then(el => el?.isVisible())) {
@@ -725,7 +753,11 @@ async function recoverMicroDramaTimeline(page, verifiedMedia, durations, output,
 }
 
 async function finishStory(page, file, count, python, title, aspect, verifiedMedia = {}) {
-    const folder = path.dirname(path.resolve(file));
+    const packageFolder = path.dirname(path.resolve(file));
+    // Imported Google Vids companions live under <story>/google_vids/, but all
+    // user-facing exports belong beside the main story JSON in <story>/.
+    const folder = path.basename(packageFolder).toLowerCase() === 'google_vids'
+        ? path.dirname(packageFolder) : packageFolder;
     const sizeTag = aspect === '9:16' ? 'Portrait' : 'Landscape';
     const expectedSize = aspect === '9:16' ? '1080,1920' : '1920,1080';
     const videoSize = filename => execFileSync('ffprobe', ['-v','error','-select_streams','v:0',

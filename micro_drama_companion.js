@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {slugify} = require('./write_story');
 const {validate} = require('./google_vids_writer');
+const {ImportValidationError} = require('./ready_script_parser');
 
 const PRESET = 'reference-micro-drama';
 const COMPANION = 'Combined_Google_Vids_Scripts.json';
@@ -12,6 +13,21 @@ const containsName = (text, name) => String(text || '').toLowerCase().includes(S
 const filenameFor = (name, kind) => kind === 'character'
     ? slugify(name).replace(/-/g, '_') + '.jpg'
     : String(name).replace(/[^A-Za-z0-9_-]+/g, '_') + '.jpg';
+
+function auditDialogueCoverage(source) {
+    for (const clip of source.clips) {
+        if (/^\s*action[- ]led\b/i.test(clip.action || '')) continue;
+        const turns = clip.dialogue || [];
+        const words = turns.map(turn => turn.line).join(' ').match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)?.length || 0;
+        if (turns.length < 3 || turns.length > 5 || words < 16 || words > 24) {
+            throw new ImportValidationError(
+                `Micro Drama dialogue density is out of range (${turns.length} spoken turns, ${words} words). Use 3–5 connected turns and 16–24 natural words, or label the clip Action-led and stage a full changing action sequence.`,
+                {storyNumber:source.storyNumber,title:source.title,section:'Clips',clipNumber:clip.number,
+                    field:'Dialogue',line:clip._source?.line}
+            );
+        }
+    }
+}
 
 function referenceNames(source, clip, definitions) {
     const text = [clip.start_state, clip.end_state, clip.action,
@@ -39,9 +55,12 @@ function buildCompanion(source, aspect, readyStory) {
             .map(item => ({name:item.name, file:filenameFor(item.name, 'place'), kind:'place'})),
     ];
     let previousEnd = '';
+    let elapsedSinceAnchor = 0;
     const scenes = clips.map((clip, index) => {
         const seconds = index ? 10 : 15;
         const scale = seconds / source.seconds;
+        const reanchor = index === 0 || elapsedSinceAnchor + seconds > 20;
+        if (reanchor) elapsedSinceAnchor = 0;
         const timed = clip.shots.map(shot =>
             `${(shot.start_seconds * scale).toFixed(2)}-${(shot.end_seconds * scale).toFixed(2)}s: ${shot.visual}`);
         const start = previousEnd || clip.start_state || 'Establish the actors and props in the opening shot below.';
@@ -52,9 +71,10 @@ function buildCompanion(source, aspect, readyStory) {
         const sceneText = [clip.start_state, clip.end_state, clip.action,
             ...clip.shots.map(shot => shot.visual), ...clip.dialogue.map(turn => turn.speaker)].join(' ');
         const sceneLocation = source.locations.find(item => containsName(sceneText, item.name)) || source.locations[0];
-        return {seconds, start_state:start, end_state:end, prompt:[
-            index ? 'EXTEND from the preceding actual last frame. Use the following timed fresh action.'
-                : 'CREATE the opening shot with the attached cast and actual set references.',
+        const scene = {seconds, start_state:start, end_state:end, prompt:[
+            reanchor
+                ? `CREATE a fresh ${seconds}-second shot with the attached cast and actual set references. Match the preceding end state while preserving the requested camera framing.`
+                : 'EXTEND from the preceding actual last frame. Use only the following timed fresh action.',
             `Format ${aspect}. ${readyStory.style || ''}`,
             'Primary set: ' + location,
             locations ? 'Available story locations:\n' + locations : '',
@@ -62,19 +82,25 @@ function buildCompanion(source, aspect, readyStory) {
             'Cast: ' + cast,
             'Start state: ' + start,
             ...timed,
-            'PACE/PERFORMANCE: Begin spoken dialogue by 0.5 seconds; maintain meaningful dialogue or purposeful visible action for at least 7-8 seconds of this 10-second clip. No dead lead-in or tail, no silent gap over 0.5 seconds; use a visible reaction or motivated prop action during brief pauses. Do not stretch a short line. Deliver every line as an immediate, emotionally responsive conversation with natural varied pitch, stress, pace and volume; never slowly read or recite the script. Keep the exact words and make the timed actions fill the clip.',
-            'Verbatim spoken turns in order. Apply the vocal dynamics specified in the timed shots.',
+            'PACING/PERFORMANCE HARD RULE: This source clip is dialogue-led unless the source action explicitly begins "Action-led:". Dialogue-led clips need 3–5 connected spoken turns and 16–24 natural words. Each reply must react to what was just said and give the next speaker a clear cue; do not use unrelated one-liners or stop after one question-and-answer exchange. Assign every exact line its own local start/end time and specific audible intention, pace, volume, pitch and stressed word. Begin speech within 0.3 seconds. Keep every gap at 0.5 seconds or less, with a visible listener reaction or meaningful prop action during a short breath while conversational momentum continues. Keep meaningful speech or purposeful, changing visible action active for at least 8 seconds of this 10-second clip. Never use a static stare, long empty pause, slow script reading, or one neutral tone for the whole scene. Keep exact supplied words and let each reply respond emotionally to the preceding line.',
+            'Verbatim spoken turns in order. Apply the vocal dynamics specified in the timed shots; make the emotion audible, not just visible.',
             ...turns,
             clip.sound || 'Natural ambience and quiet physical foley.',
             'Generate dialogue and foley only. No background score, captions, invented lines or extra people.',
             'Final state: ' + end,
-        ].filter(Boolean).join('\n'), reference_images:referenceNames(source, clip, definitions)};
+        ].filter(Boolean).join('\n')};
+        if (reanchor) scene.reference_images = referenceNames(source, clip, definitions);
+        elapsedSinceAnchor += seconds;
+        return scene;
     });
-    return validate({title:source.title,provider:'google_vids',preset_id:PRESET,aspect_ratio:aspect,scenes});
+    const story = validate({title:source.title,provider:'google_vids',preset_id:PRESET,aspect_ratio:aspect,scenes});
+    story.reference_refresh_seconds = 20;
+    return story;
 }
 
 function findCompanion(source, inputFolder, aspect, readyStory) {
     if (source.preset !== PRESET) return null;
+    auditDialogueCoverage(source);
     const filename = inputFolder && path.join(inputFolder, COMPANION);
     if (!filename || !fs.existsSync(filename)) {
         const story = buildCompanion(source, aspect, readyStory);
@@ -129,9 +155,15 @@ function save(dir, companion, readyStory) {
     ];
     const canShare = definitions.filter(ref => ref.kind === 'character').length <= 2 &&
         definitions.filter(ref => ref.kind === 'place').length === 1 && definitions.length <= 3;
+    story.reference_refresh_seconds = 20;
+    let elapsedSinceAnchor = 0;
     for (const [index, scene] of story.scenes.entries()) {
-        if (canShare) delete scene.reference_images;
-        else scene.reference_images = referenceNames(source, source.clips[index], definitions);
+        const reanchor = index === 0 || elapsedSinceAnchor + Number(scene.seconds) > 20;
+        if (reanchor && !scene.reference_images?.length) {
+            scene.reference_images = referenceNames(source, source.clips[index], definitions);
+        }
+        elapsedSinceAnchor = reanchor || scene.reference_images?.length
+            ? Number(scene.seconds) : elapsedSinceAnchor + Number(scene.seconds);
     }
     for (const ref of definitions) {
         const existing = resolveImage(refsFolder, ref.file);
@@ -148,21 +180,25 @@ function save(dir, companion, readyStory) {
     const folder = path.join(dir, 'google_vids');
     const target = path.join(folder, 'google_vids_story.json');
     fs.mkdirSync(folder, {recursive:true});
-    if (!canShare) {
-        const referenceFolder = path.join(folder, 'reference_images');
-        fs.mkdirSync(referenceFolder, {recursive:true});
-        for (const ref of definitions) {
-            const existing = resolveImage(refsFolder, ref.file);
-            const suppliedImage = supplied && resolveImage(supplied, ref.file);
-            const sourceImage = existing || suppliedImage;
-            const destination = path.join(referenceFolder, ref.file);
-            if (sourceImage && !fs.existsSync(destination)) {
-                fs.copyFileSync(sourceImage, destination, fs.constants.COPYFILE_EXCL);
-            }
+    const referenceFolder = path.join(folder, 'reference_images');
+    fs.mkdirSync(referenceFolder, {recursive:true});
+    const requestedNames = new Set(story.scenes.flatMap(scene => scene.reference_images || []));
+    for (const name of requestedNames) {
+        const existing = resolveImage(refsFolder, name);
+        const suppliedImage = supplied && resolveImage(supplied, name);
+        const sourceImage = existing || suppliedImage;
+        const destination = path.join(referenceFolder, path.basename(name));
+        if (sourceImage && !fs.existsSync(destination)) {
+            fs.copyFileSync(sourceImage, destination, fs.constants.COPYFILE_EXCL);
         }
-        fs.writeFileSync(path.join(folder, 'REFERENCE_IMAGE_PROMPTS.txt'),
-            definitions.map(ref => ref.file + '\n' + ref.prompt).join('\n\n') + '\n');
-    } else {
+    }
+    const vidsGuide = path.join(folder, 'REFERENCE_IMAGE_PROMPTS.txt');
+    if (!fs.existsSync(vidsGuide)) {
+        fs.writeFileSync(vidsGuide,
+            definitions.filter(ref => requestedNames.has(ref.file))
+                .map(ref => ref.file + '\n' + ref.prompt).join('\n\n') + '\n');
+    }
+    if (canShare && !refs.sharedMicroDrama) {
         const guide = path.join(dir, 'REFERENCE_IMAGE_PROMPTS.txt');
         if (!fs.existsSync(guide)) {
             fs.writeFileSync(guide, ['Generate these images once and save them in character_refs. Both providers use these files.',
