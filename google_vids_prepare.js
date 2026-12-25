@@ -423,16 +423,21 @@ async function applyStyledCaptions(page) {
     try {
         // Vids only applies caption selections after a timeline scene is focused.
         // Open the first occupied scene explicitly before opening the captions rail.
-        const sceneCount = await page.$$eval('.punch-filmstrip-thumbnail[data-slide-page-id]', scenes => scenes.length);
-        if (!sceneCount) throw Error('The Google Vids timeline has no scene to select before captions.');
-        const firstSceneLabel = `Scene 1 of ${sceneCount}`;
-        const firstScene = await singleControl(page, `[aria-label="${firstSceneLabel}"]`);
+        // Vids can expose a one-scene filmstrip with no accessible "Scene 1 of 1"
+        // label (and can virtualize the total scene count). Select the actual
+        // first filmstrip thumbnail by its stable page id instead of composing
+        // an aria-label from a DOM count that may be stale or absent.
+        const firstScene = await page.$('.punch-filmstrip-thumbnail[data-slide-page-id]');
+        if (!firstScene || !await firstScene.isVisible()) {
+            throw Error('The first Google Vids timeline thumbnail is not visible for caption selection.');
+        }
         const firstSceneId = await firstScene.evaluate(element => {
             const thumbnail = element.matches('.punch-filmstrip-thumbnail[data-slide-page-id]')
                 ? element : element.closest('.punch-filmstrip-thumbnail[data-slide-page-id]') ||
                     element.querySelector('.punch-filmstrip-thumbnail[data-slide-page-id]');
             return thumbnail?.getAttribute('data-slide-page-id') || '';
         });
+        if (!firstSceneId) throw Error('The first Google Vids timeline scene has no stable page id to select.');
         await firstScene.scrollIntoView();
         const point = await firstScene.evaluate(element => {
             const rect = element.getBoundingClientRect();
@@ -440,7 +445,8 @@ async function applyStyledCaptions(page) {
                 for (const vertical of [.8, .5, .2]) {
                     const x = rect.x + rect.width * horizontal;
                     const y = rect.y + rect.height * vertical;
-                    if (document.elementFromPoint(x, y) === element) return {x, y};
+                    const hit = document.elementFromPoint(x, y);
+                    if (hit === element || element.contains(hit)) return {x, y};
                 }
             }
             return null;
@@ -470,7 +476,7 @@ async function applyStyledCaptions(page) {
                 const height = Math.max(0, Math.min(targetRect.bottom, rect.bottom) - Math.max(targetRect.top, rect.top));
                 return width > 0 && height > 0;
             });
-        }, {timeout:10000}, {pageId:firstSceneId, label:firstSceneLabel});
+        }, {timeout:10000}, {pageId:firstSceneId, label:''});
         console.log('Google Vids: selected timeline scene 1 before applying captions.');
         phase = 'opening the captions sidebar';
         if (!await page.$(panel).then(el => el?.isVisible())) {
@@ -873,7 +879,12 @@ async function finishStory(page, file, count, python, title, aspect, verifiedMed
 
 async function trimTimelineScene(page, number, total) {
     if (number < 2) return;
-    const border = `.appsFlixTimelineSceneItemBorder[aria-label="Scene ${number} of ${total}"]`;
+    const thumbnails = await page.$$('.punch-filmstrip-thumbnail[data-slide-page-id]');
+    const thumbnail = thumbnails[number - 1];
+    if (!thumbnail) throw Error(`Timeline scene ${number} is missing; found ${thumbnails.length} scene thumbnail(s).`);
+    const pageId = await thumbnail.evaluate(element => element.getAttribute('data-slide-page-id') || '');
+    if (!pageId) throw Error(`Timeline scene ${number} has no stable page id for trimming.`);
+    const border = `.punch-filmstrip-thumbnail[data-slide-page-id="${pageId.replace(/["\\]/g, '\\$&')}"]`;
     const scene = await singleControl(page, border);
     await scene.scrollIntoView();
     const read = () => page.$eval(border, element => {
@@ -901,7 +912,7 @@ async function trimTimelineScene(page, number, total) {
         const target = document.querySelector(selector);
         if (!(end < innerWidth && end > 0)) return null;
         return [.8, .5, .2].map(fraction => top + height * fraction)
-            .find(at => document.elementFromPoint(x,at) === target) ?? null;
+            .find(at => { const hit = document.elementFromPoint(x,at); return hit === target || target.contains(hit); }) ?? null;
     }, before, border, destination);
     if (y === null) throw Error(`Scene ${number} left trim handle is covered or unavailable.`);
     await page.mouse.move(before.x, y);
@@ -940,7 +951,7 @@ async function trimTimelineScene(page, number, total) {
 
 async function resumeStory(page, story, end, settings, pendingSubmissions, verifiedScenes, saveRevision, saveVerifiedScene, confirmedScene) {
     await page.bringToFront();
-    await page.waitForSelector('.appsFlixTimelineSceneItemBorder[aria-label]', {timeout:20000});
+    await page.waitForSelector('.punch-filmstrip-thumbnail[data-slide-page-id]', {timeout:20000});
     await applyProjectSize(page, settings.aspect);
     const timeline = () => page.evaluate(() =>
         [...document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]')].map(thumbnail => {
@@ -951,16 +962,21 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             if (Number.isFinite(duration) && duration > 0 && duration !== 5) return true;
             return slide ? [...slide.children].some(child => child.tagName !== 'path' && child.id !== slide.id + '-bg') : null;
         }));
+    const timelineThumbnail = async number => {
+        const thumbnails = await page.$$('.punch-filmstrip-thumbnail[data-slide-page-id]');
+        const thumbnail = thumbnails[number - 1];
+        if (!thumbnail) throw Error(`Timeline scene ${number} is unavailable; Google Vids currently exposes ${thumbnails.length} scene thumbnail(s).`);
+        return thumbnail;
+    };
     const cards = () => page.evaluate(() => [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
         .filter(video => video.getClientRects().length).map(video => video.getAttribute('aria-label')));
     const moveEmptySceneToEnd = async scenes => {
         const empty = scenes.indexOf(false);
         if (empty < 0 || empty === scenes.length - 1 || scenes.filter(value => value === false).length !== 1) return false;
-        const selector = number => `.appsFlixTimelineSceneItemBorder[aria-label="Scene ${number} of ${scenes.length}"]`;
         const fit = await singleControl(page, 'button[aria-label="Zoom to fit timeline"]');
         await fit.click();
-        const from = await (await singleControl(page, selector(empty + 1))).boundingBox();
-        const to = await (await singleControl(page, selector(scenes.length))).boundingBox();
+        const from = await (await timelineThumbnail(empty + 1)).boundingBox();
+        const to = await (await timelineThumbnail(scenes.length)).boundingBox();
         if (!from || !to || from.width < 8 || to.width < 8) throw Error('Could not locate the empty timeline scene for recovery.');
         await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
         await page.mouse.down();
@@ -989,8 +1005,9 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             });
     };
     const selectScene = async (number, total) => {
-        const label = `Scene ${number} of ${total}`;
-        const scene = await singleControl(page, `[aria-label="${label}"]`);
+        const scene = await timelineThumbnail(number);
+        const pageId = await scene.evaluate(element => element.getAttribute('data-slide-page-id') || '');
+        if (!pageId) throw Error(`Timeline scene ${number} has no stable page id.`);
         await scene.scrollIntoView();
         const point = await scene.evaluate(element => {
             const rect = element.getBoundingClientRect();
@@ -998,34 +1015,51 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 for (const vertical of [.8, .5, .2]) {
                     const x = rect.x + rect.width * horizontal;
                     const y = rect.y + rect.height * vertical;
-                    if (document.elementFromPoint(x,y) === element) return {x,y};
+                    const hit = document.elementFromPoint(x,y);
+                    if (hit === element || element.contains(hit)) return {x,y};
                 }
             }
             return null;
         });
         if (!point) throw Error(`Timeline scene ${number} is covered by another control.`);
         await page.mouse.click(point.x, point.y);
-        await page.waitForSelector(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${label}"]`, {timeout:10000});
+        await page.waitForFunction(id => {
+            const target = [...document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]')]
+                .find(item => item.getAttribute('data-slide-page-id') === id);
+            if (!target) return false;
+            const selected = [target,target.parentElement,target.closest('[role="option"],[role="button"]')]
+                .filter(Boolean).some(item => ['aria-selected','aria-pressed','data-selected']
+                    .some(attribute => item.getAttribute(attribute) === 'true'));
+            if (selected) return true;
+            const rect = target.getBoundingClientRect();
+            return [...document.querySelectorAll('.appsFlixTimelineSceneItemActiveOuterBorder')].some(marker => {
+                const box = marker.getBoundingClientRect();
+                return Math.min(rect.right,box.right) > Math.max(rect.left,box.left) &&
+                    Math.min(rect.bottom,box.bottom) > Math.max(rect.top,box.top);
+            });
+        }, {timeout:10000}, pageId);
     };
-    const sceneMediaObject = (number, total) => page.$eval('[aria-label="Scene ' + number + ' of ' + total + '"]', element => {
-        const thumbnail = element.closest('[data-slide-page-id]');
+    const sceneMediaObject = async number => (await timelineThumbnail(number)).evaluate(thumbnail => {
         const slide = thumbnail?.querySelector('[id^="filmstrip-slide-"]');
         const ids = [...slide?.children || []].map(item => item.id).filter(id => id && id !== slide.id + '-bg');
         return ids.length === 1 ? ids[0].replace(/^filmstrip-slide-\d+-/, '') : '';
     });
-    const verifyMedia = (number, total, cardIndex, timeout = 10000) => page.waitForFunction((expected, count, index) => {
-        const active = document.querySelector(`.appsFlixTimelineSceneItemBorder[aria-label="Scene ${expected} of ${count}"]`);
-        if (!active) return false;
+    const verifyMedia = async (number, total, cardIndex, timeout = 10000) => {
+        const pageId = await (await timelineThumbnail(number)).evaluate(element => element.getAttribute('data-slide-page-id') || '');
+        return page.waitForFunction((id, index) => {
+        const thumbnail = [...document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]')]
+            .find(item => item.getAttribute('data-slide-page-id') === id);
+        if (!thumbnail) return false;
         const cards = [...document.querySelectorAll('video[aria-label^="Generated video:"]')].filter(video => video.getClientRects().length);
         const source = cards[index]?.currentSrc;
-        const thumbnail = active.closest('[data-slide-page-id]');
         const timelineMedia = [...thumbnail?.querySelectorAll('[id^="filmstrip-slide-"]') || []].flatMap(object => {
             const id = object.id.replace(/^filmstrip-slide-\d+-/, '');
             return [...document.querySelectorAll(`[id="${CSS.escape('zindexedVideo-' + id)}"] video`)];
         });
         const loadedSources = new Set(timelineMedia.map(video => video.currentSrc).filter(Boolean));
         return !!source && loadedSources.size === 1 && loadedSources.has(source);
-    }, {timeout}, number, total, cardIndex);
+        }, {timeout}, pageId, cardIndex);
+    };
     const fitTimeline = async () => {
         const fit = await singleControl(page, 'button[aria-label="Zoom to fit timeline"]');
         await fit.click();
@@ -1191,7 +1225,6 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         if (lastResult === inserted + 1) {
             await trimContinuation(inserted, scenes.length);
             const number = inserted + 1;
-            const sceneLabel = `Scene ${number} of ${number}`;
             let updated = await timeline();
             if (await moveEmptySceneToEnd(updated)) continue;
             if (updated.length === inserted && updated.every(value => value === true)) {
@@ -1199,7 +1232,9 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 const addScene = await singleControl(page, '#newSceneButton[aria-label="New scene (Ctrl+M)"]');
                 await clickTransition(addScene);
                 console.log(`Google Vids: waiting for the new empty scene for saved clip ${number}.`);
-                await page.waitForSelector(`.appsFlixTimelineSceneItemBorder[aria-label="${sceneLabel}"]`, {timeout:15000});
+                await page.waitForFunction(count =>
+                    document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]').length >= count,
+                    {timeout:15000}, number);
                 await fitTimeline();
             }
             // The scene label can appear before the filmstrip thumbnail hydrates.
@@ -1229,17 +1264,14 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 return [...card?.querySelectorAll('button') || []].find(b =>
                     b.innerText.trim() === 'Insert' && !b.disabled && b.getClientRects().length);
             }, matchedCards.find(card => card.number === number)?.label)).asElement();
-            if (!insert || !await page.$(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${sceneLabel}"]`)) {
-                throw Error(`Google Vids changed the selected scene before inserting clip ${number}.`);
-            }
+            if (!insert) throw Error(`Google Vids did not expose the Insert control for clip ${number}.`);
             await clickTransition(insert);
             console.log(`Google Vids: waiting for scene ${number} to load the inserted clip.`);
             const insertDeadline = Date.now() + 30000;
             let insertedObject = '';
             while (Date.now() < insertDeadline) {
                 const live = await timeline();
-                if (live.length === number && live.every(value => value === true) &&
-                    await page.$(`.appsFlixTimelineSceneItemActiveOuterBorder[aria-label="${sceneLabel}"]`)) {
+                if (live.length === number && live.every(value => value === true)) {
                     insertedObject = await sceneMediaObject(number, number);
                     if (insertedObject) break;
                 }
