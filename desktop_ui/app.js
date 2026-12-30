@@ -295,6 +295,8 @@ async function loadMasterPrompt(){
  }catch(e){if(current==='prompts'&&version===masterPromptLoad)$('master-prompt-status').textContent=e.message;}
 }
 const vidsStoryPreset=story=>story.presetId||story.preset||'uncategorized';
+const isEnglishVidsStory=story=>story.provider==='google_vids'&&
+ !/\s*\[(?:AR|RU|UR|JA|HI|ES|FR|DE|Arabic|Russian|Urdu|Japanese|Hindi|Spanish|French|German)\]\s*$/i.test(story.title);
 const vidsStoryTitle=story=>Number.isInteger(story.episodeNumber)?'Episode '+story.episodeNumber+' - '+story.title:story.title;
 function orderVidsEpisodes(stories){
  const groups=new Map();
@@ -312,7 +314,7 @@ function orderVidsEpisodes(stories){
  return ordered;
 }
 function renderGoogleVids(){
- const vids=library.filter(story=>story.provider==='google_vids');
+ const vids=library.filter(isEnglishVidsStory);
  const presets=new Map(vids.map(story=>[vidsStoryPreset(story),story.preset||story.presetId||'Uncategorized']));
  const state=forms.vids||{};
  const preset=presets.has(state.vidsPresetFilter)?state.vidsPresetFilter:'';
@@ -333,7 +335,7 @@ function renderGoogleVids(){
  field('Video orientation','vidsRatio','',{items:[{id:'',name:'Use saved story ratio'},{id:'9:16',name:'Portrait (9:16)'},{id:'16:9',name:'Landscape (16:9)'}],hint:'Sets the generated clips and final project canvas.'})+
  field('Continue through clip','vidsResumeThrough','',{type:'number',min:1,placeholder:'Entire story'})+
  field('Resolution','vidsResolution','1080p',{items:['720p','1080p']})+
- field('Create duration','vidsCreateSeconds','15',{items:[{id:'15',name:'15 seconds'}]})+
+ field('Create duration','vidsCreateSeconds','By story',{items:['By story'],hint:'Veo imports use 10s; direct Vids imports use 15s.'})+
  field('Extend duration','vidsExtendSeconds','10',{items:[{id:'10',name:'10 seconds'}]})+'</div>'+
  '<p class="footer-note">Before starting a new story, Studio checks the full runtime against the remaining Google Vids quota. If needed, it checks the next eligible configured account. Set Continue through clip to stop early.</p><p class="footer-note">For Micro Drama reference re-anchors, put up to three approved images in the story folder\'s <code>reference_images</code> subfolder before starting a new project.</p>')+
  panel('Generate multiple saved stories','Selected stories run one at a time in the order below','02',
@@ -542,7 +544,7 @@ function bindView(){
   if(vidsFilter.selectedIndex<0)vidsFilter.value='';
   vidsFilter.onchange=()=>{
    const preset=vidsFilter.value;
-   const matches=new Set(library.filter(story=>story.provider==='google_vids'&&!story.done
+   const matches=new Set(library.filter(story=>isEnglishVidsStory(story)&&!story.done
     &&(!preset||vidsStoryPreset(story)===preset)).map(story=>story.path));
    document.querySelectorAll('[data-queue-story]:checked').forEach(row=>{
     if(!matches.has(row.value))row.checked=false;

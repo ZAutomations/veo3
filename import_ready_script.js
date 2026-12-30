@@ -60,7 +60,33 @@ function inputs(request){
 function run(request){
  const defaultAspect=request.aspect||'9:16';if(!ASPECT_RATIOS.includes(defaultAspect))throw new ImportValidationError('Invalid aspect ratio.');
  const sourceInputs=inputs(request),origins=new Map();
- const parsed=sourceInputs.flatMap(input=>parse(input.text,request).map(source=>{origins.set(source,input);return source;}));
+ const readyVids=require('./ready_vids_companion');
+ const authoredVids=new Map();
+ const parsed=sourceInputs.flatMap(input=>{
+  let unpacked;
+  try{unpacked=readyVids.unpack(input.text);}catch(error){
+   throw new ImportValidationError(error.message,{section:'Google Vids',field:'Companion JSON'});
+  }
+  const stories=parse(unpacked.script,request);
+  if(unpacked.companions.size){
+   const titles=new Set(stories.map(source=>source.title));
+   if(titles.size!==stories.length||titles.size!==unpacked.companions.size||
+      [...titles].some(title=>!unpacked.companions.has(title))){
+    throw new ImportValidationError('The Google Vids block must contain exactly one matching entry for every Ready Script title.',
+     {section:'Google Vids',field:'Title'});
+   }
+  }
+  for(const source of stories){
+   origins.set(source,input);
+   const authored=unpacked.companions.get(source.title);
+   if(authored){
+    if(authored.preset_id!==source.preset)throw new ImportValidationError('The Google Vids preset ID must match the Ready Script.',
+     {storyNumber:source.storyNumber,title:source.title,section:'Google Vids',field:'Preset'});
+    authoredVids.set(source,authored);
+   }
+  }
+  return stories;
+ });
  // Validate identifiers across files as well as within each parsed TXT.
  const strictNumbers=new Set();
  for(const source of parsed.filter(s=>s.production_profile==='zetomate-8x8')){
@@ -80,6 +106,7 @@ function run(request){
  const companions=require('./micro_drama_companion');
  const companionPackages=parsed.map((s,i)=>{
   const input=origins.get(s);
+  if(authoredVids.has(s))return null;
   return companions.findCompanion(s,request.sourceFolder||(input.file&&path.dirname(input.file)),s.aspect??defaultAspect,prepared[i].story);
  });
  const reports=require('./ready_script_report');
@@ -128,6 +155,7 @@ function run(request){
   if(fs.existsSync(file)&&fs.existsSync(marker)&&!request.overwrite){
    importImages();
    companions.save(dir,companionPackages[i],story);
+   readyVids.save(dir,s,aspect,authoredVids.get(s));
    const manualExport=require('./manual_agent_batches');
    manualExport.writeManualAgentBatches(file,manualOptions);
    require('./extend_prompts').writeFantasyExtendPrompts(file,JSON.parse(fs.readFileSync(file,'utf8')));
@@ -145,6 +173,7 @@ function run(request){
   }
   importImages();
   companions.save(dir,companionPackages[i],story);
+  readyVids.save(dir,s,aspect,authoredVids.get(s));
   const result=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'story_to_agent_prompt.js'),file,'--aspect',aspect,'--seconds',String(s.seconds)],{cwd:__dirname,encoding:'utf8'});
   if(result.status!==0)throw Error(result.stderr||result.stdout||'Prompt export failed.');
   const manualBatches=require('./manual_agent_batches').writeManualAgentBatches(file,manualOptions);

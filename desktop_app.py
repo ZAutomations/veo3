@@ -339,7 +339,7 @@ def plan_action(action, p):
             port = 9323
         ratio = str(p.get('vidsRatio') or '')
         resolution = str(p.get('vidsResolution') or '720p')
-        duration = 10 if mode == 'extend' else 15
+        duration = (story['scenes'][0].get('seconds', 15) if mode in ('prepare', 'resume') else 10 if mode == 'extend' else 15)
         if ratio not in ('', '9:16', '16:9') or resolution not in ('720p', '1080p'):
             raise ValueError('Choose a supported Google Vids ratio and resolution.')
         project = '' if mode == 'resume' else str(p.get('vidsProject') or '').strip()
@@ -1382,6 +1382,11 @@ class Job:
                     recent = '\n'.join(row['text'] for row in self.logs if row['id'] > attempt_start)
                     if self.stopped:
                         self.status = 'stopped'
+                        break
+                    if 'VIDS_REVISION_DISABLED:' in recent:
+                        requires_vids_operator_action = True
+                        self.log('Auto Repair skipped. Configure the MCP revision provider in Studio Settings, then use Retry / Continue.')
+                        self.status = 'failed'
                         break
                     if re.search(r'VIDS_(ACCOUNT|EXPORT|REFERENCE|SUBMISSION)_ACTION_REQUIRED:', recent):
                         requires_vids_operator_action = True

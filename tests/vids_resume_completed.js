@@ -11,6 +11,7 @@ async function check(objectId, receipts, expectedError) {
                 throw Object.assign(Error('Result cards unavailable'), {name:'TimeoutError'});
             }
         },
+        waitForFunction: async () => {},
         evaluate: async () => {
             assert.ok(reads.length);
             return reads.shift();
@@ -66,6 +67,7 @@ async function checkSceneTwoRecovery(occupied) {
         url: () => 'https://docs.google.com/videos/d/test/edit',
         bringToFront: async () => {},
         waitForSelector: async () => {},
+        waitForFunction: async () => {},
         evaluate: async () => {
             assert.ok(reads.length, 'unexpected browser read');
             return reads.shift();
@@ -115,6 +117,7 @@ async function checkPendingOpening(resultAppears) {
             if (resultAppears) return;
             throw Object.assign(Error('Result cards unavailable'), {name:'TimeoutError'});
         },
+        waitForFunction: async () => {},
         evaluate: async () => {
             assert.ok(reads.length);
             return reads.shift();

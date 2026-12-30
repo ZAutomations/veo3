@@ -5,12 +5,13 @@ const W = require('./write_story');
 const [sharedRules, funnyDogRules] = fs.readFileSync(path.join(__dirname, 'google_vids_authoring.txt'), 'utf8')
     .trim().split(/\r?\n\r?\n(?=FUNNY DOGS — GOOGLE VIDS ONLY)/);
 
-function validate(data, count) {
+function validate(data, count, openingSeconds = 15) {
+    if (![10, 15].includes(openingSeconds)) throw Error('Google Vids opening must be 10 or 15 seconds.');
     if (!data || data.provider !== 'google_vids' || !String(data.title || '').trim()
         || !Array.isArray(data.scenes) || !data.scenes.length || data.scenes.length > 500
         || (count && data.scenes.length !== count)) throw Error('Expected Google Vids JSON with a title and the requested scene count.');
     for (const [i, scene] of data.scenes.entries()) {
-        const seconds = i === 0 ? 15 : 10;
+        const seconds = i === 0 ? openingSeconds : 10;
         if (scene?.seconds !== seconds || !['prompt','start_state','end_state'].every(key =>
             typeof scene[key] === 'string' && scene[key].trim())) {
             throw Error(`Clip ${i + 1}: expected ${seconds}s, prompt, start_state and end_state.`);

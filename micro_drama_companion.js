@@ -57,7 +57,7 @@ function buildCompanion(source, aspect, readyStory) {
     let previousEnd = '';
     let elapsedSinceAnchor = 0;
     const scenes = clips.map((clip, index) => {
-        const seconds = index ? 10 : 15;
+        const seconds = 10;
         const scale = seconds / source.seconds;
         const reanchor = index === 0 || elapsedSinceAnchor + seconds > 20;
         if (reanchor) elapsedSinceAnchor = 0;
@@ -93,7 +93,7 @@ function buildCompanion(source, aspect, readyStory) {
         elapsedSinceAnchor += seconds;
         return scene;
     });
-    const story = validate({title:source.title,provider:'google_vids',preset_id:PRESET,aspect_ratio:aspect,scenes});
+    const story = validate({title:source.title,provider:'google_vids',preset_id:PRESET,aspect_ratio:aspect,scenes}, undefined, 10);
     story.reference_refresh_seconds = 20;
     return story;
 }
@@ -110,7 +110,7 @@ function findCompanion(source, inputFolder, aspect, readyStory) {
     const matches = (Array.isArray(data) ? data : [data]).filter(item =>
         typeof item?.title === 'string' && slugify(item.title) === slugify(source.title));
     if (matches.length !== 1) throw Error('Provide one matching Google Vids companion for ' + source.title + '.');
-    const story = validate(matches[0]);
+    const story = validate(matches[0], undefined, 10);
     if (story.preset_id !== PRESET || story.aspect_ratio !== aspect) {
         throw Error('The Google Vids companion preset and aspect ratio must match the Veo story.');
     }
@@ -207,7 +207,7 @@ function save(dir, companion, readyStory) {
     }
     if (!fs.existsSync(target)) {
         fs.writeFileSync(target, JSON.stringify({
-            ...story, niche:'Micro Drama', scene_seconds:15, duration:15 + (story.scenes.length - 1) * 10,
+            ...story, niche:'Micro Drama', scene_seconds:10, duration:story.scenes.length * 10,
             ...(canShare ? {shared_micro_drama_refs:true} : {}),
         }, null, 2) + '\n', {flag:'wx'});
         console.log('Imported Google Vids companion: ' + target);

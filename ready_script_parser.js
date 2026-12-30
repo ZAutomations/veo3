@@ -37,6 +37,13 @@ function parse(text,defaults={}) {
   const lineNo=index+1,line=rows[index].trim();if(!line)continue;
   const header=line.match(/^Story\s+(\d+)\s*:?$/i);
   if(header){if(Number(header[1])<1)fail('Story number must be positive.',lineNo,'Story');start(Number(header[1]),lineNo);continue;}
+  // Accept the explicit English story banner used by imported scripts. This
+  // labels the input only; it does not claim that translation maps are present.
+  const languageHeader=line.match(/^={2,}\s*STORY\s+(\d+)\s+LANGUAGE\s+en\s*={2,}$/i);
+  if(languageHeader){
+   if(Number(languageHeader[1])<1)fail('Story number must be positive.',lineNo,'Story');
+   start(Number(languageHeader[1]),lineNo);continue;
+  }
   if(!story)start(null,lineNo);
   const heading=line.match(/^Clip\s+(\d+)\s*(?:[-–—]\s*(.*?))?\s*:\s*$/i);
   if(heading){
@@ -86,12 +93,12 @@ function parse(text,defaults={}) {
    if(key==='effect'||key==='sound'||key==='audio'){
     assign(clip,key==='audio'?'sound':key,value,lineNo,label);continue;
    }
-   const shot=key.match(/^shot\s+(\d+)$/);
+   const shot=key.match(/^shot\s+(\d+)(?:\s*\(\s*(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)\s*(?:seconds?|s)\s*\))?$/i);
    if(shot){
     if(Number(shot[1])!==clip.shots.length+1)fail('Shot numbers must start at 1 and be consecutive and unique.',lineNo,label);
     // U+FFFD is accepted ONLY in the two timing-separator positions, with a
     // visible warning; narration and descriptive text are never guessed.
-    const timing=value.match(/^(\d+(?:\.\d+)?)\s*[-–—\uFFFD]\s*(\d+(?:\.\d+)?)\s*(?:seconds?|s)\s*[-–—:\uFFFD]\s*(.*)$/i);
+    const timing=shot[2]?['',shot[2],shot[3],value]:value.match(/^(\d+(?:\.\d+)?)\s*[-–—\uFFFD]\s*(\d+(?:\.\d+)?)\s*(?:seconds?|s)\s*[-–—:\uFFFD]\s*(.*)$/i);
     if(!timing)fail('Use Shot N: 0–3 seconds — a concrete visible action.',lineNo,label);
     if(timing[0].includes('\uFFFD'))story.warnings.push(`Line ${lineNo}, Clip ${clip.number}: damaged timing separators were interpreted as dashes. Re-export the source TXT as UTF-8.`);
     const item={start_seconds:Number(timing[1]),end_seconds:Number(timing[2]),visual:timing[3]};
@@ -173,6 +180,7 @@ function parse(text,defaults={}) {
  const strictNumbers=new Set();
  for(const s of stories){
   story=s;clip=null;section='Metadata';
+  if(s.preset==='canine_3d_narrative')s.preset='canine-3d-narrative';
   const generalPreset=preset(s.preset),general=require('./generic_ready_script').appliesPreset(generalPreset);
   if(!generalPreset)fail('Unknown preset: '+s.preset,s._source.line,'Preset');
   if((s.thumbnail_headline||s.thumbnail_instructions)&&generalPreset.id!=='reference-funny-dogs')

@@ -124,6 +124,7 @@ Do not name real studios or claim exact recreation. Describe visual properties d
 
 F. FINAL CHATGPT STORY-WRITING MASTER PROMPT
 Write a complete standalone prompt that a user can paste into a fresh ChatGPT session. It must:
+- Include the complete dual-provider output contract in Section G below verbatim in substance, adapted to the new preset. Provider choice determines the primary writing target; every final Ready Script batch still includes a separately timed Google Vids companion for each story. Include this in every new preset, across narration, dialogue and silent modes.
 - Ask for the topic and number of stories only when missing. Ask for the desired clip count and clip duration if not supplied. Supported durations are 3–15 whole seconds; default to 8 only when the user does not choose.
 - Generate original scripts whose scenes depict the requested topic concretely, not generic filler. Preserve the analyzed preset identity while adapting subjects, mechanisms, props, graphics and locations to the real topic.
 - Start with a specific curiosity/suspense hook appropriate to the topic, then progress through clear visual evidence and a satisfying payoff. Avoid generic openings such as “Imagine...” unless the user requests that voice.
@@ -137,7 +138,19 @@ Write a complete standalone prompt that a user can paste into a fresh ChatGPT se
 Before delivery, map each essential rule to its source and timestamp, applicable trigger, concrete visual or sound cue, hold/release and destination in the final authoring prompt. Keep plot-specific details and uncertainties separate. Compare the literal copy-ready master prompt against this map. Test it with an original-topic sample clip in the selected mode: put each applicable cue inside its timed Shot, Effect or Audio field. Check the sample against the grammar below. Keep this diagnostic outside import files and never claim a parser or render test unless actually run. Give the observed camera, graphics and sound rules precedence over generic embellishments.
 
 G. READY-SCRIPT IMPORT FORMAT — MUST FOLLOW EXACTLY
-Return plain UTF-8 text, with no Markdown fences, tables, preamble, or commentary inside the import script. Use this grammar for each story:
+Return one plain UTF-8 ALL_STORIES_READY_IMPORT.txt, with no Markdown fences, tables, preamble, or commentary inside it. Write all Veo Ready Scripts first using the grammar below, then append the required Google Vids companion block once, at the end of the same file. Studio uses the Veo text to create its Agent and Ingredients assets and the companion block to create google_vids/google_vids_story.json and individual clip prompt files.
+
+GOOGLE VIDS COMPANION BLOCK — REQUIRED FOR EVERY NEW PRESET
+- Append the literal line BEGIN GOOGLE VIDS JSON, followed by one valid JSON array, then the literal line END GOOGLE VIDS JSON. Do not wrap the block in Markdown or add fields to the Veo clip grammar.
+- Each array entry describes exactly one Ready Script story. Copy its exact title and registered preset ID. Author the same story, characters, visual identity, story events, dialogue/narration meaning and ending in independently timed Google Vids scenes. Clip boundaries and counts may differ to fit the provider.
+- Each entry has title, provider (literal "google_vids"), preset_id, aspect_ratio ("9:16" or "16:9"), and scenes. Each scene has seconds, start_state, end_state, and prompt. A companion imported with Veo uses 10 seconds for every clip, including Create. Total is 10 × scene count. A standalone Google Vids import uses a 15-second Create opener and 10-second continuations. An Extend starts on the preceding actual final frame. Write only new timed action, and preserve the cast, look, camera, light and props through the join. Use planned cuts or reference shots for location changes. Include exact local speech or silence, motivated sound, graphics and a concrete ending state. Never paste the uniform Veo timing into the Vids prompts.
+- Optional for Create shots using image ingredients: put one to three unique local image filenames in scene.reference_images and supply their corresponding generation prompts in the story-level reference_image_prompts object keyed by exact filename. Use only the relevant visible cast, set or approved style guide. A reference-image shot is a separately generated Create shot; leave reference_images out of normal Extend scenes. Image references guide appearance and do not guarantee first-frame equality. Still assets and exact frame reservations must not be claimed unless delivered.
+- Example of the block structure (placeholder prompts are schema examples only; replace them with full production prompts):
+BEGIN GOOGLE VIDS JSON
+[{"title":"Exact Ready Script title","provider":"google_vids","preset_id":"exact-preset-id","aspect_ratio":"9:16","scenes":[{"seconds":10,"start_state":"Opening pose","end_state":"Clip 1 final pose","prompt":"Complete 10-second Create prompt"},{"seconds":10,"start_state":"Clip 1 final pose","end_state":"Clip 2 final pose","prompt":"Complete 10-second Extend prompt"}]}]
+END GOOGLE VIDS JSON
+
+Use this Veo grammar for each story before the single companion block:
 
 Story 1
 Title: <specific title>
@@ -347,7 +360,7 @@ Batch folder name:
 
 Inside the batch folder, create one folder for each story named after its original story title, with no Story_XX, batch-number or slug prefix. Inside each story folder:
 
-1. `{StoryTitle}.txt` — that story's ready-import script only.
+1. `{StoryTitle}.txt` — that story's Veo Ready Script followed by a Google Vids companion block containing only that story.
 2. `{StoryTitle}.xlsx` — that story's single-row SEO workbook using the six required columns.
 3. `{StoryTitle}.png` — its unique thumbnail, ONLY if an actual image was requested and generated. Never rename text to PNG or claim a missing image exists.
 4. Any requested supplementary thumbnail prompts may use `{StoryTitle} Thumbnail Prompts.txt`; do not replace the title-named script or image.
@@ -356,7 +369,7 @@ Keep exact selected titles inside script content and video_id cells. For actual 
 
 ### 5. COMBINED MASTER FILES & ZIP
 
-The batch SEO workbook MUST have the exact same base name as its batch folder: `{BatchFolderName}.xlsx`. The ZIP also uses `{BatchFolderName}.zip`. Keep one combined ready-import TXT as `Combined_Ready_Import_Scripts.txt` for the existing importer.
+The batch SEO workbook MUST have the exact same base name as its batch folder: `{BatchFolderName}.xlsx`. The ZIP also uses `{BatchFolderName}.zip`. Use `Combined_Ready_Import_Scripts.txt` as the combined import file in this package. Put all Veo scripts first and merge the individual Vids entries into one companion JSON array at the end, with one pair of block markers for the batch.
 
 Example structure (actual Windows-safe title bases):
 

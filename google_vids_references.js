@@ -136,27 +136,87 @@ async function attach(page, files, singleControl) {
         const loaded = [...box.querySelectorAll('img')].filter(img => visible(img) && img.complete && img.naturalWidth > 0);
         const consent = [...document.querySelectorAll('[role="dialog"]')].some(el =>
             visible(el) && /Create content from images in Workspace/i.test(el.innerText));
-        const names = previews.flatMap(button => {
+        const names = previews.map(button => {
             const parent = button.parentElement?.parentElement;
             return [button.getAttribute('aria-label'), ...[...parent?.querySelectorAll('img,[title]') || []]
                 .map(el => el.getAttribute('alt') || el.getAttribute('title'))].filter(Boolean);
         });
         return {count:previews.length, loaded:loaded.length, names, consent};
     });
-    const exact = current => current.count === files.length && current.loaded >= files.length
-        && files.every(file => current.names.some(label => label.includes(path.basename(file))));
-    const before = await state();
-    if (before.consent) throw referenceAction('Review the Google Vids image-use notice in Chrome, then use Retry / Continue.');
-    if (exact(before)) return;
-    if (before.count) {
-        throw referenceAction('The Create draft contains existing reference images that could not be matched. Clear its ingredients, then retry.');
+    const matchExisting = current => {
+        if (current.loaded < current.count) return null;
+        const matched = new Set();
+        for (const labels of current.names) {
+            const candidates = files.filter(file => labels.some(label => {
+                const name = path.basename(file).toLowerCase();
+                const value = label.trim().toLowerCase();
+                return value === name || value.endsWith(' ' + name) || value.endsWith(': ' + name);
+            }));
+            if (candidates.length !== 1 || matched.has(candidates[0])) return null;
+            matched.add(candidates[0]);
+        }
+        return matched;
+    };
+    const consentCheck = current => {
+        if (current?.consent) throw referenceAction('Review the Google Vids image-use notice in Chrome, then use Retry / Continue.');
+    };
+    let attached;
+    let lastState;
+    const deadline = Date.now() + 30000;
+    do {
+        const current = await state().catch(() => null);
+        consentCheck(current);
+        if (current) {
+            // Wait for two consistent reads before acting on a restored draft.
+            const matched = matchExisting(current);
+            if (matched && JSON.stringify(current) === lastState) {
+                attached = matched;
+                break;
+            }
+            lastState = JSON.stringify(current);
+        }
+        await new Promise(resolve => setTimeout(resolve, 750));
+    } while (Date.now() < deadline);
+    if (!attached) {
+        const current = await state().catch(() => null);
+        consentCheck(current);
+        const imageRemovers = draft + ' button[aria-label^="Remove image " i]';
+        if (!current?.count || current.count > files.length || current.loaded < current.count) {
+            throw referenceAction('Waited 30 seconds for the Create draft. Its reference previews are still unavailable.');
+        }
+        const matched = new Set();
+        const unmatched = [];
+        for (const [index, labels] of current.names.entries()) {
+            const match = matchExisting({count:1, loaded:1, names:[labels]});
+            const file = match && [...match][0];
+            if (file && !matched.has(file)) matched.add(file);
+            else unmatched.push(index);
+        }
+        // Remove only the explicit image controls, never an avatar or a video.
+        for (const index of unmatched.reverse()) {
+            const handles = await page.$$(imageRemovers);
+            const snapshot = await state();
+            consentCheck(snapshot);
+            if (handles.length !== snapshot.count || !handles[index] ||
+                !await handles[index].isVisible()) {
+                throw referenceAction('The restored draft contains an ingredient without an identifiable image removal control.');
+            }
+            await handles[index].click();
+            await page.waitForFunction((selector, count) =>
+                document.querySelectorAll(selector).length === count - 1,
+            {timeout:10000}, imageRemovers, handles.length);
+        }
+        attached = matchExisting(await state());
+        if (!attached) throw referenceAction('Could not verify the remaining images after clearing unnamed previews.');
     }
+    let expectedCount = attached.size;
+    console.log(`Google Vids: reusing ${expectedCount} verified reference image(s); attaching ${files.length - expectedCount} missing.`);
     try {
-        for (const [index, file] of files.entries()) {
+        for (const file of files.filter(item => !attached.has(item))) {
             const ingredient = await singleControl(page, 'button[aria-label="Add avatar or ingredients"]');
             await ingredient.click();
             const upload = await singleControl(page, 'button[aria-label="Upload"]');
-            const chooserResult = page.waitForFileChooser({timeout:10000}).catch(() => null);
+            const chooserResult = page.waitForFileChooser({timeout:20000}).catch(() => null);
             await upload.click();
             const chooser = await chooserResult;
             if (!chooser) {
@@ -165,6 +225,7 @@ async function attach(page, files, singleControl) {
                 throw referenceAction('Google Vids did not open its reference image file chooser.');
             }
             await chooser.accept([file]);
+            expectedCount++;
             await page.waitForFunction((selector, count) => {
                 const box = document.querySelector(selector);
                 const visible = el => !!el.getClientRects().length;
@@ -173,7 +234,7 @@ async function attach(page, files, singleControl) {
                 const loaded = [...box?.querySelectorAll('img') || []].filter(el =>
                     visible(el) && el.complete && el.naturalWidth > 0);
                 return previews.length === count && loaded.length >= count;
-            }, {timeout:20000}, draft, index + 1);
+            }, {timeout:45000}, draft, expectedCount);
         }
     } catch (error) {
         if (error.needsReview) throw error;

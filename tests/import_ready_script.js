@@ -15,6 +15,11 @@ Action: SAM rests his paw on the blanket.
 SAM: "Sharing is caring."
 Sarah: "Then care about your own blanket."`;
 const parsed=I.parse(text);assert.equal(parsed[0].clips.length,2);assert.equal(parsed[0].seconds,8);
+const shotPrefix=`Story 1\nTitle: Timed shot parser check\nPreset: relationship-dialogue-ghibli\nSetting: A family home.\nClip 1:\nSarah: Let’s look together.\n`;
+for(const line of ['Shot 1: 0–3 seconds — Sarah points toward the family photograph.','Shot 1 (0–3 seconds): Sarah points toward the family photograph.']){
+ const [shotStory]=I.parse(shotPrefix+line);
+ assert.deepStrictEqual(shotStory.clips[0].shots,[{start_seconds:0,end_seconds:3,visual:'Sarah points toward the family photograph.'}]);
+}
 const withAudioWorkflow=text.replace('Clip 1:', 'Audio workflow: Full Voiceover First\nClip 1:');
 assert.deepStrictEqual(I.parse(withAudioWorkflow),parsed);
 assert.throws(()=>I.parse(withAudioWorkflow.replace('Clip 1:', 'Audio workflow: Native Veo\nClip 1:')),/Duplicate Audio workflow/);

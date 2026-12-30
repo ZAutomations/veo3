@@ -1,4 +1,4 @@
-const fs = require('node:fs');
+﻿const fs = require('node:fs');
 const path = require('node:path');
 const {pipeline} = require('node:stream/promises');
 const {safeTitle, local: localThumbnail, valid: validThumbnail} = require('./story_thumbnail');
@@ -110,6 +110,18 @@ async function singleControl(page, selector, label, latest = false, allowMissing
     return matching[0];
 }
 
+async function waitForSingleControl(page, selector, label, timeout = 15000) {
+    await page.waitForFunction(selector => {
+        const matching = [...document.querySelectorAll(selector)].filter(el => {
+            const rects = el.getClientRects();
+            return rects.length && !el.closest('[disabled],[aria-disabled="true"]');
+        });
+        if (matching.length > 1) throw Error(`Expected one visible ${label || selector} control.`);
+        return matching.length === 1;
+    }, {timeout}, selector, label);
+    return singleControl(page, selector, label);
+}
+
 async function variationControl(page, menu) {
     const handle = await page.waitForFunction(selector => {
         const dialogs = [...document.querySelectorAll(selector)].filter(el => el.getClientRects().length);
@@ -137,7 +149,7 @@ function continuation(story, index) {
     return [
         `Add ${seconds} seconds of new action after the selected source's actual last frame. Begin from its exact visible positions and movement direction. Keep the camera, framing, lighting, location, faces, outfits, and props continuous.`,
         previous.end_state ? `Prior planned ending: ${previous.end_state}. Use the actual source ending if it differs.` : '',
-        ...(scene.shots || []).map(shot => `${scaled(shot.start_seconds)}â€“${scaled(shot.end_seconds)}s: ${shot.visual}`),
+        ...(scene.shots || []).map(shot => `${scaled(shot.start_seconds)}Ã¢â‚¬â€œ${scaled(shot.end_seconds)}s: ${shot.visual}`),
         !scene.shots?.length ? scene.narrative_context || '' : '',
         scene.script_line ? `Narration: ${scene.script_line}` : '',
         ...(scene.dialogue || []).map(turn => `${turn.speaker}: ${turn.line}`),
@@ -146,9 +158,9 @@ function continuation(story, index) {
     ].filter(Boolean).join('\n');
 }
 
-async function submitReferenceAnchor(page, story, clip, prompt, settings, markSubmitted, onRenderStarted) {
-    const knownPrompts = story.scenes.slice(0, clip).flatMap(scene =>
-        [scene.prompt, scene.alternate_prompt, scene.approvedResultLabel?.replace(/^Generated video: /, '')].filter(Boolean));
+async function submitReferenceAnchor(page, story, clip, prompt, settings, markSubmitted, onRenderStarted, previousDrafts = []) {
+    const knownPrompts = [...previousDrafts, ...story.scenes.slice(0, clip).flatMap(scene =>
+        [scene.prompt, scene.alternate_prompt, scene.approvedResultLabel?.replace(/^Generated video: /, '')].filter(Boolean))];
     const normalize = value => value.replace(/\s+/g, ' ').trim();
     const extendDraft = await page.$(extendEditor);
     if (extendDraft && await extendDraft.isVisible()) {
@@ -269,7 +281,7 @@ async function watchProgress(page, {mode = 'generation', baseline, waitForStart 
             }
         }
         const message = mode === 'export' ? state.exportStatus || 'Waiting for MP4 export status.'
-            : state.active ? `Generating${state.percent === undefined ? '' : ` Â· ${state.percent}%`}.`
+            : state.active ? `Generating${state.percent === undefined ? '' : ` Ã‚Â· ${state.percent}%`}.`
             : started ? 'Waiting for the generated result to appear.'
             : waitForStart ? 'Waiting for you to press Generate in Google Vids.'
             : 'Waiting for Google Vids to acknowledge generation.';
@@ -417,42 +429,22 @@ async function applySettings(page, {seconds, aspect, resolution}) {
 
 async function applyStyledCaptions(page) {
     const panel = '.appsFlixInstallablesCaptionsSidebarWizSidebarSideSheet';
-    const style = panel + ' button[aria-label="Bold cursive white text with a yellow emphasis color, drop shadow, and no background."]';
+    const style = panel + ' button:is([aria-label="Bold cursive white text with a yellow emphasis color, drop shadow, and no background."],[aria-label="Bold, cursive white text with a yellow emphasis colour, a drop shadow and no background."])';
     const allScenesLabel = panel + ' span.javascriptMaterialdesignGm3WizConnectedButtonGroupSharedButtonLabel[jsname="V67aGc"]';
     let phase = 'selecting a timeline scene';
     try {
-        // Vids only applies caption selections after a timeline scene is focused.
-        // Open the first occupied scene explicitly before opening the captions rail.
-        // Vids can expose a one-scene filmstrip with no accessible "Scene 1 of 1"
-        // label (and can virtualize the total scene count). Select the actual
-        // first filmstrip thumbnail by its stable page id instead of composing
-        // an aria-label from a DOM count that may be stale or absent.
-        const firstScene = await page.$('.punch-filmstrip-thumbnail[data-slide-page-id]');
-        if (!firstScene || !await firstScene.isVisible()) {
-            throw Error('The first Google Vids timeline thumbnail is not visible for caption selection.');
+        // All-scenes captions can start from any selectable timeline thumbnail.
+        const sceneIds = await page.$$eval('.punch-filmstrip-thumbnail[data-slide-page-id]',
+            thumbnails => thumbnails.map(element => element.getAttribute('data-slide-page-id')));
+        let selectedSceneId;
+        for (const pageId of sceneIds) {
+            const point = await page.evaluate(findTimelineScenePoint, pageId);
+            if (!point) continue;
+            await page.mouse.click(point.x, point.y);
+            selectedSceneId = pageId;
+            break;
         }
-        const firstSceneId = await firstScene.evaluate(element => {
-            const thumbnail = element.matches('.punch-filmstrip-thumbnail[data-slide-page-id]')
-                ? element : element.closest('.punch-filmstrip-thumbnail[data-slide-page-id]') ||
-                    element.querySelector('.punch-filmstrip-thumbnail[data-slide-page-id]');
-            return thumbnail?.getAttribute('data-slide-page-id') || '';
-        });
-        if (!firstSceneId) throw Error('The first Google Vids timeline scene has no stable page id to select.');
-        await firstScene.scrollIntoView();
-        const point = await firstScene.evaluate(element => {
-            const rect = element.getBoundingClientRect();
-            for (const horizontal of [.5, .35, .65]) {
-                for (const vertical of [.8, .5, .2]) {
-                    const x = rect.x + rect.width * horizontal;
-                    const y = rect.y + rect.height * vertical;
-                    const hit = document.elementFromPoint(x, y);
-                    if (hit === element || element.contains(hit)) return {x, y};
-                }
-            }
-            return null;
-        });
-        if (!point) throw Error('The first timeline scene is covered and cannot be selected for captions.');
-        await page.mouse.click(point.x, point.y);
+        if (!selectedSceneId) throw Error('No timeline scene is clickable for captions.');
         // The active-border marker is an SVG overlay in current Vids builds.
         // Its aria-label is not consistently copied from the scene thumbnail,
         // so matching the old combined class+aria selector can time out even
@@ -476,8 +468,8 @@ async function applyStyledCaptions(page) {
                 const height = Math.max(0, Math.min(targetRect.bottom, rect.bottom) - Math.max(targetRect.top, rect.top));
                 return width > 0 && height > 0;
             });
-        }, {timeout:10000}, {pageId:firstSceneId, label:''});
-        console.log('Google Vids: selected timeline scene 1 before applying captions.');
+        }, {timeout:10000}, {pageId:selectedSceneId, label:''});
+        console.log('Google Vids: selected a timeline scene before applying captions.');
         phase = 'opening the captions sidebar';
         if (!await page.$(panel).then(el => el?.isVisible())) {
             await clickTransition(await singleControl(page, '#content-library-rail-captions-element'));
@@ -499,11 +491,29 @@ async function applyStyledCaptions(page) {
         });
         console.log('Google Vids: clicked All scenes for styled captions' + (allState ? ' (' + allState + ')' : '') + '.');
         phase = 'waiting for the captions changes to save';
-        await page.waitForFunction(() => {
-            const badge = document.getElementById('docs-save-indicator-badge');
-            return /saved to drive/i.test(badge?.getAttribute('aria-label') || '') &&
-                !/Editing is temporarily disabled/i.test(document.body.innerText);
-        }, {timeout:60000});
+        const deadline = Date.now() + 180000;
+        let lastStatus;
+        let captionsSaved = false;
+        while (Date.now() < deadline) {
+            const status = await readStable(() => page.evaluate(() => {
+                if (/Saving your changes is taking longer than usual|Editing is temporarily disabled/i.test(document.body.innerText)) {
+                    return 'Google Vids reports a save delay';
+                }
+                const badge = document.getElementById('docs-save-indicator-badge');
+                const labels = [badge?.getAttribute('aria-label'), badge?.getAttribute('title'),
+                    badge?.getAttribute('data-tooltip')].filter(Boolean);
+                if (labels.some(label => /^(?:Document status:\s*)?Saved to Drive\.?$/i.test(label.trim()))) return 'Saved to Drive';
+                return labels[0] || 'No save status reported';
+            }));
+            if (status === 'Saved to Drive') {
+                captionsSaved = true;
+                break;
+            }
+            if (status !== lastStatus) console.log('Google Vids caption save status: ' + status + '.');
+            lastStatus = status;
+            await pause(1500);
+        }
+        if (!captionsSaved) throw Error('Still waiting for Drive after 3 minutes. Last status: ' + lastStatus + '.');
         console.log('Google Vids: white-and-yellow styled captions confirmed for all scenes before export.');
     } catch (error) {
         throw Error(`VIDS_EXPORT_ACTION_REQUIRED: Could not confirm styled captions for all scenes before download while ${phase}. ${error.message}`);
@@ -559,6 +569,14 @@ async function projectAction(page, mode, prompt, settings, submit = false, befor
         return;
     }
     const dialogSelector = '[role="dialog"][aria-label="Select a 10-second segment to extend"]';
+    const switchDialog = (await page.evaluateHandle(() =>
+        [...document.querySelectorAll('[role="dialog"]')].find(dialog =>
+            dialog.getClientRects().length && /Switch to Create\?/i.test(dialog.innerText)))).asElement();
+    if (switchDialog) {
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(dialog => !dialog.isConnected || !dialog.getClientRects().length,
+            {timeout:5000}, switchDialog);
+    }
     if (await page.$(dialogSelector).then(dialog => dialog?.isVisible())) {
         await clickTransition(await singleControl(page, `${dialogSelector} [aria-label="Close dialog"]`));
     }
@@ -574,16 +592,6 @@ async function projectAction(page, mode, prompt, settings, submit = false, befor
             const target = Number.isInteger(sourceClip) ? `Clip ${sourceClip + 1}: ` : '';
             throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: ${target}The Extend editor contains a different draft. Review it in the original project before continuing. No new request was sent.`), {needsReview:true});
         }
-        await clickTransition(await singleControl(page, 'button[aria-label="Create"]'));
-        const confirmation = await page.waitForFunction(selector => {
-            const editor = document.querySelector(selector);
-            if (!editor?.getClientRects().length) return true;
-            const dialog = [...document.querySelectorAll('[role="dialog"]')].find(item =>
-                item.getClientRects().length && item.innerText.startsWith('Switch to Create?'));
-            return [...dialog?.querySelectorAll('button') || []].find(button => button.innerText.trim() === 'Switch');
-        }, {timeout:10000}, extendEditor);
-        if (confirmation.asElement()) await clickTransition(confirmation.asElement());
-        await page.waitForSelector(extendEditor, {hidden:true,timeout:10000});
     }
     const sourceCard = await page.evaluateHandle(({index, labelSelector}) => {
         const videos = [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
@@ -601,7 +609,7 @@ async function projectAction(page, mode, prompt, settings, submit = false, befor
         const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
         return !!hit && element.closest('button').contains(hit);
     });
-    if (!unobstructed) throw Error('The preceding clip’s Extend button is covered by the sidebar header.');
+    if (!unobstructed) throw Error('The preceding clipâ€™s Extend button is covered by the sidebar header.');
     await clickTransition(target);
     const selectSegment = await page.waitForFunction(({selector,index,editor}) => {
         const videos = [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
@@ -716,7 +724,7 @@ async function recoverMicroDramaTimeline(page, verifiedMedia, durations, output,
         });
     }, verifiedMedia, durations);
     if (sources.length !== durations.length || new Set(sources).size !== durations.length || sources.some(source => !source)
-        || durations.some((seconds, index) => Math.abs(seconds - (index ? 10 : 15)) > .1)) {
+        || durations.some((seconds, index) => (index === 0 ? Math.min(Math.abs(seconds - 10), Math.abs(seconds - 15)) : Math.abs(seconds - 10)) > .1)) {
         throw Error('VIDS_EXPORT_ACTION_REQUIRED: Google Vids is still saving. Local export requires every verified, already trimmed timeline player.');
     }
     const files = [];
@@ -829,13 +837,14 @@ async function finishStory(page, file, count, python, title, aspect, verifiedMed
                 await session.send('Browser.setDownloadBehavior', {behavior:'allow',downloadPath:downloadFolder});
                 const state = await progressSnapshot(page);
                 if (state.savingBlocked) throw Error('VIDS_EXPORT_ACTION_REQUIRED: Google Vids paused editing while saving. Wait for saving to recover, then use Retry / Continue to export the existing timeline.');
+                const exportWaitMs = 300000;
                 const recentRequest = fs.existsSync(requested) && Date.now() - fs.statSync(requested).mtimeMs < 120000;
                 if (!recentRequest && !partial() && !exportActive(state)) {
                     await projectAction(page, 'download', null, {waitForExport:false}, false, () => {
                         fs.writeFileSync(requested, page.url());
                     });
                 }
-                const deadline = Date.now() + 120000;
+                const deadline = Date.now() + exportWaitMs;
                 while (!downloaded().length && Date.now() < deadline) {
                     await pause(1500);
                     const current = await progressSnapshot(page);
@@ -853,7 +862,7 @@ async function finishStory(page, file, count, python, title, aspect, verifiedMed
         if (videoSize(candidate) !== expectedSize) throw Error(`Google Vids export did not match the requested ${sizeTag} canvas.`);
         fs.renameSync(candidate, source);
     }
-    if (videoSize(source) !== expectedSize) throw Error(`Saved Google Vids timeline is not ${expectedSize.replace(',', '×')}.`);
+    if (videoSize(source) !== expectedSize) throw Error(`Saved Google Vids timeline is not ${expectedSize.replace(',', 'Ã—')}.`);
     const work = (thumbnail || microDrama) ? fs.mkdtempSync(path.join(folder, '.vids-finishing-')) : null;
     let current = source;
     try {
@@ -877,6 +886,26 @@ async function finishStory(page, file, count, python, title, aspect, verifiedMed
     console.log('Google Vids final MP4: ' + output);
 }
 
+function findTimelineTrimPoint({x, top, height, handleWidth, distance, selector}) {
+    const target = document.querySelector(selector);
+    if (!target) return null;
+    const horizontal = [0, -0.45, 0.45, -0.3, 0.3, -0.15, 0.15];
+    const vertical = [0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.94];
+    for (const offset of horizontal) {
+        const start = x + offset * handleWidth;
+        if (!(start + distance < innerWidth && start + distance > 0)) continue;
+        for (const fraction of vertical) {
+            const y = top + height * fraction;
+            const hit = document.elementFromPoint(start, y);
+            const sceneBorder = target.querySelector('.appsFlixTimelineSceneItemBorder');
+            if (hit && sceneBorder && (hit === sceneBorder || sceneBorder.contains(hit))) {
+                return {x:start, y};
+            }
+        }
+    }
+    return null;
+}
+
 async function trimTimelineScene(page, number, total) {
     if (number < 2) return;
     const thumbnails = await page.$$('.punch-filmstrip-thumbnail[data-slide-page-id]');
@@ -892,9 +921,10 @@ async function trimTimelineScene(page, number, total) {
         const seconds = Number(thumbnail.querySelector('.appsFlixTimelineSceneDurationLabelText')?.textContent);
         const handle = thumbnail.querySelector('.appsFlixTimelineSceneHandleBackground');
         const rect = handle?.getBoundingClientRect();
+        const sceneBorder = thumbnail.querySelector('.appsFlixTimelineSceneItemBorder') || thumbnail;
         return {seconds, id:thumbnail.getAttribute('data-slide-page-id'),
-            x:rect?.x + rect?.width / 2, top:rect?.y, height:rect?.height,
-            width:element.getBoundingClientRect().width};
+            x:rect?.x + rect?.width / 2, top:rect?.y, height:rect?.height, handleWidth:rect?.width,
+            width:sceneBorder.getBoundingClientRect().width};
     });
     let before = await read();
     if (before.seconds === 10) return;
@@ -907,19 +937,32 @@ async function trimTimelineScene(page, number, total) {
     if (!(before.seconds > 10 && before.seconds <= 21 && before.width >= 30)) {
         throw Error(`Scene ${number} has unexpected duration ${before.seconds}s or its trim handle is too small.`);
     }
-    const destination = before.x + before.width * (before.seconds - 10) / before.seconds;
-    const y = await page.evaluate(({x,top,height}, selector, end) => {
-        const target = document.querySelector(selector);
-        if (!(end < innerWidth && end > 0)) return null;
-        return [.8, .5, .2].map(fraction => top + height * fraction)
-            .find(at => { const hit = document.elementFromPoint(x,at); return hit === target || target.contains(hit); }) ?? null;
-    }, before, border, destination);
-    if (y === null) throw Error(`Scene ${number} left trim handle is covered or unavailable.`);
-    await page.mouse.move(before.x, y);
-    const ready = await page.evaluate((x,y) => {
+    let trimDistance = before.width * (before.seconds - 10) / before.seconds;
+    let point = await page.evaluate(findTimelineTrimPoint, {...before, distance:trimDistance, selector:border});
+    if (!point) {
+        // The timeline can mount its resize hit area only after pointer entry.
+        const bounds = await (await singleControl(page, border)).boundingBox();
+        if (bounds) {
+            for (const inset of [8, 3, 1]) {
+                await page.mouse.move(bounds.x + inset, bounds.y + bounds.height / 2);
+                before = await read();
+                if (before.seconds === 10) return;
+                trimDistance = before.width * (before.seconds - 10) / before.seconds;
+                point = await page.evaluate(findTimelineTrimPoint, {...before, distance:trimDistance, selector:border});
+                if (point) break;
+            }
+        }
+    }
+    if (!point) throw Error(`Scene ${number} left trim handle is covered or unavailable.`);
+    const {x, y} = point;
+    const destination = x + trimDistance;
+    await page.mouse.move(x, y);
+    const ready = await page.evaluate((x,y,selector) => {
         const hit = document.elementFromPoint(x,y);
-        return !!hit && /resize/.test(getComputedStyle(hit).cursor);
-    }, before.x, y);
+        const sceneBorder = document.querySelector(selector)?.querySelector('.appsFlixTimelineSceneItemBorder');
+        return !!hit && !!sceneBorder && sceneBorder.contains(hit) &&
+            /resize/.test(getComputedStyle(hit).cursor);
+    }, x, y, border);
     if (!ready) throw Error(`Scene ${number} left trim cursor is unavailable.`);
     let exact = false;
     await page.mouse.down();
@@ -947,6 +990,57 @@ async function trimTimelineScene(page, number, total) {
         throw Error(`Scene ${number} could not reach an exact 10.0s trim. Previous duration preserved.`);
     }
     console.log(`Google Vids: scene ${number} left-trimmed from ${before.seconds}s to 10.0s.`);
+}
+
+function findTimelineScenePoint(pageId) {
+    const target = [...document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]')]
+        .find(element => element.getAttribute('data-slide-page-id') === pageId);
+    if (!target) return null;
+    const rect = target.getBoundingClientRect();
+    // Scene controls can cover the center of a thumbnail while leaving a safe
+    // part of the same scene clickable. Probe the full thumbnail before review.
+    for (const horizontal of [.1, .25, .5, .75, .9]) {
+        for (const vertical of [.1, .25, .5, .75, .9]) {
+            const x = rect.x + rect.width * horizontal;
+            const y = rect.y + rect.height * vertical;
+            const hit = document.elementFromPoint(x,y);
+            if (hit === target || target.contains(hit)) return {x,y};
+        }
+    }
+    return null;
+}
+
+function resolveVerifiedDuplicateCards(candidates, sceneObject, verifiedObject) {
+    if (candidates.length < 2 || !sceneObject || sceneObject !== verifiedObject) return candidates;
+    // A same-project receipt already binds this scene to its timeline object.
+    // Gallery duplicates cannot change that identity and need not trigger a click.
+    return [candidates[0]];
+}
+
+function findInsertControlForResult(label) {
+    const videos = [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
+        .filter(video => video.getClientRects().length && video.getAttribute('aria-label') === label);
+    if (videos.length !== 1) return null;
+    const video = videos[0];
+    let card = video.parentElement;
+    // Walk the result's DOM ancestry instead of depending on Google's generated
+    // CSS class names. Stop at the nearest container that uniquely owns both
+    // this result video and its enabled Insert control.
+    while (card && card !== document.body) {
+        const ownedVideos = [...card.querySelectorAll('video[aria-label^="Generated video:"]')]
+            .filter(item => item.getClientRects().length);
+        if (ownedVideos.length === 1 && ownedVideos[0] === video) {
+            const controls = [...card.querySelectorAll('button,[role="button"]')].filter(button =>
+                [button.getAttribute('aria-label'), button.getAttribute('data-tooltip'), button.textContent]
+                    .some(value => /^insert(?: (?:clip|video|into scene|to timeline|into timeline))?$/i.test(value?.trim() || '')) &&
+                !button.closest('[disabled],[aria-disabled="true"],[aria-hidden="true"]') &&
+                button.getClientRects().length && getComputedStyle(button).visibility === 'visible');
+            if (controls.length === 1) return controls[0];
+            if (controls.length > 1) return null;
+        }
+        card = card.parentElement;
+    }
+    return null;
 }
 
 async function resumeStory(page, story, end, settings, pendingSubmissions, verifiedScenes, saveRevision, saveVerifiedScene, confirmedScene) {
@@ -995,7 +1089,7 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
     const matches = (label, scene) => {
         if (scene.approvedResultLabel && label === scene.approvedResultLabel) return true;
         const normalize = value => value.normalize('NFKC').replace(/[\u200b\ufeff]/g, '')
-            .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, '');
+            .replace(/[â€˜â€™]/g, "'").replace(/[â€œâ€]/g, '"').replace(/\s+/g, '');
         const result = normalize(label.replace(/^Generated video:\s*/, ''));
         return [scene.prompt, scene.alternate_prompt, scene.saved_result_prompt].filter(Boolean)
             .some(prompt => {
@@ -1009,20 +1103,18 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         const pageId = await scene.evaluate(element => element.getAttribute('data-slide-page-id') || '');
         if (!pageId) throw Error(`Timeline scene ${number} has no stable page id.`);
         await scene.scrollIntoView();
-        const point = await scene.evaluate(element => {
-            const rect = element.getBoundingClientRect();
-            for (const horizontal of [.5, .35, .65]) {
-                for (const vertical of [.8, .5, .2]) {
-                    const x = rect.x + rect.width * horizontal;
-                    const y = rect.y + rect.height * vertical;
-                    const hit = document.elementFromPoint(x,y);
-                    if (hit === element || element.contains(hit)) return {x,y};
-                }
-            }
-            return null;
-        });
-        if (!point) throw Error(`Timeline scene ${number} is covered by another control.`);
-        await page.mouse.click(point.x, point.y);
+        const point = await page.evaluate(findTimelineScenePoint, pageId);
+        if (point) await page.mouse.click(point.x, point.y);
+        else {
+            const activated = await scene.evaluate(element => {
+                const control = element.querySelector('.appsFlixTimelineSceneItemBorder');
+                if (!control || control.closest('[aria-disabled="true"]') ||
+                    document.querySelector('[aria-modal="true"]')) return false;
+                control.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true}));
+                return true;
+            });
+            if (!activated) throw Error(`Timeline scene ${number} has no available selection control.`);
+        }
         await page.waitForFunction(id => {
             const target = [...document.querySelectorAll('.punch-filmstrip-thumbnail[data-slide-page-id]')]
                 .find(item => item.getAttribute('data-slide-page-id') === id);
@@ -1064,18 +1156,40 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         const fit = await singleControl(page, 'button[aria-label="Zoom to fit timeline"]');
         await fit.click();
     };
-    const trimContinuation = async (number, total) => {
+    const trimContinuation = async (number, total, allowExportFallback = true) => {
         if (settings.references?.anchors.includes(number) || story.scenes[number - 1]?.reference_images) return;
-        await trimTimelineScene(page, number, total);
+        try {
+            await trimTimelineScene(page, number, total);
+        } catch (error) {
+            if (!allowExportFallback || !/left trim (?:handle is covered or unavailable|cursor is unavailable)/.test(error.message)) throw error;
+            const seconds = await (await timelineThumbnail(number)).evaluate(scene =>
+                Number(scene.querySelector('.appsFlixTimelineSceneDurationLabelText')?.textContent));
+            if (!verifiedScenes.get(number) || Math.abs(seconds - 20) > 0.5) throw error;
+            console.log(`Google Vids: scene ${number} is a verified ${seconds}s Extend. Its repeated prefix will be removed during MP4 finishing.`);
+        }
+    };
+    const checkedTrims = new Set();
+    const verifyTimelineTrims = async (count, total) => {
+        for (let clip = 2; clip <= count; clip++) {
+            if (checkedTrims.has(clip)) continue;
+            await trimContinuation(clip, total);
+            checkedTrims.add(clip);
+        }
     };
     let verified = 0;
     let checkedOpeningPanel = false;
+    let checkedMissingGallery = false;
     const pendingRecheckDeadlines = new Map();
     await fitTimeline();
     for (;;) {
         const state = await progressSnapshot(page);
         if (state.active) {
-            await watchProgress(page, {baseline:state});
+            try {
+                await watchProgress(page, {baseline:state});
+            } catch (error) {
+                if (!error.rejectedPrompt) throw error;
+                // Reconcile the settled refusal with the live timeline before attributing it.
+            }
             continue;
         }
         const scenes = await timeline();
@@ -1090,15 +1204,19 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         const inserted = scenes.filter(Boolean).length;
         const pendingOpening = !inserted &&
             (pendingSubmissions?.has(1) || pendingSubmissions?.has('1:alternate'));
-        const missingOpening = () => Error('Clip 1 was submitted, but its matching result card is unavailable. Check the existing project for its render status, result card, or rejection.');
+        const missingOpening = () => Object.assign(
+            Error('VIDS_SUBMISSION_ACTION_REQUIRED: Clip 1 has a submission receipt, but Google Vids did not restore its result or rejection. Check the existing project before submitting again.'),
+            {needsReview:true, missingOpeningResult:true});
+        let restoredFromTimeline = false;
         if (!results.length && (inserted || pendingOpening)) {
             if (pendingOpening && checkedOpeningPanel) throw missingOpening();
             let unverifiedClip;
-            if (scenes.length === end && inserted === end) {
-                // A completed timeline can outlive the generation panel's result history.
+            if (inserted && inserted <= end && scenes.slice(0, inserted).every(value => value === true) &&
+                scenes.slice(inserted).every(value => value === false) && scenes.length <= inserted + 1) {
+                // Timeline media can outlive the generation gallery after a restart.
                 // Require every live object to match its same-project receipt before trimming.
                 const matchedObjects = new Set();
-                for (let clip = 1; clip <= end; clip++) {
+                for (let clip = 1; clip <= inserted; clip++) {
                     const id = await sceneMediaObject(clip, scenes.length);
                     if (!id || verifiedScenes.get(clip) !== id || matchedObjects.has(id)) {
                         unverifiedClip = clip;
@@ -1106,24 +1224,37 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                     }
                     matchedObjects.add(id);
                 }
-                if (!unverifiedClip) {
-                    await trimContinuation(inserted, scenes.length);
+                if (!unverifiedClip && inserted === end && scenes.length === end) {
+                    await verifyTimelineTrims(inserted, scenes.length);
                     console.log(`Google Vids: ${inserted} clips present in the timeline.`);
                     return;
                 }
+                restoredFromTimeline = !unverifiedClip && inserted < end && (
+                    settings.references?.anchors.includes(inserted + 1) ||
+                    pendingSubmissions.has(inserted + 1) ||
+                    pendingSubmissions.has(`${inserted + 1}:alternate`));
             }
-            const panel = await singleControl(page, '[aria-label="Generate an AI video clip"]');
-            if (await panel.evaluate(element => element.getAttribute('aria-pressed') !== 'true')) await panel.click();
-            await page.waitForSelector('video[aria-label^="Generated video:"]', {visible:true,timeout:20000})
-                .catch(error => {
-                    if (error.name !== 'TimeoutError') throw error;
-                    if (pendingOpening) throw missingOpening();
-                    throw Error(unverifiedClip
-                        ? `Scene ${unverifiedClip} needs its recorded timeline object or matching result card. Google Vids did not restore its result cards.`
-                        : 'Google Vids reopened the generation panel but did not restore its result cards. The timeline is preserved.');
-                });
-            if (pendingOpening) checkedOpeningPanel = true;
-            continue;
+            if (restoredFromTimeline && checkedMissingGallery) {
+                verified = inserted;
+            } else {
+                const panel = await waitForSingleControl(page, '[aria-label="Generate an AI video clip"]');
+                if (await panel.evaluate(element => element.getAttribute('aria-pressed') !== 'true')) await panel.click();
+                await page.waitForSelector('video[aria-label^="Generated video:"]', {visible:true,timeout:20000})
+                    .catch(error => {
+                        if (error.name !== 'TimeoutError') throw error;
+                        if (restoredFromTimeline) return;
+                        if (pendingOpening) throw missingOpening();
+                        throw Error(unverifiedClip
+                            ? `Scene ${unverifiedClip} needs its recorded timeline object or matching result card. Google Vids did not restore its result cards.`
+                            : 'Google Vids reopened the generation panel but did not restore its result cards. The timeline is preserved.');
+                    });
+                if (pendingOpening) checkedOpeningPanel = true;
+                if (restoredFromTimeline) {
+                    checkedMissingGallery = true;
+                    console.log(`Google Vids: checking recovery from ${inserted} verified timeline clip(s).`);
+                }
+                continue;
+            }
         }
         // The gallery can display newest first and include results from earlier drafts.
         // Keep each card's DOM index for media verification and insertion.
@@ -1132,8 +1263,17 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         })).filter(card => card.number > 0).sort((a, b) => a.number - b.number);
         const hasUnmatchedCards = results.length > matchedCards.length;
         for (const number of new Set(matchedCards.map(card => card.number))) {
-            const candidates = matchedCards.filter(card => card.number === number);
+            let candidates = matchedCards.filter(card => card.number === number);
             if (candidates.length < 2 || number > inserted || scenes.slice(0, number).some(value => value !== true)) continue;
+            const sceneObject = await sceneMediaObject(number, scenes.length);
+            const verifiedCandidates = resolveVerifiedDuplicateCards(candidates, sceneObject, verifiedScenes.get(number));
+            if (verifiedCandidates.length === 1 && candidates.length > 1) {
+                for (let i = matchedCards.length - 1; i >= 0; i--) {
+                    if (matchedCards[i].number === number && matchedCards[i] !== verifiedCandidates[0]) matchedCards.splice(i, 1);
+                }
+                console.log(`Google Vids: scene ${number} already matches its same-project verified media receipt; preserving its identity without selecting it.`);
+                continue;
+            }
             await selectScene(number, scenes.length);
             const matchingSources = [];
             for (const card of candidates) {
@@ -1150,19 +1290,16 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             }
         }
         const resultNumbers = matchedCards.map(card => card.number);
-        if (!resultNumbers.length || new Set(resultNumbers).size !== resultNumbers.length ||
-            resultNumbers.some((number, i) => i > 0 && number !== resultNumbers[i - 1] + 1)) {
+        if ((!resultNumbers.length && !restoredFromTimeline) || new Set(resultNumbers).size !== resultNumbers.length) {
             console.log('Google Vids result audit:', JSON.stringify({
                 timeline: scenes, matched: resultNumbers,
                 cards: results.map(label => ({length:label.length, prefix:label.slice(0, 240)})),
             }));
             throw Error('The visible Google Vids result cards do not form a unique consecutive sequence for this story.');
         }
-        const firstResult = resultNumbers[0];
-        const lastResult = resultNumbers.at(-1);
+        const lastResult = Math.max(inserted, resultNumbers.at(-1) || 0);
         if (!scenes.length || scenes.includes(null) || scenes.length > inserted + 1 ||
-            (results.length && (firstResult > inserted + 1 || lastResult < inserted || lastResult > inserted + 1 ||
-                (firstResult > 1 && firstResult > inserted)))) {
+            lastResult > inserted + 1) {
             if (scenes.every(value => value === true)) {
                 for (let clip = 1; clip <= Math.min(inserted, end); clip++) {
                     if (resultNumbers.includes(clip)) continue;
@@ -1177,15 +1314,13 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         while (verified < inserted) {
             const clip = verified + 1;
             const cardIndex = matchedCards.find(card => card.number === clip)?.index ?? -1;
-            if (cardIndex < 0 && clip < firstResult) {
-                if (clip === 1) console.log(`Google Vids: preserving ${firstResult - 1} occupied timeline scenes from before the refresh. Their result cards are unavailable.`);
-                verified = clip;
-                continue;
-            }
             const sceneObject = await sceneMediaObject(clip, scenes.length);
             if (sceneObject && verifiedScenes.get(clip) === sceneObject) {
                 verified = clip;
                 continue;
+            }
+            if (cardIndex < 0) {
+                throw Object.assign(Error(`Scene ${clip} is occupied but has no matching result card or verified media receipt. The timeline is preserved.`), {needsReview:true});
             }
             if (cardIndex >= 0 && pendingSubmissions.has(clip) && sceneObject &&
                 confirmedScene === clip + ':' + sceneObject) {
@@ -1218,12 +1353,11 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             verified = clip;
         }
         if (inserted >= end) {
-            await trimContinuation(inserted, scenes.length);
+            await verifyTimelineTrims(inserted, scenes.length);
             console.log(`Google Vids: ${inserted} clips present in the timeline.`);
             return;
         }
         if (lastResult === inserted + 1) {
-            await trimContinuation(inserted, scenes.length);
             const number = inserted + 1;
             let updated = await timeline();
             if (await moveEmptySceneToEnd(updated)) continue;
@@ -1256,15 +1390,26 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 throw Error(`Google Vids did not confirm an empty scene after clip ${inserted}. Clip ${number} remains saved for retry.`);
             }
             await selectScene(number, number);
-            const insert = (await page.evaluateHandle(label => {
+            const resultLabel = matchedCards.find(card => card.number === number)?.label;
+            // Selecting the new scene can briefly unmount the gallery rail while Vids
+            // hydrates the saved result. Wait in this same project before reviewing.
+            const gallery = await waitForSingleControl(page, '[aria-label="Generate an AI video clip"]');
+            if (await gallery.evaluate(button => button.getAttribute('aria-pressed') !== 'true')) await gallery.click();
+            await page.waitForFunction(label => {
                 const videos = [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
-                    .filter(v => v.getClientRects().length && v.getAttribute('aria-label') === label);
-                if (videos.length !== 1) return null;
-                const card = videos[0].closest('[class*="SuccessfulvideogenerationthumbnailVideoGenerationThumbnailWithPromptContainer"]');
-                return [...card?.querySelectorAll('button') || []].find(b =>
-                    b.innerText.trim() === 'Insert' && !b.disabled && b.getClientRects().length);
-            }, matchedCards.find(card => card.number === number)?.label)).asElement();
-            if (!insert) throw Error(`Google Vids did not expose the Insert control for clip ${number}.`);
+                    .filter(video => video.getClientRects().length && video.getAttribute('aria-label') === label);
+                return videos.length === 1;
+            }, {timeout:15000}, resultLabel);
+            await page.evaluate(label => {
+                const video = [...document.querySelectorAll('video[aria-label^="Generated video:"]')]
+                    .find(item => item.getClientRects().length && item.getAttribute('aria-label') === label);
+                video?.scrollIntoView({block:'end', inline:'nearest'});
+            }, resultLabel);
+            const insert = (await page.waitForFunction(findInsertControlForResult, {timeout:15000}, resultLabel).catch(error => {
+                if (error.name !== 'TimeoutError') throw error;
+                throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: Clip ${number} is saved, but its result card did not expose a unique enabled Insert control. Insert the saved result into the empty scene in this project, then retry.`), {needsReview:true});
+            })).asElement();
+            await insert.scrollIntoView();
             await clickTransition(insert);
             console.log(`Google Vids: waiting for scene ${number} to load the inserted clip.`);
             const insertDeadline = Date.now() + 30000;
@@ -1297,18 +1442,49 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             continue;
         }
         if (lastResult !== inserted || inserted === 0) throw Error('Generate the opening clip before continuing this Vids project.');
+        await verifyTimelineTrims(inserted - 1, scenes.length);
         const scene = story.scenes[inserted];
+        const compactFailure = value => value.normalize('NFKC').replace(/[â€˜â€™]/g, "'")
+            .replace(/[â€œâ€]/g, '"').replace(/[\s\u200b\ufeff]/g, '');
         const rejectionFor = prompt => state.failures.find(entry =>
-            entry.group.replace(/\s+/g, ' ').trim().startsWith(prompt.replace(/\s+/g, ' ').trim()));
+            compactFailure(entry.group).replace(/^(?:@?Image\d+)+/i, '').startsWith(compactFailure(prompt)));
         const next = inserted + 1;
         if (pendingSubmissions.has(next) && hasUnmatchedCards) {
             throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: Clip ${next} is missing from the timeline, but the gallery contains a result whose prompt could not be matched. Resolve the existing result before submitting again.`), {needsReview:true});
         }
-        const alternateSubmission = `${next}:alternate`;
+        let alternateSubmission = `${next}:alternate`;
+        let revisionAttempt = 1;
+        while (pendingSubmissions.has(`${next}:alternate:${revisionAttempt + 1}`)) {
+            revisionAttempt++;
+            alternateSubmission = `${next}:alternate:${revisionAttempt}`;
+        }
+        // After a restart, Vids can show a failure tile whose group contains UI
+        // text rather than the submitted prompt. Use the verified timeline and
+        // the sole unresolved submission to reconcile that failure.
+        const onlyCompletedResults = !hasUnmatchedCards && state.ready === results.length &&
+            resultNumbers.every(number => number <= inserted);
+        const earlierRefusals = new Set(story.scenes.slice(0, inserted).flatMap(completed =>
+            [completed.prompt, completed.alternate_prompt, completed.saved_result_prompt]
+                .filter(Boolean).map(prompt => rejectionFor(prompt)).filter(Boolean)));
+        const unresolvedFailures = state.failures.filter(entry => !earlierRefusals.has(entry));
+        const unlabelledRefusal = onlyCompletedResults && verified === inserted &&
+            !state.active && isPolicyRefusal(state.failure) &&
+            (state.failures.length === 0 || (unresolvedFailures.length === 1 &&
+                unresolvedFailures[0].message === state.failure)) &&
+            pendingSubmissions.has(next) &&
+            !story.scenes.slice(next).some((_, index) => {
+                const number = next + index + 1;
+                return pendingSubmissions.has(number) || pendingSubmissions.has(`${number}:alternate`);
+            });
+        if (unlabelledRefusal && !pendingSubmissions.has(alternateSubmission)) {
+            console.log(`Google Vids: matched the visible rejection to clip ${next}, the only unresolved submission after the verified timeline.`);
+        }
         // A saved submission is only a receipt. Let a restoring gallery
         // catch up, then reconcile the live timeline, cards, and render again.
         const receipt = pendingSubmissions.has(alternateSubmission) ? alternateSubmission : next;
-        const hasMatchingFailure = rejectionFor(scene.prompt) ||
+        const recordedAlternateRefusal = scene.alternate_prompt &&
+            pendingSubmissions.refusal?.(alternateSubmission, scene.alternate_prompt);
+        const hasMatchingFailure = recordedAlternateRefusal || rejectionFor(scene.prompt) ||
             (scene.alternate_prompt && rejectionFor(scene.alternate_prompt));
         if (pendingSubmissions.has(receipt) && !hasMatchingFailure && !state.failure) {
             if (!pendingRecheckDeadlines.has(receipt)) {
@@ -1320,9 +1496,34 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                 continue;
             }
         }
+        let retryRevisedClip = false;
+        const previousRevisions = pendingSubmissions.revisionFailures?.(next) || [];
         if (pendingSubmissions.has(alternateSubmission)) {
-            const refusal = (scene.alternate_prompt && rejectionFor(scene.alternate_prompt))?.message ||
-                (!state.failures.length && isPolicyRefusal(state.failure) ? state.failure : '');
+            const latest = previousRevisions.find(entry => entry.receipt === alternateSubmission);
+            if (latest && !state.active && onlyCompletedResults && verified === inserted) {
+                try {
+                    const prepared = scene.alternate_prompt;
+                    const replacement = prepared && prepared !== scene.prompt &&
+                        previousRevisions.every(entry => entry.prompt !== prepared)
+                        ? prepared : await authorVidsRevision({
+                        story, sceneNumber:next, aspect:settings.aspect, refusal:latest.message,
+                        previousRevisions:previousRevisions.map(entry => entry.prompt),
+                    });
+                    if (replacement) {
+                        saveRevision(next, replacement);
+                        scene.alternate_prompt = replacement;
+                        alternateSubmission = `${next}:alternate:${revisionAttempt + 1}`;
+                        retryRevisedClip = true;
+                    }
+                } catch (error) {
+                    throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: Clip ${next} revision ${revisionAttempt + 1} could not be prepared. ${error.message}`), {needsReview:true});
+                }
+            }
+        }
+        if (pendingSubmissions.has(alternateSubmission)) {
+            const refusal = recordedAlternateRefusal?.message ||
+                (scene.alternate_prompt && rejectionFor(scene.alternate_prompt))?.message ||
+                (unlabelledRefusal || (!state.failures.length && isPolicyRefusal(state.failure)) ? state.failure : '');
             const message = refusal
                 ? `Clip ${next}'s revised attempt was rejected by Google Vids. ${refusal}`
                 : `Clip ${next}'s revised attempt is recorded, but its result could not be verified.`;
@@ -1331,8 +1532,8 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
         // Vids sometimes exposes only the generic refusal banner, without a
         // prompt-bearing failure card. Attribute it only to the latest pending
         // scene when all preceding scenes have been verified.
-        const rejected = rejectionFor(scene.prompt) ||
-            (pendingSubmissions.has(next) && !state.failures.length && isPolicyRefusal(state.failure)
+        const rejected = pendingSubmissions.refusal?.(next, scene.prompt) || rejectionFor(scene.prompt) ||
+            (unlabelledRefusal || (pendingSubmissions.has(next) && !state.failures.length && isPolicyRefusal(state.failure))
                 ? {message:state.failure, group:scene.prompt} : null);
         if (rejected && isPolicyRefusal(rejected.message) && !scene.alternate_prompt) {
             try {
@@ -1344,11 +1545,13 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
                     console.log(`Google Vids: MCP authored a replacement for the confirmed refusal on clip ${next}.`);
                     continue; // Re-read live result cards, render status and refusal before submitting.
                 }
-            } catch {
+                throw Error('No usable replacement was returned.');
+            } catch (error) {
+                if (error?.code === 'VIDS_REVISION_DISABLED' || error?.needsReview) throw error;
                 throw Object.assign(Error(`MCP could not save a usable revision for Google Vids clip ${next}.`), {needsReview:true});
             }
         }
-        const alternate = rejected && isPolicyRefusal(rejected.message)
+        const alternate = (retryRevisedClip || (rejected && isPolicyRefusal(rejected.message)))
             && scene.alternate_prompt?.trim() && scene.alternate_prompt.trim() !== scene.prompt.trim();
         const prompt = alternate ? scene.alternate_prompt : scene.prompt;
         const previousRejection = rejectionFor(prompt);
@@ -1357,36 +1560,56 @@ async function resumeStory(page, story, end, settings, pendingSubmissions, verif
             throw Object.assign(Error(previousRejection?.message || state.failure), {rejectedPrompt:true});
         }
         const submission = alternate ? alternateSubmission : next;
-        if (pendingSubmissions.has(submission)) {
+        const recoveryReceipt = `${next}:missing-create-retry`;
+        const retryMissingCreate = pendingSubmissions.has(submission) &&
+            !pendingSubmissions.has(recoveryReceipt) && restoredFromTimeline &&
+            settings.references?.anchors.includes(next) && pendingRecheckDeadlines.has(receipt) &&
+            !state.active && !state.ready && !state.failure && !state.failures.length &&
+            !results.length && scenes.length === inserted;
+        if (pendingSubmissions.has(submission) && !retryMissingCreate) {
             console.log('Google Vids pending audit:', JSON.stringify({
                 next, timeline:scenes, matched:resultNumbers, active:state.active,
                 ready:state.ready, failure:state.failure, cards:results.map(label => label.slice(0, 200)),
             }));
+            if (state.failure) {
+                throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: Google Vids shows a failure, but its result card could not be matched to clip ${next}. ${state.failure.trim()} Verified timeline clips are preserved.`), {needsReview:true});
+            }
             throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: Clip ${next} has a saved submission, but Google Vids shows no matching active render, result, or rejection. Verify the outcome in the existing project before submitting again. Completed clips are preserved.`), {needsReview:true});
         }
         if (alternate) console.log(`Google Vids: submitting the saved alternate shot for clip ${next} once.`);
         try {
             const onRenderStarted = async () => {
                 try {
-                    await trimContinuation(inserted, scenes.length);
+                    console.log(`Google Vids: checking scene ${inserted} timeline trim while clip ${next} renders.`);
+                    await trimContinuation(inserted, scenes.length, false);
+                    checkedTrims.add(inserted);
                 } catch (error) {
-                    console.log(`Google Vids: trim deferred until this render finishes. ${error.message}`);
+                    console.log(`Google Vids: scene ${inserted} could not be trimmed during clip ${next}'s render. Will recheck the timeline after insertion. ${error.message}`);
                 }
             };
-            const markSubmitted = () => pendingSubmissions.add(submission);
+            const markSubmitted = () => pendingSubmissions.add(retryMissingCreate ? recoveryReceipt : submission);
             if (settings.references?.anchors.includes(next)) {
-                await submitReferenceAnchor(page, story, next, prompt, settings, markSubmitted, onRenderStarted);
+                if (retryMissingCreate) console.log(`Google Vids: timeline verified through clip ${inserted}. Retrying missing Create clip ${next} once.`);
+                await submitReferenceAnchor(page, story, next, prompt, settings, markSubmitted, onRenderStarted,
+                    previousRevisions.map(entry => entry.prompt));
             } else {
+                const sourceCard = matchedCards.find(card => card.number === inserted);
+                if (!sourceCard) {
+                    throw Object.assign(Error(`VIDS_SUBMISSION_ACTION_REQUIRED: Clip ${next} needs the matching result card for verified clip ${inserted} before Extend.`), {needsReview:true});
+                }
                 const replaceableDrafts = [
                     scene.superseded_extend_prompt,
                     ...story.scenes.slice(0, verified).flatMap(completed =>
                         [completed.prompt, completed.alternate_prompt, completed.saved_result_prompt, completed.superseded_extend_prompt]),
                 ].filter(Boolean);
                 await projectAction(page, 'extend', prompt, {...settings, seconds:10, replaceableDrafts}, true, markSubmitted,
-                    inserted, matchedCards.find(card => card.number === inserted)?.index ?? -1, onRenderStarted);
+                    inserted, sourceCard.index, onRenderStarted);
             }
         } catch (error) {
-            if (error.rejectedPrompt && !alternate) continue;
+            if (error.rejectedPrompt) {
+                pendingSubmissions.recordRefusal?.(submission, prompt, error.message);
+                continue;
+            }
             throw error;
         }
     }
@@ -1401,7 +1624,7 @@ async function main(checkedAccounts = new Set()) {
     const checkpoint = file && path.join(path.dirname(file), standalone ? 'google_vids_standalone_project.json' : 'google_vids_project.json');
     const readProject = () => checkpoint && fs.existsSync(checkpoint)
         ? JSON.parse(fs.readFileSync(checkpoint, 'utf8')) : {};
-    const saveProject = (url, submitted, revisions, verifiedMedia) => {
+    const saveProject = (url, submitted, revisions, verifiedMedia, openingRefusal, clipRefusals) => {
         if (!checkpoint) return;
         const previous = readProject();
         const sameProject = previous.url?.split(/[?#]/)[0] === url.split(/[?#]/)[0];
@@ -1414,6 +1637,8 @@ async function main(checkedAccounts = new Set()) {
             submitted:submitted ?? (sameProject ? previous.submitted : []),
             ...(revisions ? {revisions} : {}),
             ...(verifiedMedia ? {verifiedMedia} : {}),
+            ...(openingRefusal ? {openingRefusal} : {}),
+            ...(clipRefusals ? {clipRefusals} : {}),
             ...(settings?.references?.fingerprint ? {referenceFingerprint:settings.references.fingerprint, referenceAnchors:settings.references.anchors} : {}),
         }) + '\n', 'utf8');
         fs.renameSync(temporary, checkpoint);
@@ -1422,7 +1647,7 @@ async function main(checkedAccounts = new Set()) {
     const configureReferencePrompts = () => {
         for (const clip of settings.references?.anchors || []) {
             const scene = resumePackage.scenes[clip - 1];
-            scene.saved_result_prompt = scene.prompt;
+            scene.saved_result_prompt ||= scene.prompt;
             scene.referenceImageCount = vidsReferences.filesFor(settings.references, clip).length;
             scene.prompt = vidsReferences.anchorPrompt(resumePackage, clip);
         }
@@ -1485,11 +1710,11 @@ async function main(checkedAccounts = new Set()) {
             prompt = story.scenes[index].prompt;
         } else prompt = mode === 'extend' ? continuation(story,index)
             : promptForScene(story,index,{seconds:story.scene_seconds,aspect:story.aspect_ratio});
-        settings = {seconds:Number(duration || (mode === 'extend' ? 10 : 15)),
+        settings = {seconds:Number(duration || (mode === 'extend' ? 10 : story.scenes[0].seconds || 15)),
             aspect:ratio || story.aspect_ratio || '9:16',resolution};
         if (![15,10].includes(settings.seconds) || !['9:16','16:9'].includes(settings.aspect)
-            || !['720p','1080p'].includes(resolution) || settings.seconds !== (mode === 'extend' ? 10 : 15)) {
-            throw Error('Google Vids stories require 15 seconds for Create and 10 seconds for Extend.');
+            || !['720p','1080p'].includes(resolution) || (mode === 'extend' && settings.seconds !== 10)) {
+            throw Error('Google Vids Create supports 10 or 15 seconds; Extend requires 10 seconds.');
         }
         if (!String(prompt || '').trim()) throw Error('The scene has no prompt.');
     }
@@ -1590,11 +1815,27 @@ async function main(checkedAccounts = new Set()) {
                 const confirmedScene = process.argv.slice(11).find(arg => arg.startsWith('--confirm-scene='))?.slice(16);
                 const pendingSubmissions = {
                     has: clip => pending.has(clip),
+                    revisionFailures: clip => Object.entries(readProject().clipRefusals || {})
+                        .filter(([receipt, entry]) => pending.has(receipt) &&
+                            (receipt === `${clip}:alternate` || receipt.startsWith(`${clip}:alternate:`)) &&
+                            entry?.prompt && isPolicyRefusal(entry.message))
+                        .map(([receipt, entry]) => ({receipt, ...entry})),
+                    refusal: (clip, prompt) => {
+                        const record = readProject().clipRefusals?.[clip];
+                        return pending.has(clip) && record?.prompt === prompt && isPolicyRefusal(record.message)
+                            ? record : null;
+                    },
+                    recordRefusal: (clip, prompt, message) => {
+                        const receipts = {...readProject().clipRefusals, [clip]:{prompt, message}};
+                        saveProject(tab.url(), [...pending], undefined, undefined, undefined, receipts);
+                    },
                     add: clip => {
                         pending.add(clip);
                         saveProject(tab.url(), [...pending]);
                     },
                 };
+                const openingRecovery = '1:missing-create-retry';
+                let openingGalleryChecked = false;
                 for (let retry = 0; ; retry++) {
                     try {
                         const state = await progressSnapshot(tab);
@@ -1606,10 +1847,15 @@ async function main(checkedAccounts = new Set()) {
                             normalize(entry.group).startsWith(normalize(prompt)) ||
                             (openingScene.referenceImageCount && entry.group.replace(/\s+/g, '')
                                 .replace(/^(?:@Image\d+)+/, '').startsWith(prompt.replace(/\s+/g, ''))));
+                        const projectKey = tab.url().split(/[?#]/)[0];
+                        const recordedRefusal = readProject().openingRefusal;
                         const rejectedOpening = rejectionFor(openingScene.prompt) ||
-                            (saved.openingRefusal?.project === tab.url().split(/[?#]/)[0] &&
-                             pendingSubmissions.has(1) && saved.revisions?.[1] === openingScene.alternate_prompt
-                                ? saved.openingRefusal : null);
+                            (recordedRefusal?.project === projectKey && pendingSubmissions.has(1) &&
+                             recordedRefusal.prompt === openingScene.prompt && isPolicyRefusal(recordedRefusal.message)
+                                ? recordedRefusal : null) ||
+                            (pending.size === 1 && pendingSubmissions.has(1) && !state.active &&
+                             !state.ready && !hasTimelineMedia && !state.failures.length && isPolicyRefusal(state.failure)
+                                ? {message:state.failure} : null);
                         let openingPrompt = openingScene.prompt;
                         let submission = 1;
                         const useApprovedOpening = approvedOpening && openingScene.alternate_prompt === approvedOpening.prompt
@@ -1622,6 +1868,10 @@ async function main(checkedAccounts = new Set()) {
                                 throw Object.assign(Error('Opening clip needs review: ' + rejection.message), {rejectedPrompt:true});
                             }
                         } else if (!state.active && !state.ready && !hasTimelineMedia && rejectedOpening) {
+                            if (isPolicyRefusal(rejectedOpening.message)) {
+                                saveProject(tab.url(), [...pending], revisions, undefined,
+                                    {project:projectKey, prompt:openingScene.prompt, message:rejectedOpening.message});
+                            }
                             if (isPolicyRefusal(rejectedOpening.message) && !openingScene.alternate_prompt &&
                                 !pendingSubmissions.has('1:alternate')) {
                                 openingScene.alternate_prompt = await authorVidsRevision({
@@ -1641,7 +1891,12 @@ async function main(checkedAccounts = new Set()) {
                             openingPrompt = alternative;
                             submission = '1:alternate';
                         }
-                        if (!state.active && !state.ready && (!state.failure || state.failures.length) && !hasTimelineMedia && !pendingSubmissions.has(submission)) {
+                        if (submission === 1 && openingGalleryChecked && pending.size === 1 &&
+                            pending.has(1) && !state.active && !state.ready && !state.failure &&
+                            !state.failures.length && !hasTimelineMedia && !recordedRefusal) {
+                            submission = openingRecovery;
+                        }
+                        if (!state.active && !state.ready && (!state.failure || state.failures.length || submission === '1:alternate') && !hasTimelineMedia && !pendingSubmissions.has(submission)) {
                             if (!await tab.$(editor).then(box => box?.isVisible())) {
                                 const panel = await singleControl(tab, '[aria-label="Generate an AI video clip"]');
                                 if (await panel.evaluate(element => element.getAttribute('aria-pressed') !== 'true')) await panel.click();
@@ -1655,7 +1910,7 @@ async function main(checkedAccounts = new Set()) {
                             if (!Number.isFinite(required) || remaining < required) {
                                 throw Object.assign(Error('VIDS_ACCOUNT_ACTION_REQUIRED: The account linked to this saved project cannot cover the full story.'), {needsReview:true});
                             }
-                            await applySettings(tab, {...settings,seconds:15});
+                            await applySettings(tab, {...settings,seconds:openingScene.seconds});
                             const openingRefs = vidsReferences.filesFor(settings.references, 1);
                             if (useApprovedOpening) {
                                 await tab.click(editor);
@@ -1671,19 +1926,34 @@ async function main(checkedAccounts = new Set()) {
                             }
                             if (openingRefs) await vidsReferences.attach(tab, openingRefs, singleControl);
                             const baseline = await progressSnapshot(tab);
+                            if (submission === openingRecovery && (baseline.active || baseline.ready || baseline.failure ||
+                                baseline.failures.length || await tab.evaluate(() =>
+                                    !!document.querySelector('.punch-filmstrip-thumbnail image')))) {
+                                openingGalleryChecked = false;
+                                continue;
+                            }
                             const generate = await singleControl(tab, '[aria-label="Generate"]');
                             pendingSubmissions.add(submission);
+                            if (submission === openingRecovery) console.log('Google Vids: retrying the missing opening clip once in the existing project.');
                             await clickTransition(generate);
                             try {
                                 await watchProgress(tab, {baseline});
                             } catch (error) {
-                                if (error.rejectedPrompt && submission === 1) continue;
+                                if (error.rejectedPrompt && (submission === 1 || submission === openingRecovery)) {
+                                    saveProject(tab.url(), [...pending], revisions, undefined,
+                                        {project:projectKey, prompt:openingPrompt, message:error.message});
+                                    continue;
+                                }
                                 throw error;
                             }
                         }
                         await resumeStory(tab, resumePackage, index + 1, settings, pendingSubmissions, verifiedScenes, saveRevision, saveVerifiedScene, confirmedScene);
                         break;
                     } catch (error) {
+                        if (error.missingOpeningResult && !openingGalleryChecked && pending.size === 1 && pending.has(1)) {
+                            openingGalleryChecked = true;
+                            continue;
+                        }
                         if (error.rejectedPrompt || error.needsReview || retry === 3) throw error;
                         console.log(`Google Vids auto retry ${retry + 1}/3: ${error.message} Rechecking the existing project in 5 seconds.`);
                         await pause(5000);
@@ -1775,8 +2045,9 @@ async function main(checkedAccounts = new Set()) {
         await browser.disconnect();
     }
 }
-module.exports = {finishStory, trimTimelineScene, watchProgress, readStable, clickTransition, applySettings, readVidsQuota, projectAction, resumeStory, variationControl};
+module.exports = {finishStory, trimTimelineScene, watchProgress, readStable, clickTransition, applySettings, readVidsQuota, projectAction, resumeStory, variationControl, findTimelineScenePoint, findTimelineTrimPoint, resolveVerifiedDuplicateCards, findInsertControlForResult, waitForSingleControl};
 if (require.main === module) main().catch(error => {
-    console.error('RECOVERY_REVIEW_REQUIRED: ' + error.message);
+    const setupRequired = error.code === 'VIDS_REVISION_DISABLED' ? 'VIDS_REVISION_DISABLED: ' : '';
+    console.error('RECOVERY_REVIEW_REQUIRED: ' + setupRequired + error.message);
     process.exitCode = 2;
 });

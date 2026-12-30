@@ -1,0 +1,95 @@
+Story 1
+Title: Love Without the Suite
+Preset: reference-micro-drama
+Clip seconds: 10
+Estimated duration: 90 seconds
+Story brief: At the same hotel restaurant table, a woman and Adrian disagree about whether expensive travel plans prove commitment. Adrian can afford the suite but refuses to use spending as a relationship test. The conversation ends with both recognizing that they want different forms of love.
+Setting: One upscale hotel restaurant, one quiet two-person table with a small candle and an unreadable weekend-travel brochure. Warm, clear practical light. Keep both seated at the same table for every clip; no scene or location change.
+Characters:
+Adrian: Fictional adult man in his late 30s, neat dark suit, white shirt, understated watch and calm direct gaze. Controlled conversational baritone; voice becomes firm and emotionally honest, never theatrical.
+Woman: Fictional adult woman in her early 30s, elegant red satin dress and polished makeup. Confident, expressive voice that becomes defensive, then quietly vulnerable. Keep her face and clothing consistent.
+Locations:
+Restaurant: The same upscale hotel restaurant table, candle and unreadable travel brochure. Preserve table layout, light direction and background throughout.
+Continuity: One locked-off eye-level medium two-shot across the table for the entire story. Keep both faces equally clear and readable, with the candle and brochure low in frame. No cuts, reverse angles, close-up inserts, zooms, pans, tilts, camera orbit, reframing, rack focus or lens changes. Show emotional turns through natural facial expressions, eye contact and restrained hand movement only. Keep both characters seated at the same table until the final clip, when Adrian calmly stands and leaves within the existing wide frame.
+
+Clip 1 - The Weekend Question:
+Start state: Adrian and the Woman sit across from each other at the same hotel restaurant table. An unreadable travel brochure rests between them. Both are already engaged in conversation.
+Action: Start immediately on the Woman's question. Keep the camera and focus fixed. The Woman speaks with composed seriousness; Adrian answers briefly and invites her to be direct.
+Shot 1: 0–5 seconds — Locked medium two-shot. The Woman touches the edge of the brochure, looks directly at Adrian and says she wants to know what commitment means to him.
+Shot 2: 5–10 seconds — Keep the exact same framing. Adrian gives a small attentive nod and replies, inviting her to tell him what she expects. The Woman draws a breath and holds his gaze.
+Dialogue English: [{"speaker":"Woman","line":"Before we plan the weekend, I need to know what serious means to you."},{"speaker":"Adrian","line":"Tell me."}]
+End state: The Woman's hand rests beside the brochure; Adrian remains still and attentive across the table.
+Sound: Natural hotel restaurant room tone and one quiet, continuous restrained piano-and-strings underscore. Dialogue begins immediately, stays clear and emotionally conversational. No captions or extra speech.
+
+Clip 2 - The Old Standard:
+Start state: Continue from the exact last frame: both remain seated, brochure between them, same locked two-shot and light.
+Action: The Woman describes what her former boyfriend paid for. Adrian asks whether those purchases made her feel loved. Keep all movement small and inside the same framing.
+Shot 1: 0–5 seconds — The Woman lightly taps the brochure while listing the suite, spa days and flights. Her tone is matter-of-fact, not boastful.
+Shot 2: 5–10 seconds — Adrian asks his question evenly. The Woman's expression tightens as she considers it; neither actor changes posture or seat.
+Dialogue English: [{"speaker":"Woman","line":"My ex booked the suites, spa days, flights. He never made me ask."},{"speaker":"Adrian","line":"Did those things make you feel loved?"}]
+End state: The Woman's fingers stop on the brochure; Adrian watches her quietly.
+Sound: Same continuous underscore and restaurant room tone. No new angle, camera movement, captions or extra dialogue.
+
+Clip 3 - What Makes Her Feel Chosen:
+Start state: Same fixed two-shot, same table and exact seated positions. The Woman looks thoughtful, with her hand beside the brochure.
+Action: The Woman says the gifts made her feel chosen. Adrian gently asks what makes her feel chosen without a gift. Let her eyes drop briefly, then return to his face.
+Shot 1: 0–4 seconds — The Woman answers with a small, sincere nod; confidence softens into a more personal tone.
+Shot 2: 4–10 seconds — Adrian asks his question without accusation. The Woman's mouth opens as if to answer, then she pauses and looks at him directly.
+Dialogue English: [{"speaker":"Woman","line":"They made me feel chosen."},{"speaker":"Adrian","line":"What makes you feel chosen when there isn't a gift?"}]
+End state: Both remain seated and hold eye contact across the same table; the Woman is searching for an answer.
+Sound: Same continuous underscore, quiet restaurant ambience and natural breath. Keep the pause brief and emotionally active; no camera change or extra speech.
+
+Clip 4 - Not Roommates:
+Start state: The Woman and Adrian remain at the same table in the unchanged locked two-shot.
+Action: The Woman clarifies that she does not want to split every detail like roommates. Adrian says he wants them to plan together rather than turn spending into a test.
+Shot 1: 0–5 seconds — The Woman speaks with controlled frustration, one hand opening slightly above the tabletop.
+Shot 2: 5–10 seconds — Adrian answers steadily. The Woman listens, her jaw tightening, then eases as he finishes.
+Dialogue English: [{"speaker":"Woman","line":"I don't want to split every detail like roommates."},{"speaker":"Adrian","line":"I want to plan it together, not turn it into a test."}]
+End state: The Woman's hand settles beside the brochure; Adrian stays composed and keeps eye contact.
+Sound: Same quiet, continuous underscore and room tone. No cuts, zooms, focus shifts, captions or added dialogue.
+
+Clip 5 - What Romance Costs:
+Start state: Same table and exact camera framing. The Woman sits upright, visibly unconvinced; Adrian remains calm.
+Action: The Woman argues that a romantic man should not need a budget meeting. Adrian says romance should not be measured by a bill. Their emotions rise, but neither raises their voice.
+Shot 1: 0–5 seconds — The Woman delivers her line with a sharp but controlled emphasis, then holds Adrian's gaze.
+Shot 2: 5–10 seconds — Adrian responds in a firmer voice. The Woman's confident look gives way to a brief offended stare.
+Dialogue English: [{"speaker":"Woman","line":"A real man doesn't need a budget meeting to be romantic."},{"speaker":"Adrian","line":"Romance isn't measured by the bill."}]
+End state: Both remain seated, tense but still, facing each other across the brochure.
+Sound: The same underscore continues without restarting and rises slightly beneath Adrian's reply. Preserve natural room tone and clear dialogue; no extra speech or camera move.
+
+Clip 6 - A Point or a Choice:
+Start state: Continue in the same locked medium two-shot. The brochure remains between them; neither has changed seats.
+Action: The Woman asks if Adrian would let her miss the suite just to prove a point. Adrian reassures her and says he wants them to choose a trip together.
+Shot 1: 0–5 seconds — The Woman leans forward only slightly and asks with hurt frustration, not a shout.
+Shot 2: 5–10 seconds — Adrian answers warmly but firmly. His expression softens on “both want”; the Woman studies his face, still uncertain.
+Dialogue English: [{"speaker":"Woman","line":"So you'd let me miss the suite just to prove a point?"},{"speaker":"Adrian","line":"No. I want us to choose a trip we both want."}]
+End state: Adrian's hands rest open on the table; the Woman remains guarded, eyes fixed on him.
+Sound: Same continuous underscore and hotel ambience. No camera or focus change, captions, or invented lines.
+
+Clip 7 - His Answer:
+Start state: Same table, framing and positions. Adrian's open hands rest near his side of the brochure.
+Action: The Woman asks whether he is saying no to the suite. Adrian clarifies he will not use the suite as proof of care. The tension remains in their faces, not in camera movement.
+Shot 1: 0–3 seconds — The Woman asks directly, with a small incredulous lift of her eyebrows.
+Shot 2: 3–10 seconds — Adrian replies in a calm, resolute voice. The Woman watches him closely; he does not look away or reach for his wallet.
+Dialogue English: [{"speaker":"Woman","line":"You're saying no to the suite?"},{"speaker":"Adrian","line":"I'm saying no to using it as proof that I care."}]
+End state: The brochure remains untouched between them. The Woman looks disappointed; Adrian remains steady.
+Sound: Same low continuous underscore and room tone. Keep the moment natural and restrained; no extra prop, angle change or dialogue.
+
+Clip 8 - Different Ideas of Romance:
+Start state: Both remain seated in the original locked two-shot, same table and light.
+Action: The Woman says she may need someone who sees romance differently. Adrian admits she may, then says he needs someone who sees him as more than what he can pay.
+Shot 1: 0–4 seconds — The Woman speaks more quietly, looking down at the brochure before meeting Adrian's eyes again.
+Shot 2: 4–10 seconds — Adrian answers with sadness and self-respect, not anger. The Woman absorbs his words; her expression becomes less defensive and more vulnerable.
+Dialogue English: [{"speaker":"Woman","line":"Maybe I need someone who sees romance differently."},{"speaker":"Adrian","line":"Maybe you do. I need someone who sees me as more than what I can pay."}]
+End state: Neither looks away. The Woman's hand is still beside the brochure; Adrian remains seated.
+Sound: Same continuous underscore, soft and unresolved. Keep the two faces readable in the unchanging frame; no camera move or extra speech.
+
+Clip 9 - What They Choose:
+Start state: Same hotel restaurant table and fixed two-shot. The Woman and Adrian face each other quietly; the brochure remains between them.
+Action: The Woman admits she wanted to feel chosen. Adrian says he wanted to know she would choose him without a receipt. He calmly stands and leaves within the same wide frame; the Woman stays seated, watching him go.
+Shot 1: 0–4 seconds — The Woman says her line softly, finally sincere. Adrian listens without interrupting.
+Shot 2: 4–8 seconds — Adrian answers with quiet hurt and dignity. The Woman's eyes glisten, but she does not reach for him.
+Shot 3: 8–10 seconds — Adrian rises and walks out of the existing frame. The camera remains locked; the Woman stays seated beside the brochure, looking toward the empty chair.
+Dialogue English: [{"speaker":"Woman","line":"I wanted to feel chosen."},{"speaker":"Adrian","line":"I wanted to know you'd choose me without a receipt."}]
+End state: The Woman sits alone at the same table, looking toward Adrian's empty chair. No new person enters.
+Sound: The same underscore resolves softly without a new music cue; natural restaurant room tone remains. No camera movement, captions, host cutaway or extra dialogue.
